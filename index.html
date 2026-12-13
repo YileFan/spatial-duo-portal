@@ -22,8 +22,8 @@
   <script type="module" src="watch.js?v=20261213c"></script>
   <script type="module" src="benchmark.js?v=20261213b"></script>
   <script type="module" src="home.js?v=20261213c"></script>
-  <link rel="stylesheet" href="floor-model.css?v=20261213c">
-  <script type="module" src="floor-preview.js?v=20261213c"></script>
+  <link rel="stylesheet" href="floor-model.css?v=20261213d">
+  <script type="module" src="floor-preview.js?v=20261213d"></script>
   <script type="module" src="navigation-tests.js?v=20261213c"></script>
   <script defer src="device-labels.js?v=20261205j"></script>
 <link rel="stylesheet" href="ask.css?v=20261209l">
@@ -190,8 +190,8 @@
     <article id="floor-model" class="scene-guide" aria-labelledby="fm-title">
       <header class="sg-head"><h3 id="fm-title">Geometry and topology</h3><span class="chip warn">Proposed routes</span></header>
       <div class="fm-intro">
-        <h4>How much can we map in 20 seconds?</h4>
-        <p>We walked 18.63 m from the south entrance. The scan shows a small part of the floor. The building plan suggests where the walls stand and how the rest of the corridors connect.</p>
+        <h4>What can one walk add to a floor plan?</h4>
+        <p>In 20 seconds we walked 18.63 m from the south entrance. Green dots show the floor we measured. The blue route continues into areas known only from the plan.</p>
       </div>
       <div class="stage fm-stage">
         <div class="fm-tools">
@@ -202,6 +202,8 @@
           <div class="fm-display">
             <div class="fm-map" tabindex="0" role="group" aria-label="FL1 model. Drag to rotate. Use arrow keys to change the view, plus and minus to zoom and Home to reset.">
               <canvas aria-hidden="true"></canvas><svg class="fm-lines" role="img" aria-label="Loading FL1"></svg>
+              <div class="fm-north" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 2L5 21l7-5 7 5z" fill="currentColor"/></svg><b>N</b></span></div>
+              <button type="button" class="fm-overview" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><span>Whole floor</span></button>
               <div class="fm-dock" role="group" aria-label="View controls">
                 <button type="button" data-motion="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
                 <button type="button" data-motion="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
@@ -209,13 +211,14 @@
               </div>
               <span class="fm-wait">Loading the floor model…</span>
             </div>
-            <div class="fm-key"><span>Network route</span><span>Shortest on plan</span><span data-scan>20 s walk</span><span data-scan>Floor nearby</span></div>
+            <div class="fm-key"><span>Proposed path</span><span data-scan>20 s walk</span><span data-scan>Measured floor</span><button type="button" class="fm-compare" aria-pressed="false"><span>Shortest path</span></button></div>
           </div>
           <div class="fm-report">
             <h4>From the south entrance</h4>
             <label>Target area<select aria-label="Target entrance area"><option value="N">North</option><option value="NW">Northwest</option><option value="NE">Northeast</option><option value="W">West</option></select></label>
             <div aria-live="polite" aria-atomic="true">
               <div class="fm-distance"></div>
+              <div class="fm-near"><div><i></i></div><b></b><em></em></div>
               <p class="fm-caution"></p>
               <p class="fm-what"></p>
             </div>
@@ -238,10 +241,10 @@
         <p><b>5.2% of the network was close to the scan.</b> Only 26.42 of 507.82 m of proposed paths came within a metre of measured floor points. A nearby point cannot confirm that a door opens or that a corridor is accessible.</p>
         <details><summary>How we built and checked the model</summary>
           <p>We used the first 20 seconds after the estimated south entrance on November 29, with 1,161 camera poses and 10 depth frames. We already had an entrance position, a heading and a plan scale. The printed 24 m scale bar differed from that scale by 0.74%.</p>
-          <p>For geometry, we raised long ink marks to an assumed height of 3 m. Furniture and symbols can survive as walls. Ceiling height is unknown. For topology, we traced the centres of the largest connected region of shaded corridors, kept clearance from boundaries and pruned short branches. The 45 nodes include endpoints, junctions and splits near the test destinations.</p>
+          <p>We simplified and traced the walls on the drawing for this illustration. The rendering omits small details. The two wall heights distinguish major and minor lines. Neither height was measured. The routing test uses the original plan mask. For topology, we traced the centres of the largest connected region of shaded corridors, kept clearance from boundaries and pruned short branches. The 45 nodes include endpoints, junctions and splits near the test destinations.</p>
           <p>Distances start 1.00 m from the south entrance estimate and end at the closest point on the network to a target marker. We also searched the shaded pixels for the shortest path between the same endpoints. The two routes may differ even in a single open hall. Clearance here measures distance to the edge of the shaded area, not to a surveyed wall.</p>
           <p>We varied the shading threshold and minimum clearance across five settings. The west route changed enough to withhold a turn. None of the four destinations has a verified door crossing.</p>
-          <p>One offline rebuild took 7.8 s on an Apple Silicon Mac. That excludes collection, entry detection and initial alignment. The model shows a simplified footprint of near-floor observations. The raw sensor files stay private.</p>
+          <p>One offline rebuild took 7.8 s on an Apple Silicon Mac. That excludes collection, entry detection and initial alignment. The green dots summarise 244 small patches of measured floor. They do not show individual LiDAR returns. The raw sensor files stay private.</p>
         </details>
         <a href="#two-days">Compare guidance with and without the plan</a>
       </div>

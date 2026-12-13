@@ -1,12 +1,13 @@
+import {studio} from './floor-studio.js?v=20261213d';
 // FL1 presentation only. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213c',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213d',import.meta.url));
   if (!res.ok) throw Error(file);
-  return file.endsWith('.bin') ? res.arrayBuffer() : res.json();
+  return res.json();
 }
 
 // Bencho Liquid Toggle, Lorenzo Cabra, MIT (licenses/bencho.txt). DOM spring port.
@@ -36,145 +37,157 @@ function scanSwitch(button, apply) {
   button.onclick=e=>{if(!moved||!e.detail)set(!on);moved=false};
 }
 
-async function stage(canvas, lost) {
-  const [T,buf]=await Promise.all([import('./vendor/three.module.js'),asset('floor-mesh.bin')]);
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
-  const scene=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
-  const sun=new T.DirectionalLight(0xfffcfa,2.05);
-  sun.position.set(-4,7,-3);
-  scene.add(sun,new T.HemisphereLight(0xffffff,0xe5e8f1,1.78));
-  const layers=[];
-  let offset=0;
-  for (const color of [0xe4e7ea,0xc2dcff,0x9da4ae,0x32bb85]) {
-    const [nv,ni]=new Uint32Array(buf,offset,2);
-    offset+=8;
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.BufferAttribute(new Float32Array(buf,offset,nv*3),3));
-    offset+=12*nv;
-    g.setIndex(new T.BufferAttribute(new Uint32Array(buf,offset,ni),1));
-    offset+=4*ni;
-    g.computeVertexNormals();
-    const o=new T.Mesh(g,new T.MeshLambertMaterial({color,side:T.DoubleSide}));
-    layers.push(o);scene.add(o);
-  }
-  canvas.addEventListener('webglcontextlost',lost);
-  return (w,h,s,sn,cs,se,ce,scan,flat)=>{
-    if (canvas.clientWidth!==w || canvas.width!==Math.floor(w*renderer.getPixelRatio()) ||
-      canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
-    Object.assign(cam,{left:-w/2/s,right:w/2/s,top:h/2/s,bottom:-h/2/s});
-    cam.position.set(735+2000*sn*ce,2000*se,426+2000*cs*ce);
-    cam.up.set(-sn*se,ce,-cs*se);
-    cam.lookAt(735,0,426);cam.updateProjectionMatrix();
-    layers[3].visible=scan;
-    layers[2].material.color.setHex(flat?0xc8cdd3:0x9da4ae);
-    renderer.render(scene,cam);
-  };
-}
-
 async function start() {
   const box=$('.fm-map'), svg=$('.fm-lines'), canvas=$('.fm-map canvas');
-  const [map,near,checks]=await Promise.all(['floor-preview.json','floor-support.json','route-checks.json'].map(asset));
-  let renderer, scan=true, flat=false, zoom=1, angle=.21, rise=.80, drag, frame, tween;
-  const select=$('.fm-report select'), buttons=host.querySelectorAll('.fm-tools .seg button');
-  const outline=map.outline.flat();
-  function paint() {
+  const [map,cells,checks,plan]=await Promise.all(['floor-preview.json','floor-cells.json','route-checks.json','floor-studio.json'].map(asset));
+  const select=$('.fm-report select'),buttons=host.querySelectorAll('.fm-tools .seg button');
+  const overview=$('.fm-overview'),compare=$('.fm-compare'),compass=$('.fm-north span');
+  let renderer,scan=true,flat=false,full=false,alt=false,drag,frame,tween;
+  const pose={angle:0,rise:0,x:0,y:0,scale:1};
+  const angles={N:.91,NE:.12,NW:-.24,W:-.49};
+  function fit(){
+    const angle=flat?0:full?.21:angles[select.value],rise=flat?Math.PI/2:full?.84:.64;
+    const sn=Math.sin(angle),cs=Math.cos(angle),se=Math.sin(rise);
+    const route=map.routes[select.value][0], pts=full?plan.outline:[...route,map.markers.S,map.markers[select.value],...map.trace];
+    const u=pts.map(([x,y])=>x*cs-y*sn),v=pts.map(([x,y])=>x*sn+y*cs);
+    const a=Math.min(...u),b=Math.max(...u),c=Math.min(...v),d=Math.max(...v);
+    const cx=(a+b)/2,cy=(c+d)/2;
+    const w=box.clientWidth,h=box.clientHeight;
+    const scale=full?Math.min((w-38)/(b-a),(h-100)/((d-c)*se+14)):
+      Math.min(w*(w<520?.65:.63)/Math.max(80,b-a),h*.57/Math.max(75,(d-c)*se),3.3);
+    const offset=(full?5:8)/scale;
+    return {angle,rise,x:cx*cs+(cy-offset)*sn,y:-cx*sn+(cy-offset)*cs,scale};
+  }
+  function paint(){
     frame=0;
     const w=box.clientWidth,h=box.clientHeight;
     if(!w||!h)return;
-    const sn=Math.sin(angle), cs=Math.cos(angle), se=Math.sin(rise), ce=Math.cos(rise);
-    let ax=1,ay=1;
-    for (const [x,y] of outline) {
-      ax=Math.max(ax,Math.abs((x-735)*cs-(y-426)*sn));
-      ay=Math.max(ay,Math.abs((x-735)*sn+(y-426)*cs)*se);
-    }
-    const s=zoom*Math.min((w-32)/(2*ax),(h-54)/(2*ay+34*ce));
-    const project=([x,y],z=0)=>[(w/2+s*((x-735)*cs-(y-426)*sn)).toFixed(1),
-      (h/2+s*(((x-735)*sn+(y-426)*cs)*se-z*ce)).toFixed(1)];
-    const path=(pts,z=0)=>'M'+pts.map(p=>project(p,z).join(',')).join('L');
+    const {angle,rise,x:cx,y:cz,scale:s}=pose;
+    const sn=Math.sin(angle),cs=Math.cos(angle),se=Math.sin(rise),ce=Math.cos(rise);
+    const project=([x,y],z=0)=>[+(w/2+s*((x-cx)*cs-(y-cz)*sn)).toFixed(1),
+      +(h/2+s*(((x-cx)*sn+(y-cz)*cs)*se-z*ce)).toFixed(1)];
+    const path=(pts,z=0)=>'M'+pts.map(p=>project(p,z)).join('L');
     let html='';
-    const line=(d,color,width,extra='')=>{ html+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>'; };
-    const dot=(p,r,color,stroke=1.8)=>{const [x,y]=project(p);html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="'+stroke+'"/>';};
-    if(renderer)renderer(w,h,s,sn,cs,se,ce,scan,flat);
+    const line=(d,color,width,extra='')=>{html+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>'};
+    const dot=(p,r,color,stroke=1.8)=>{const [x,y]=project(p);html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="'+stroke+'"/>'};
+    if(renderer)renderer(w,h,s,sn,cs,se,ce,cx,cz);
     else {
-      for(const [arr,z,fill] of [[map.outline,0,'#ebedf1'],[map.walk,0,'#d3e7ff'],[map.walls,0,'#c4cad0'],[map.walls,16.875,'#9ca5ae']])
-        html+='<path d="'+arr.map(r=>path(r,z)+'Z').join('')+'" fill="'+fill+'" fill-rule="evenodd"/>';
+      // Same vector model on devices without hardware acceleration.
+      html+='<path d="'+path(plan.outline)+'Z" fill="white" stroke="#d4d8df"/>';
+      html+='<path d="'+plan.zones.map(r=>path(r)+'Z').join('')+'" fill="#f1f3f6"/>';
+      const lines=[...plan.walls.map(a=>[...a,16.875]),...plan.details.map(a=>[...a,8])];
+      lines.sort(([a,b,c,d],[x,y,u,v])=>(a+c-x-u)*sn+(b+d-y-v)*cs);
+      for(const [x,y,X,Y,height] of lines){
+        const q=[[x,y],[X,Y]],p=q.map(point=>project(point,height));
+        html+='<path d="'+path(q)+'L'+p[1]+'L'+p[0]+'Z" fill="#d7dce2" stroke="#c4cad4" stroke-width=".6"/>';
+        line('M'+p.join('L'),'#a8afba',Math.max(.9,s));
+      }
     }
-    const id=select.value, route=map.routes[id][0], raster=checks[id].path;
+    compass.style.transform='rotate('+Math.atan2(sn,cs*se)+'rad)';
+    const id=select.value,route=map.routes[id][0],raster=checks[id].path;
+    const small=w<500,thin=full||small;
     if(flat){
-      line(map.links.map(l=>path(l)).join(''),'#8494a3',1.4);
-      map.nodes.forEach(p=>dot(p,2.6,'#6f7b88',1));
+      line(map.links.map(l=>path(l)).join(''),'white',4.1);
+      line(map.links.map(l=>path(l)).join(''),'#7b8798',1.7);
+      map.nodes.forEach(p=>dot(p,3.4,'#7b8798',1.3));
     }
-    if(scan)line(near.map(l=>path(l)).join(''),'var(--green)',9);
-    line(path(route),'white',6.8);
-    line(path(route),'var(--blue)',3.7);
-    line(path(raster),'var(--amber)',2.4,'stroke-dasharray="4 4"');
-    if(scan) {
-      line(path(map.trace),'white',4.6);
-      line(path(map.trace),'var(--ink)',2.4);
-      dot(map.trace.at(-1),3.5,'var(--ink)');
+    if(scan){
+      const radius=clamp(s*.83,.8,3.1);
+      html+='<g fill="var(--green)" opacity=".6">'+cells.map(p=>{const [x,y]=project(p);return '<circle cx="'+x+'" cy="'+y+'" r="'+radius+'"/>'}).join('')+'</g>';
+    }
+    const road=path(route),width=thin?3.5:5.5;
+    line(road,'var(--blue)',width+10,'opacity=".11"');
+    line(road,'white',width+3.5);
+    line(road,'var(--blue)',width);
+    if(alt) {
+      line(path(raster),'white',4.5);
+      line(path(raster),'var(--amber)',2.8,'stroke-dasharray="4 5"');
+    }
+    if(scan){
+      line(path(map.trace),'white',thin?3.5:5.5);
+      line(path(map.trace),'var(--ink)',thin?1.9:2.9);
+      dot(map.trace.at(-1),thin?3:4.5,'var(--ink)');
     }
     for(const key of ['S',id]){
-      const p=map.markers[key], [x,y]=project(p);
-      const end=route.at(key==='S'?0:-1);
-      line(path([end,p]),'#6f7988',1.5,'stroke-dasharray="1 3"');
-      dot(end,3.8,'var(--blue)');
-      dot(p,5,key==='S'?'var(--ink)':'var(--blue)');
-      html+='<text x="'+x+'" y="'+(+y+(key==='S'?21:-10))+'" text-anchor="middle">'+key+'</text>';
+      const start=key==='S',p=map.markers[key],end=route.at(start?0:-1),[x,y]=project(p);
+      line(path([end,p]),'var(--gray-est)',1.8,'stroke-dasharray="1 4"');
+      dot(end,thin?3.4:4.6,'var(--blue)');
+      const color=start?'var(--ink)':'var(--blue)';
+      dot(p,thin?4:6,color,2.2);
+      const label=full&&small?key:start?'South':select.selectedOptions[0].textContent;
+      const span=label.length*7.4+20, size=thin?24:28;
+      const dy=start?1:-1;
+      const xTag=clamp(x,8+span/2,w-8-span/2);
+      const tagMargin=size/2+6;
+      const topRight=xTag+span/2>w-148, bottomRight=xTag+span/2>w-136;
+      const yTag=clamp(y+dy*(thin?26:36),(topRight||xTag-span/2<62?51:0)+tagMargin,h-tagMargin-(bottomRight?54:0));
+      if(x<0||x>w||y<0||y>h)continue;
+      line('M'+x+','+y+'L'+xTag+','+yTag,color,1.35);
+      html+='<g class="fm-tag" transform="translate('+xTag+' '+yTag+')"><rect x="'+(-span/2)+'" y="'+(-size/2)+'" width="'+span+'" height="'+size+'" rx="'+size/2+'" fill="'+color+'"/><text y="4.5" text-anchor="middle">'+label+'</text></g>';
     }
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
     svg.innerHTML=html;
   }
   function draw(){if(!frame)frame=requestAnimationFrame(paint)}
-  function report(){
-    const k=select.value, label=select.selectedOptions[0].textContent, item=checks[k];
-    const fmt=n=>n.toFixed(2)+' m';
-    $('.fm-distance').innerHTML=fmt(item.graph.m)+'<small>along the network</small>';
-    $('.fm-caution').textContent='The shortest path on the shaded plan is '+fmt(item.raster.m)+'. Both stop '+fmt(item.gap)+' from the '+label.toLowerCase()+' marker.';
-    $('.fm-what').textContent=k==='W'?'Hold directions. The network route changes from 57.22 to 102.69 m across five settings.':
-      k==='N'?'Both routes pass the same side of the stair area in all five tests. The door still needs checking.':
-      'A 5 m search around the stairs makes these paths look different. At '+(k==='NE'?7:6)+' m they agree in all five tests. This is too sensitive to decide a turn.';
-    $('.fm-node').textContent='South to '+label.toLowerCase()+' uses '+item.nodes+' of 45 network points. The south marker is 1.00 m from the route. Neither door crossing is confirmed.';
-    $('.fm-clear').textContent='At the narrowest point, the network path stays '+fmt(item.graph.min_clearance_m)+' from the edge of the shaded floor. The shortest path leaves '+fmt(item.raster.min_clearance_m)+'.';
-    $('.fm-access').textContent='The route follows '+(item.nodes-1)+' of 49 links. Only '+fmt(item.near)+' runs near scanned floor. Hours, step-free access and floor changes are unknown.';
-    svg.setAttribute('aria-label','FL1 '+(flat?'corridor network':'building model')+', south to '+label.toLowerCase()+'. '+(scan?'First 20 seconds shown. ':'')+$('.fm-caution').textContent);
-    draw();
-  }
   function reset(){
     cancelAnimationFrame(tween);
-    const t0=performance.now(), a=angle%(Math.PI*2), start=a>Math.PI?a-2*Math.PI:a< -Math.PI?a+2*Math.PI:a;
-    const initial=rise,z=zoom;
+    const t0=performance.now(),to=fit(),from={...pose};
+    from.angle=to.angle+Math.atan2(Math.sin(from.angle-to.angle),Math.cos(from.angle-to.angle));
+    overview.setAttribute('aria-pressed',String(full));
+    overview.querySelector('span').textContent=full?'Focus route':'Whole floor';
     function move(now){
-      const p=reduced.matches?1:1-Math.pow(1-clamp((now-t0)/440,0,1),3);
-      angle=start*(1-p)+(flat?0:.21)*p;rise=initial*(1-p)+(flat?Math.PI/2:.8)*p;zoom=z*(1-p)+p;
-      draw(); if(p<1)tween=requestAnimationFrame(move);
+      const u=reduced.matches?1:clamp((now-t0)/570,0,1);
+      const p=u*u*(3-2*u);
+      for(const key of Object.keys(to))pose[key]=from[key]*(1-p)+to[key]*p;
+      draw();if(u<1)tween=requestAnimationFrame(move);
     }
     move(t0);
   }
   function motion(kind){
     cancelAnimationFrame(tween);
-    if(kind==='reset')return reset();
-    zoom=clamp(zoom*(kind==='in'?1.24:1/1.24),.75,3);
+    if(kind==='reset'){full=false;return reset()}
+    pose.scale=clamp(pose.scale*(kind==='in'?1.24:1/1.24),.22,6);
+    draw();
+  }
+  overview.onclick=()=>{full=!full;reset()};
+  compare.onclick=()=>{alt=!alt;compare.setAttribute('aria-pressed',String(alt));draw()};
+
+  function report(){
+    const k=select.value, label=select.selectedOptions[0].textContent, item=checks[k];
+    const fmt=n=>n.toFixed(2)+' m';
+    $('.fm-distance').innerHTML=fmt(item.graph.m)+'<small>along the network</small>';
+    $('.fm-caution').textContent='The route stops '+fmt(item.gap)+' short of the '+label.toLowerCase()+' marker. Door access is unverified.';
+    $('.fm-near i').style.width=(100*item.near/item.graph.m)+'%';
+    $('.fm-near b').textContent=fmt(item.near)+' near the scan';
+    $('.fm-near em').textContent=fmt(item.graph.m-item.near)+' plan only';
+    $('.fm-compare span').textContent='Shortest path · '+fmt(item.raster.m);
+    $('.fm-what').textContent=k==='W'?'No turn recommended. The network route changes from 57.22 to 102.69 m across five settings.':
+      k==='N'?'The network and shortest paths pass the same side of the stairs in all five tests.':
+      'At a 5 m radius, only one path passes near the stairs. At '+(k==='NE'?7:6)+' m they agree in all five tests. This is too sensitive to decide a turn.';
+    $('.fm-node').textContent='South to '+label.toLowerCase()+' uses '+item.nodes+' of 45 network points. The south marker is 1.00 m from the route. Neither door crossing is confirmed.';
+    $('.fm-clear').textContent='At the narrowest point, the network path stays '+fmt(item.graph.min_clearance_m)+' from the edge of the shaded floor. The shortest path leaves '+fmt(item.raster.min_clearance_m)+'.';
+    $('.fm-access').textContent='The route follows '+(item.nodes-1)+' of 49 links. The scan covers ground near '+fmt(item.near)+' of this route. Hours, step-free access and floor changes are unknown.';
+    svg.setAttribute('aria-label','FL1 '+(flat?'corridor network':'building model')+', south to '+label.toLowerCase()+'. '+(scan?'First 20 seconds shown. ':'')+$('.fm-caution').textContent);
     draw();
   }
   buttons.forEach((b,i)=>b.onclick=()=>{
-    flat=i===1;
+    flat=i===1;full=flat;
     buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     reset();report();
   });
   scanSwitch($('.fm-toggle'),v=>{
     scan=v;host.querySelectorAll('[data-scan]').forEach(n=>n.hidden=!v);report();
   });
-  select.onchange=report;
+  select.onchange=()=>{report();reset()};
   box.querySelectorAll('[data-motion]').forEach(b=>b.onclick=()=>motion(b.dataset.motion));
   box.onpointerdown=e=>{
-    if(e.button!==0||e.target.closest('.fm-dock'))return;
+    if(e.button!==0||e.target.closest('button'))return;
     cancelAnimationFrame(tween);
-    drag={x:e.clientX,y:e.clientY,a:angle,b:rise};box.setPointerCapture(e.pointerId)
+    drag={x:e.clientX,y:e.clientY,a:pose.angle,b:pose.rise};box.setPointerCapture(e.pointerId)
   };
   box.onpointermove=e=>{
     if(!drag)return;
-    angle=drag.a+(e.clientX-drag.x)*.007;rise=clamp(drag.b+(e.clientY-drag.y)*.006,.27,Math.PI/2);draw()
+    pose.angle=drag.a+(e.clientX-drag.x)*.007;pose.rise=clamp(drag.b+(e.clientY-drag.y)*.006,.27,Math.PI/2);draw()
   };
   box.onlostpointercapture=box.onpointercancel=box.onpointerup=()=>{drag=null};
   box.onkeydown=e=>{
@@ -183,15 +196,16 @@ async function start() {
     if(keys[e.key])motion(keys[e.key]);
     else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
       cancelAnimationFrame(tween);
-      angle+=e.key==='ArrowLeft'?-.1:e.key==='ArrowRight'?.1:0;
-      rise=clamp(rise+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0),.27,Math.PI/2);draw();
+      pose.angle+=e.key==='ArrowLeft'?-.1:e.key==='ArrowRight'?.1:0;
+      pose.rise=clamp(pose.rise+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0),.27,Math.PI/2);draw();
     }else return;
     e.preventDefault();
   };
   report();$('.fm-wait').hidden=true;
-  new ResizeObserver(draw).observe(box);
+  Object.assign(pose,fit());
+  new ResizeObserver(()=>{cancelAnimationFrame(tween);Object.assign(pose,fit());draw()}).observe(box);
   function fallback(){canvas.hidden=true;renderer=null;box.dataset.render='svg';draw()}
-  try{renderer=await stage(canvas,fallback);box.dataset.render='mesh';draw()}catch{fallback()}
+  try{renderer=await studio(canvas,plan,fallback);box.dataset.render='mesh';draw()}catch{fallback()}
 }
 if(host)new IntersectionObserver(([e],io)=>{
   if(!e.isIntersecting)return;

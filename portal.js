@@ -1,4 +1,4 @@
-import {mountReplay} from './replay.js?v=20261213b';
+import {mountReplay} from './replay.js?v=20261213c';
 import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261209e';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';
@@ -149,6 +149,7 @@ async function change(){
  }
  if(!out&&!['60/75','30/130'].includes(k))return;
  const dataset=out?await get(k+'/version-comparison.json'):(await get('hall-replay.json')).runs[k];if(id!==revision)return;
+ if(!out)dataset.update=(await get('ll2-updates.json?v=20261213c'))[k];
  const gps=k==='outdoor-20261129'?await get(k+'/perimeter-gps.json'):null;
  if(id!==revision)return;
  mountReplay(replay,{out,dataset,base,gps});

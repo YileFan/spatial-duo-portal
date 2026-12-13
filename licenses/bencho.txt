@@ -1,5 +1,5 @@
 Source: https://github.com/cabralorenzo/bencho
-Used in: bencho.js (particles, step player, image compare, wake slider, liquid toggle, stacked bars, rolling digits) and ask-liquid.js
+Used in: bencho.js (particles, step player, image compare, wake slider, liquid toggle, stacked bars, rolling digits) ask-liquid.js and floor-preview.js
 
 MIT License
 

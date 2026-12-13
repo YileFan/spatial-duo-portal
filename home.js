@@ -67,6 +67,8 @@ for (const host of ['#rig', '#sysmap'].map(s => $(s))) if (host) new MutationObs
 
 /* technical words: underlined the first time they come up in a block, explained on hover, focus or tap */
 const WORDS = {
+  'Geometry': 'The positions and shapes of floors, walls and openings.',
+  'Topology': 'Which places are connected, and where a route can branch.',
   'RootSIFT': 'A compact description of the pattern around a distinctive point in an image.',
   'FLANN': 'A fast way to look up the stored points that most resemble a new one.',
   'PnP': 'Estimates where a camera was from known 3D points and their locations in a picture.',

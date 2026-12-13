@@ -13,21 +13,23 @@
   <link rel="stylesheet" href="site.css?v=20261213a">
   <link rel="stylesheet" href="wall-replay.css?v=20261213b">
   <link rel="stylesheet" href="mount-bench.css?v=20261213b">
-  <link rel="stylesheet" href="navigation-tests.css?v=20261213b">
+  <link rel="stylesheet" href="navigation-tests.css?v=20261213c">
   <link rel="stylesheet" href="scene-guide.css?v=20261213a">
   <link rel="stylesheet" href="return-replay.css?v=20261213a">
   <link rel="stylesheet" href="field-checks.css?v=20261213a">
   <script defer src="site.js?v=20261213b"></script>
   <script defer src="system-map.js?v=20261213b"></script>
-  <script type="module" src="watch.js?v=20261213b"></script>
+  <script type="module" src="watch.js?v=20261213c"></script>
   <script type="module" src="benchmark.js?v=20261213b"></script>
-  <script type="module" src="home.js?v=20261213a"></script>
-  <script type="module" src="navigation-tests.js?v=20261213b"></script>
+  <script type="module" src="home.js?v=20261213c"></script>
+  <link rel="stylesheet" href="floor-model.css?v=20261213c">
+  <script type="module" src="floor-preview.js?v=20261213c"></script>
+  <script type="module" src="navigation-tests.js?v=20261213c"></script>
   <script defer src="device-labels.js?v=20261205j"></script>
 <link rel="stylesheet" href="ask.css?v=20261209l">
 <script defer src="vendor/html2canvas.min.js?v=2"></script>
 <script defer src="ask-liquid.js?v=20261209l"></script>
-<script defer src="ask.js?v=20261213b"></script>
+<script defer src="ask.js?v=20261213c"></script>
 <meta name="portal-ask-endpoint" content="https://spatial-duo-ask.zoeartcenter.workers.dev/ask">
 </head>
 <body>
@@ -170,7 +172,7 @@
         <p>With one earlier walk saved, Phone B matched two views in 1.9–5.9 seconds. The walks started near the same spot. When we started looking partway through, only 37 of 62 attempts found a match in ten seconds.</p>
         <p>Finding the hall still left two ways to go wrong. In a replay with a simulated destination, the software once picked the wrong stretch of a loop and once suggested left where the later estimate said straight.</p>
         <p class="finding-next"><b>Next</b> Start at unfamiliar doors and measure whether a second visitor gets the correct instruction before the junction.</p>
-        <p class="finding-links"><a href="#hall-revisit">The seven returns</a><a href="#two-days">Two different entrances</a><a href="#turn-check">Replay both errors</a><a href="#small-map">What to keep</a></p>
+        <p class="finding-links"><a href="#hall-revisit">The seven returns</a><a href="#floor-model">Beyond the first walk</a><a href="#two-days">Two different entrances</a><a href="#turn-check">Replay both errors</a><a href="#small-map">What to keep</a></p>
       </div>
       <div class="stage again">
         <figure><div class="again-pair"><img src="setup/return-earlier.jpg" loading="lazy" width="298" height="398" alt="A lift lobby on the earlier walk, with numbered marks on door frames and corners."><img src="setup/return-later.jpg" loading="lazy" width="299" height="398" alt="The same lift lobby on a later walk, seen from further right, with the same numbers on the same corners."></div>
@@ -183,8 +185,67 @@
 
   <div id="how">
   <section id="system" class="section sysmap" aria-labelledby="system-title">
-    <header class="head"><h2 id="system-title">How one delivery could help the next</h2><p class="lede">Who takes part, what passes between them, and how one courier’s walk becomes the next courier’s directions. Only parts of this plan run today.</p></header>
+    <header class="head"><h2 id="system-title">How one delivery could help the next</h2><p class="lede">Who takes part, what passes between them, and how one courier’s walk becomes the next courier’s directions. Only parts of this plan run today. <a href="#floor-model">Explore the 3D floor model</a>.</p></header>
     <div id="sysmap"></div>
+    <article id="floor-model" class="scene-guide" aria-labelledby="fm-title">
+      <header class="sg-head"><h3 id="fm-title">Geometry and topology</h3><span class="chip warn">Proposed routes</span></header>
+      <div class="fm-intro">
+        <h4>How much can we map in 20 seconds?</h4>
+        <p>We walked 18.63 m from the south entrance. The scan shows a small part of the floor. The building plan suggests where the walls stand and how the rest of the corridors connect.</p>
+      </div>
+      <div class="stage fm-stage">
+        <div class="fm-tools">
+          <div class="seg" role="group" aria-label="Map layer"><button type="button" aria-pressed="true">Geometry</button><button type="button" aria-pressed="false">Topology</button></div>
+          <button type="button" role="switch" aria-checked="true" class="fm-toggle">Show scan<span class="fm-rail"><span></span></span></button>
+        </div>
+        <div class="fm-main">
+          <div class="fm-display">
+            <div class="fm-map" tabindex="0" role="group" aria-label="FL1 model. Drag to rotate. Use arrow keys to change the view, plus and minus to zoom and Home to reset.">
+              <canvas aria-hidden="true"></canvas><svg class="fm-lines" role="img" aria-label="Loading FL1"></svg>
+              <div class="fm-dock" role="group" aria-label="View controls">
+                <button type="button" data-motion="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+                <button type="button" data-motion="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+                <button type="button" data-motion="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.6 6"/></svg></button>
+              </div>
+              <span class="fm-wait">Loading the floor model…</span>
+            </div>
+            <div class="fm-key"><span>Network route</span><span>Shortest on plan</span><span data-scan>20 s walk</span><span data-scan>Floor nearby</span></div>
+          </div>
+          <div class="fm-report">
+            <h4>From the south entrance</h4>
+            <label>Target area<select aria-label="Target entrance area"><option value="N">North</option><option value="NW">Northwest</option><option value="NE">Northeast</option><option value="W">West</option></select></label>
+            <div aria-live="polite" aria-atomic="true">
+              <div class="fm-distance"></div>
+              <p class="fm-caution"></p>
+              <p class="fm-what"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="fm-record" aria-labelledby="fm-reuse">
+        <h4 id="fm-reuse">What the next visitor can reuse</h4>
+        <p>The 3D model is for display only. A 25 KB map keeps the connections for planning and local shapes for checking position. We recalculated all four routes from that file alone.</p>
+        <dl>
+          <div><dt>01 · Floor and scale</dt><dd>FL1 uses one coordinate system. We used 5.625 pixels per metre. We still need a starting position and direction.</dd></div>
+          <div><dt>02 · Entrances and junctions</dt><dd class="fm-node">Five entrance markers and 45 network points. None of the doors has a confirmed crossing.</dd></div>
+          <div><dt>03 · Paths and access</dt><dd class="fm-access">49 links describe possible paths. Opening hours, step-free access and floor changes are unverified.</dd></div>
+          <div><dt>04 · Boundaries and openings</dt><dd class="fm-clear">The local map retains wall marks and shaded floor space for checking each step.</dd></div>
+          <div><dt>05 · Recognisable landmarks</dt><dd>This 20 s map has no independently verified landmark. A later walk can add a distinctive corner and the directions it is visible from.</dd></div>
+          <div><dt>06 · Evidence and date</dt><dd>November 29, Phone A. Floor points came close to 6 links. The remaining 43 come from the plan alone.</dd></div>
+        </dl>
+      </section>
+      <div class="fm-caption">
+        <p><b>5.2% of the network was close to the scan.</b> Only 26.42 of 507.82 m of proposed paths came within a metre of measured floor points. A nearby point cannot confirm that a door opens or that a corridor is accessible.</p>
+        <details><summary>How we built and checked the model</summary>
+          <p>We used the first 20 seconds after the estimated south entrance on November 29, with 1,161 camera poses and 10 depth frames. We already had an entrance position, a heading and a plan scale. The printed 24 m scale bar differed from that scale by 0.74%.</p>
+          <p>For geometry, we raised long ink marks to an assumed height of 3 m. Furniture and symbols can survive as walls. Ceiling height is unknown. For topology, we traced the centres of the largest connected region of shaded corridors, kept clearance from boundaries and pruned short branches. The 45 nodes include endpoints, junctions and splits near the test destinations.</p>
+          <p>Distances start 1.00 m from the south entrance estimate and end at the closest point on the network to a target marker. We also searched the shaded pixels for the shortest path between the same endpoints. The two routes may differ even in a single open hall. Clearance here measures distance to the edge of the shaded area, not to a surveyed wall.</p>
+          <p>We varied the shading threshold and minimum clearance across five settings. The west route changed enough to withhold a turn. None of the four destinations has a verified door crossing.</p>
+          <p>One offline rebuild took 7.8 s on an Apple Silicon Mac. That excludes collection, entry detection and initial alignment. The model shows a simplified footprint of near-floor observations. The raw sensor files stay private.</p>
+        </details>
+        <a href="#two-days">Compare guidance with and without the plan</a>
+      </div>
+    </article>
     <div id="scene-guide"></div>
     <noscript><p>The interactive system map needs JavaScript.</p></noscript>
   </section>
@@ -251,6 +312,7 @@
 
     <div id="models" class="ev-block">
     <h3>Every recording</h3>
+    <p>Compare the estimates for a <a href="?run=60%2F75#replay">first visit</a> and a <a href="?run=30%2F130#replay">return to the same hall</a>. Switch the blue line to see what each method adds.</p>
     <p>Turn each scan around in 3D and follow the path that was walked. Most LL2 walks are named after how the phones were mounted: “30° / 130 mm” means the two phones were turned 30° apart and sat 130 mm from each other.</p>
     <div class="atlas-tools">
       <label>Place<select id="collection"></select></label>
@@ -308,9 +370,7 @@
     <p class="plain">With a floor plan and a test destination, the first possible turn came 8.86 seconds early. Without a plan, matching the previous walk took until 0.26 seconds after arrival. The original walker had no destination, so we cannot score a right or wrong turn.</p>
     <div data-study="two-days"></div>
     <p><b>Can we guide someone beyond the first walk?</b> Try the north and northwest entrances. Five variations of the walkable area gave the same first turn for both destinations. The west route failed the clearance check. The drawing can suggest a route beyond the recorded walk, but only a visit can confirm access.</p>
-    <div data-floor-preview></div>
-    <p><b>How much came from the scan?</b> We used 20 seconds of Phone A data after the south entrance. The walk covered 18.63 m. Only 26.42 m of the 507.82 m network came within a metre of measured floor points. The rest comes from the drawing. No door crossing on these proposed routes has been verified.</p>
-    <details><summary>How the 3D model and paths were built</summary><p>We used the existing south entrance position, heading and plan scale. The first ten saved depth frames add local surfaces. On this floor, the printed 24 m scale bar agrees with the configured scale to within 0.75%. The scan did not establish that scale on its own.</p><p>Geometry uses the outline and long ink marks as possible walls, with an assumed height of 3 m. Some symbols can survive as walls. For topology, we traced the centres of connected, shaded corridors, kept clearance from boundaries and removed short spurs. The 45 nodes include endpoints and path splits. We tested four destinations under five settings. These routes start near the south door, while the first-turn replay above starts at the approaching fork.</p></details>
+    <p><a href="#floor-model">Explore the 3D floor model and the four routes</a></p>
     <p><a href="#watch" data-play="448" data-to="485">See the approach on the full floor plan</a> · <a href="#watch" data-play="545.8" data-to="545.8" data-wall>Inspect the wall at 545.8 s</a></p>
     <details><summary>How we checked the timing</summary>
       <p>In this retrospective replay, each update sees only observations available by that time. The video puts arrival between 473.50 and 479.00 s. We scored against the earliest frame and set the deadline at 470.50 s. Timing excludes computation and speech. The Nov 27 photo is a reference view.</p>
@@ -529,7 +589,7 @@
     <figure><img src="ll2-assets/algorithm/side-gate-60-75.jpg" loading="lazy" alt="Phone B view of the glass railing used for the check"><figcaption><b>The wall Phone B used.</b> Phone B at 30.09 s, facing the glass railing. Its longest high wall (1.5–2.6 m above the floor) ran 2.8 m. The two placements misfit it by 0.43 m and 0.69 m.</figcaption></figure>
   </div>
   <div class="verdicts">
-    <div class="verdict bad"><b>The right place was never a candidate</b><span>The check only reorders the old matcher's top two placements. On 60° / 75 mm, neither was in the atrium.</span></div>
+    <div class="verdict bad"><b>The old search missed the right place</b><span>The check only reorders the old matcher's top two placements. On 60° / 75 mm, neither was in the atrium.</span></div>
     <div class="verdict warn"><b>The pass bar was out of reach</b><span>Confirming needed a misfit of 0.25 m or less. Even at the reference pose, only about 40% of ARKit wall points fall within 0.3 m of a drawn wall. On 30° / 130 mm a 1.2 m wall fit both placements (0.00 and 0.22 m).</span></div>
     <div class="verdict ok"><b>Next</b><span>Run the same check on the entrance-prior matcher's placements, with a pass bar set from the misfit at the reference pose.</span></div>
   </div>
@@ -541,7 +601,7 @@
 <details class="exp" id="system-test" data-q="2"><summary><span class="sum-t">Do all the improvements work together?<small>Six versions on the same two walks</small></span><span class="q">First visit</span><span class="chip bad">All together was worse</span></summary>
 <p class="plain">We switched on every improvement at once. On both walks the result was further off than our existing two-phone version, so we kept the existing one.</p>
 <h4 class="tech">Technical details</h4>
-<div class="study"><p>Two LL2 free walks, identical scoring times within each walk. The baseline won against the fully combined method on both. Keep the new estimator experimental.</p><div class="table viz"><table><thead><tr><th>Estimator</th><th>60° / 75 mm · 28 updates</th><th>30° / 130 mm · 15 updates</th></tr></thead><tbody><tr><th>Phone A only</th><td>60.2 m</td><td>24.1 m</td></tr><tr><th>Both phones, as before</th><td>26.7 m</td><td>24.2 m</td></tr><tr><th>Phone B joins sooner</th><td>60.2 m</td><td>50.3 m</td></tr><tr><th>Phone B sooner + places it saw through</th><td>52.8 m</td><td>79.6 m</td></tr><tr><th>Phone B sooner + filled depth gaps</th><td>28.4 m</td><td>43.6 m</td></tr><tr><th>Everything together</th><td>37.5 m</td><td>53.3 m</td></tr></tbody></table></div><p>Median distance to the offline reference, without surveyed position truth. All six methods missed the right hall at every scored timestamp. The two walks were used during development. They test regression, not generalization. The 74 RGB-D frames supplied 191,033 accepted additional depth samples across frames. Samples from the same surface can be correlated.</p><figure><figcaption><strong>60° / 75 mm</strong> · Gray dashed = existing dual. Blue = combined. Green box = right hall. Lines connect successive winning hypotheses and may jump between rooms.</figcaption><svg role="img" aria-label="60° / 75 mm candidate paths" viewBox="150 0 1270 960" style="width:100%;max-height:380px"><image href="ll2-assets/window-plan.jpg" width="1700" height="1177" opacity=".6"/><rect x="660" y="219" width="173" height="82" fill="#009955" fill-opacity=".2" stroke="#008353" stroke-width="4"/><polyline points="920.0,152.0 733.5,621.9 733.3,621.9 733.6,622.1 733.7,622.0 733.4,622.0 733.5,622.1 734.8,622.6 734.8,623.6 742.9,647.4 743.2,647.2 743.7,643.5 927.0,286.8 927.6,281.1 925.9,266.7 922.9,252.0 918.4,237.4 912.9,224.6 903.0,216.3 892.1,217.9 888.1,227.6 889.4,241.5 891.8,255.6 894.6,269.3 720.9,407.8 897.3,295.9 893.8,255.3 892.1,267.1 918.1,303.0" fill="none" stroke="#555" stroke-dasharray="7 5" stroke-width="4"/><polyline points="968.0,288.0 910.8,714.8 910.8,714.7 910.9,715.0 911.0,715.0 910.7,714.8 910.7,715.0 911.7,716.0 911.2,716.9 811.3,535.7 912.8,719.2 920.7,304.0 927.0,294.8 942.9,223.6 957.3,221.9 972.0,218.9 986.6,214.4 999.4,208.9 1007.7,199.0 1006.1,188.1 888.1,227.6 865.7,481.0 891.8,255.6 847.4,459.5 838.1,449.3 831.7,437.8 821.4,431.9 810.3,436.3 810.2,442.0" fill="none" stroke="#0064ff" stroke-width="4"/></svg></figure><figure><figcaption><strong>30° / 130 mm</strong> · Gray dashed = existing dual. Blue = combined. Green box = right hall. Lines connect successive winning hypotheses and may jump between rooms.</figcaption><svg role="img" aria-label="30° / 130 mm candidate paths" viewBox="150 0 1270 960" style="width:100%;max-height:380px"><image href="ll2-assets/window-plan.jpg" width="1700" height="1177" opacity=".6"/><rect x="660" y="219" width="173" height="82" fill="#009955" fill-opacity=".2" stroke="#008353" stroke-width="4"/><polyline points="16.0,16.0 704.0,192.0 934.9,405.3 930.7,417.5 929.2,430.9 904.9,164.5 891.9,168.7 881.7,176.0 877.9,187.9 883.9,198.4 896.3,200.5 910.0,197.8 755.2,572.9 765.2,583.9 700.0,389.8 690.8,382.1" fill="none" stroke="#555" stroke-dasharray="7 5" stroke-width="4"/><polyline points="16.0,16.0 936.0,752.0 902.9,189.3 774.5,178.7 673.1,441.2 251.4,344.4 237.8,345.1 226.1,349.5 219.2,360.0 246.3,371.8 257.8,376.9 907.3,579.1 893.4,575.2 879.3,570.7 670.2,445.2 856.9,573.1" fill="none" stroke="#0064ff" stroke-width="4"/></svg></figure><p><a href="system-replay.json">Download the six paired scores</a></p></div></details>
+<div class="study"><p>For the later tests see <a href="?run=30%2F130#replay">motion, floor depth and a prior visit</a>. In the earlier comparison below we used two LL2 free walks, with identical scoring times within each walk. The baseline won against the fully combined method on both. Keep the new estimator experimental.</p><div class="table viz"><table><thead><tr><th>Estimator</th><th>60° / 75 mm · 28 updates</th><th>30° / 130 mm · 15 updates</th></tr></thead><tbody><tr><th>Phone A only</th><td>60.2 m</td><td>24.1 m</td></tr><tr><th>Both phones, as before</th><td>26.7 m</td><td>24.2 m</td></tr><tr><th>Phone B joins sooner</th><td>60.2 m</td><td>50.3 m</td></tr><tr><th>Phone B sooner + places it saw through</th><td>52.8 m</td><td>79.6 m</td></tr><tr><th>Phone B sooner + filled depth gaps</th><td>28.4 m</td><td>43.6 m</td></tr><tr><th>Everything together</th><td>37.5 m</td><td>53.3 m</td></tr></tbody></table></div><p>Median distance to the offline reference, without surveyed position truth. All six methods missed the right hall at every scored timestamp. The two walks were used during development. They test regression, not generalization. The 74 RGB-D frames supplied 191,033 accepted additional depth samples across frames. Samples from the same surface can be correlated.</p><figure><figcaption><strong>60° / 75 mm</strong> · Gray dashed = existing dual. Blue = combined. Green box = right hall. Lines connect successive winning hypotheses and may jump between rooms.</figcaption><svg role="img" aria-label="60° / 75 mm candidate paths" viewBox="150 0 1270 960" style="width:100%;max-height:380px"><image href="ll2-assets/window-plan.jpg" width="1700" height="1177" opacity=".6"/><rect x="660" y="219" width="173" height="82" fill="#009955" fill-opacity=".2" stroke="#008353" stroke-width="4"/><polyline points="920.0,152.0 733.5,621.9 733.3,621.9 733.6,622.1 733.7,622.0 733.4,622.0 733.5,622.1 734.8,622.6 734.8,623.6 742.9,647.4 743.2,647.2 743.7,643.5 927.0,286.8 927.6,281.1 925.9,266.7 922.9,252.0 918.4,237.4 912.9,224.6 903.0,216.3 892.1,217.9 888.1,227.6 889.4,241.5 891.8,255.6 894.6,269.3 720.9,407.8 897.3,295.9 893.8,255.3 892.1,267.1 918.1,303.0" fill="none" stroke="#555" stroke-dasharray="7 5" stroke-width="4"/><polyline points="968.0,288.0 910.8,714.8 910.8,714.7 910.9,715.0 911.0,715.0 910.7,714.8 910.7,715.0 911.7,716.0 911.2,716.9 811.3,535.7 912.8,719.2 920.7,304.0 927.0,294.8 942.9,223.6 957.3,221.9 972.0,218.9 986.6,214.4 999.4,208.9 1007.7,199.0 1006.1,188.1 888.1,227.6 865.7,481.0 891.8,255.6 847.4,459.5 838.1,449.3 831.7,437.8 821.4,431.9 810.3,436.3 810.2,442.0" fill="none" stroke="#0064ff" stroke-width="4"/></svg></figure><figure><figcaption><strong>30° / 130 mm</strong> · Gray dashed = existing dual. Blue = combined. Green box = right hall. Lines connect successive winning hypotheses and may jump between rooms.</figcaption><svg role="img" aria-label="30° / 130 mm candidate paths" viewBox="150 0 1270 960" style="width:100%;max-height:380px"><image href="ll2-assets/window-plan.jpg" width="1700" height="1177" opacity=".6"/><rect x="660" y="219" width="173" height="82" fill="#009955" fill-opacity=".2" stroke="#008353" stroke-width="4"/><polyline points="16.0,16.0 704.0,192.0 934.9,405.3 930.7,417.5 929.2,430.9 904.9,164.5 891.9,168.7 881.7,176.0 877.9,187.9 883.9,198.4 896.3,200.5 910.0,197.8 755.2,572.9 765.2,583.9 700.0,389.8 690.8,382.1" fill="none" stroke="#555" stroke-dasharray="7 5" stroke-width="4"/><polyline points="16.0,16.0 936.0,752.0 902.9,189.3 774.5,178.7 673.1,441.2 251.4,344.4 237.8,345.1 226.1,349.5 219.2,360.0 246.3,371.8 257.8,376.9 907.3,579.1 893.4,575.2 879.3,570.7 670.2,445.2 856.9,573.1" fill="none" stroke="#0064ff" stroke-width="4"/></svg></figure><p><a href="system-replay.json">Download the six paired scores</a></p></div></details>
 <details class="exp" id="recovery-benchmark" data-q="2"><summary><span class="sum-t">If the software is lost, should it search again?<small>A new search of the whole floor after three weak updates</small></span><span class="q">First visit</span><span class="chip warn">Fewer wrong answers, still no right one</span></summary>
 <p class="plain">After three unsure updates in a row, the software searched the whole floor again. Wrong answers fell from 22 to 3 out of 29, but it never chose the right hall. In most cases it now says nothing instead of guessing.</p>
 <h4 class="tech">Technical details</h4>
@@ -864,7 +924,7 @@
 <p id="ask-status" role="status"></p>
 <form id="ask-form"><div id="ask-source" hidden><img id="ask-preview" hidden alt=""><span class="ask-quote"><span id="ask-excerpt"></span><small id="ask-from"></small></span><button type="button" class="ask-icon" id="ask-unattach" aria-label="Remove selected evidence" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg></button></div><div class="ask-row"><button type="button" class="ask-icon" id="ask-region" aria-label="Circle an area on the page" title="Circle an area on the page"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="7" rx="5.5" ry="4.25" stroke-dasharray="2.4 2"/><path d="M5.3 10.5c-.7 1.2-.5 2.4.5 3.1"/></svg></button><textarea id="ask-question" rows="1" enterkeyhint="send" aria-label="Your question" placeholder="Ask about this research…" maxlength="1800"></textarea><button id="ask-run" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4"/></svg></button></div></form>
 </div></section></aside>
-<script type="module" src="portal.js?v=20261213b"></script>
+<script type="module" src="portal.js?v=20261213c"></script>
 <script type="module" src="depth-benchmark.js?v=20261209e"></script>
 <script type="module" src="algorithm.js?v=20261209e"></script>
 </body>

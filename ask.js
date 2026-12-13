@@ -258,6 +258,7 @@
 
   // Where on the page the answer to a typed question is written.
   const TOPICS = [
+    [/geometry and topology|topology|3d floor|20.second scan|route graph|5\.2%|路网|拓扑|楼层模型/i, 'floor-model'],
     [/545\.8|through (?:a |the )?wall|auditorium|穿墙|报告厅/i, 'street-entrance'],
     [/without a plan|without a floor plan|no floor plan|first stairs|first (?:turn|fork|junction)|nov(?:ember)? (?:27|29)|two days|无图|没[有]?图纸|第一个路口|楼梯前/i, 'two-days'],
     [/spacing|mount angle|angle and distance|\d+\s*mm|间距|支架角度/i, 'mount-sweep'],

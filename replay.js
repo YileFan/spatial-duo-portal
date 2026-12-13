@@ -1,5 +1,6 @@
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261213c';
 import { wakeSlider, liquid } from './bencho.js?v=20261209e';
 import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261213b';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -26,7 +27,7 @@ const RATES = [1, 4, 16]; // 16 is the fastest a browser plays video
 const fmt = t => t.toFixed(1) + ' s';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function normalize(out, data, base) {
+function normalize(out, data, base, method) {
   if (out) {
     const v = data.versions, pick = k => (v[k]?.positions || []).map(p => ({ t: p.t, x: p.x, y: p.y }));
     const positions = pick('new');
@@ -43,6 +44,11 @@ function normalize(out, data, base) {
       entries: { old: v.old?.entries || [], new: v.new?.entries || [] },
       hints: { old: v.old?.hints || [], new: v.new?.hints || [] }
     };
+  }
+  if (data.update) {
+    const trial = ll2Trial(data,method);
+    return {out,trial,duration:data.frames.at(-1).t,doors:{},metrics:trial.metrics,pxPerM:trial.pxPerM,
+      map:{href:base+'window-plan.jpg',w:1700,h:1177},tracks:trial.tracks,entries:{old:[],new:[]},hints:{old:[],new:[]}};
   }
   const f = data.frames, pick = key => f.filter(p => p[key]).map(p => ({ t: p.t, x: p[key][0], y: p[key][1] }));
   return {
@@ -68,14 +74,14 @@ function fitBox(d) {
   if (!pts.length) return [0, 0, d.map.w, d.map.h];
   let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
   let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
-  const pad = Math.max(70, .14 * Math.max(x1 - x0, y1 - y0));
+  const pad = Math.max(d.trial?32:70, .14 * Math.max(x1 - x0, y1 - y0));
   x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
   // widen toward a 16:10 frame, but stay inside the drawing
   const aspect = 1.6;
   if ((x1 - x0) / (y1 - y0) < aspect) { const w = (y1 - y0) * aspect, cx = (x0 + x1) / 2; x0 = cx - w / 2; x1 = cx + w / 2; }
   else { const h = (x1 - x0) / aspect, cy = (y0 + y1) / 2; y0 = cy - h / 2; y1 = cy + h / 2; }
   if (d.tracks.gps) return [x0,y0,x1-x0,y1-y0];
-  const w = Math.min(d.map.w, Math.max(420, x1 - x0)), h = Math.min(d.map.h, w / aspect);
+  const w = Math.min(d.map.w, Math.max(d.trial?210:420, x1 - x0)), h = Math.min(d.map.h, w / aspect);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const x = Math.max(0, Math.min(d.map.w - w, cx - w / 2)), y = Math.max(0, Math.min(d.map.h - h, cy - h / 2));
   return [x, y, w, h];
@@ -88,13 +94,15 @@ const hintText = h => !h ? 'No junction cue yet' : h.state === 'issue' ? `Possib
 // `only` limits the layers (the Walk section shows GPS and the current estimate); `title` replaces the heading.
 // `video: { src, label }` puts the recording in the corner of the map. While it plays it is the clock, so the map always
 // shows the moment of the picture on screen. Returns { play(from, to, rate), duration }.
-export function mountReplay(root, { out, dataset, base, gps, only, title, names, video }) {
-  const d = normalize(out, dataset, base);
+export function mountReplay(root, { out, dataset, base, gps, only, title, names, video, method, initialTime, enabled }) {
+  const d = normalize(out, dataset, base,method);
+  const trial=d.trial;
+  if(trial)names=trial.names;
   const nameOf = k => names?.[k] || (d.wall && WALL_LABELS[k]) || LABELS[k];
   if (gps?.length) d.tracks.gps = gps;
   const shown = k => !only || only.includes(k);
   const layers = Object.keys(d.tracks).filter(k => shown(k) && (d.tracks[k].length || k !== 'ref'));
-  const on = Object.fromEntries(layers.map(k => [k, !(video && k === 'prior')]));
+  const on = Object.fromEntries(layers.map(k => [k, enabled?.[k] ?? !(video && k === 'prior')]));
   const [vx, vy, vw, vh] = fitBox(d);
   let sw = vw / 230, r = vw / 110;
   let close = false, savedLayers;
@@ -115,6 +123,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
         ${layers.map(k => `<button type="button" class="rp-layer" data-k="${k}" aria-pressed="${on[k]}" style="--c:${COLORS[k]}"><i class="sw ${k === 'prior' ? 'old' : k}"></i>${nameOf(k)}${d.tracks[k].length ? '' : ' (no result)'}</button>`).join('')}
       </div>
     </div>
+    ${trial?.header||''}
     <div class="rp-stage${video ? ' has-video' : ''}">
       ${video ? `<button type="button" class="rp-video" aria-pressed="false" aria-label="${esc(video.label)}. Press to make it larger"><video src="${video.src}" muted playsinline disablepictureinpicture preload="metadata" tabindex="-1"></video><span>${esc(video.label)}</span></button>` : ''}
       <svg class="rp-map" viewBox="${vx} ${vy} ${vw} ${vh}"${video ? ' preserveAspectRatio="xMaxYMid meet"' : ''} role="img" aria-label="Floor plan with the estimated position over time">
@@ -145,7 +154,9 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       <button type="button" class="rp-wall-toggle" aria-pressed="false">Inspect the wall at 545.8 s</button>
       <span class="rp-wall-note"></span>
     </div>` : ''}
+    ${trial?.strip||''}
     <div class="rp-cards"></div>
+    ${trial?.notes||''}
   </div>`;
 
   const $ = s => root.querySelector(s);
@@ -154,14 +165,14 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   /* static layers: doors and the whole path, faint */
   $('.rp-doors').innerHTML = Object.entries(d.doors).map(([id, [x, y]]) =>
     `<g transform="translate(${x} ${y})"><rect x="${-r * .7}" y="${-r * .7}" width="${r * 1.4}" height="${r * 1.4}" rx="${r * .3}" fill="#fff" stroke="#0b0b0c" stroke-width="${sw * .4}"/><text y="${r * 2.2}" text-anchor="middle" font-size="${r * 1.3}" font-weight="600" fill="#0b0b0c">${id}</text></g>`).join('');
-  const poly = (k, pts, extra = '') => pts.length ? `<polyline data-k="${k}" points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="${COLORS[k]}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>` : '';
+  const poly = (k, pts, extra = '') => trial ? pieces(k,pts,COLORS[k],sw,extra) : pts.length ? `<polyline data-k="${k}" points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="${COLORS[k]}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>` : '';
   const dash = k => k === 'old' || k === 'prior' ? `stroke-dasharray="${sw * 2.2} ${sw * 1.6}"` : k === 'ref' ? `stroke-dasharray="${sw * .1} ${sw * 1.8}"` : '';
   const ghosts = () => { $('.rp-ghost').innerHTML = layers.map(k => poly(k, d.tracks[k], `visibility="${on[k] ? 'visible' : 'hidden'}" opacity=".18" ${dash(k)}`)).join(''); };
-  ghosts();
+  if(!trial)ghosts();
 
   /* scale bar where the drawing scale is known */
   const measure = () => {
-    const k = svg.getScreenCTM()?.a, metres = close ? 2 : 10;
+    const k = svg.getScreenCTM()?.a, metres = close ? 2 : trial && vw<400 ? 5 : 10;
     if (k) $('.rp-scale i').style.width = metres * d.pxPerM * k + 'px';
     $('.rp-scale span').textContent = metres + ' m';
   };
@@ -218,7 +229,9 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   }
 
   function draw() {
-    const t = Number(slider.value);
+    // A range may round its value just below the sample, including at max.
+    const rawTime = Number(slider.value);
+    const t = trial ? Math.min(d.duration,rawTime+1e-8) : rawTime;
     if (close && (t < 540 || t > 551)) wallView(false);
     wallNote(t);
     $('.rp-time').textContent = fmt(t) + ' / ' + fmt(d.duration);
@@ -226,9 +239,10 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     let html = '';
     for (const k of layers) {
       if (!on[k]) continue;
-      const tr = d.tracks[k], cur = at(tr, t, d.wall && k !== 'gps');
+      const tr = d.tracks[k], cur = at(tr, t, !!trial || d.wall && k !== 'gps');
       if (!cur) continue;
-      const done = tr.slice(0, cur.i + 1).concat([{ x: cur.x, y: cur.y }]);
+      const done = tr.slice(0, cur.i + 1);
+      if(!trial)done.push({ x: cur.x, y: cur.y });
       if (k !== 'ref') {
         const hint = d.hints[k]?.filter(h => h.t <= t).at(-1);
         if (hint && Number.isFinite(hint.x)) {
@@ -259,7 +273,8 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       html += `<g transform="translate(${cur.x} ${cur.y})">${halo}<circle r="${r * .75}" fill="${COLORS[k]}" stroke="#fff" stroke-width="${sw * .55}"/></g>`;
     }
     live.innerHTML = html;
-    $('.rp-cards').innerHTML = cards(t);
+    if(trial)$('.ll2-at').textContent=trial.note(t);
+    if(!trial||!$('.rp-cards').childElementCount)$('.rp-cards').innerHTML = cards(t);
   }
 
   function cards(t) {
@@ -267,13 +282,13 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       const m = { old: d.metrics.old, new: d.metrics.dual };
       const row = (label, get, best, unit, tip) => {
         const vals = { old: get(m.old), new: get(m.new) }, max = Math.max(vals.old.v, vals.new.v) || 1;
-        const better = best === 'high' ? (vals.new.v > vals.old.v ? 'new' : 'old') : (vals.new.v < vals.old.v ? 'new' : 'old');
+        const better = vals.old.v===vals.new.v ? '' : best === 'high' ? (vals.new.v > vals.old.v ? 'new' : 'old') : (vals.new.v < vals.old.v ? 'new' : 'old');
         return `<div class="rp-metric"><h4>${label}</h4>${['old', 'new'].map(k => `
           <div class="rp-bar ${k === better ? 'best' : ''}"><span>${nameOf(k)}</span><b style="--w:${100 * vals[k].v / max}%;--c:${COLORS[k]}"></b><strong>${vals[k].text}${k === better ? '<em>better</em>' : ''}</strong></div>`).join('')}
           <p>${tip}</p></div>`;
       };
-      return row('Moments when it put us in the right hall', x => ({ v: x.hit / x.n, text: x.hit + ' / ' + x.n }), 'high', '', 'Higher is better. The right hall comes from the path worked out afterwards.')
-        + row('Average distance from the path worked out afterwards', x => ({ v: x.mean, text: x.mean.toFixed(1) + ' m' }), 'low', 'm', 'Lower is better. Nobody surveyed that path on site.');
+      return row('Estimates in the right hall', x => ({ v: x.hit / x.n, text: x.hit + ' / ' + x.n }), 'high', '', 'We counted estimates inside the hall boundary on the plan.')
+        + row('Mean gap to the offline reference', x => ({ v: x.mean, text: x.mean.toFixed(2) + ' m' }), 'low', 'm', 'Lower is better. Nobody surveyed that path on site.');
     }
     return ['old', 'new'].filter(shown).map(k => {
       if (d.wall && k === 'new' && close) {
@@ -365,6 +380,14 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   root.querySelectorAll('.rp-marks .m').forEach(m => m.addEventListener('click', () => {
     stop(); show(d.duration * parseFloat(m.style.left) / 100);
   }));
-  show(d.duration);
+  if(trial){
+    $('.ll2-choice select').onchange=e=>{
+      stop();
+      mountReplay(root,{out,dataset,base,method:e.target.value,initialTime:Number(slider.value),enabled:{...on,new:true}});
+      root.querySelector('.ll2-choice select').focus({preventScroll:true});
+    };
+    root.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{stop();show(+b.dataset.tick)});
+  }
+  show(initialTime??d.duration);
   return { play: run, duration: d.duration, inspectWall };
 }

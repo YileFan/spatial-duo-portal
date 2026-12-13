@@ -68,9 +68,6 @@ function junction(slot) {
     <div class="nt-event"><div class="nt-stops" role="group" aria-label="Jump to an observation">${events.map(([t,label])=>`<button type="button"><span>${secs(t)}</span>${label}</button>`).join('')}</div>
     <p class="nt-explain" aria-live="polite"></p></div>`;
   const compare=comparison(slot,switcher,choices);
-  const preview=slot.closest('.study').querySelector('[data-floor-preview]');
-  import('./floor-preview.js?v=20261213b').then(m=>m.showFloor(preview,switcher,choices))
-    .catch(()=>{preview.textContent='The route preview could not load.';});
   const film=slot.querySelector('video'), control=slot.querySelector('.nt-play'), seek=slot.querySelector('input');
   const stops=[...slot.querySelectorAll('.nt-stops button')], copy=slot.querySelector('.nt-explain'), readout=slot.querySelector('output');
   let previous=-2, raf=0, fallback=false, playing=false, clock=0, at=start;

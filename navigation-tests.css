@@ -254,14 +254,3 @@
   #walk-steps .seg button { flex:1; min-height:40px; padding-inline:var(--space-1); font-size:var(--fs-label); white-space:normal; }
   #walk-steps .sg-copy p { min-height:8em; }
 }
-
-.floor-model .nt-head { flex-wrap:wrap; gap:var(--space-3); }
-.floor-model label { font-size:var(--fs-small); }
-.floor-model select { background-color:var(--paper); color:var(--ink); margin-left:var(--space-2); }
-.floor-model svg { display:block; width:100%; max-height:455px; margin:var(--space-4) auto; background:var(--paper); border-radius:var(--r-md); }
-.floor-model svg text { font:600 32px var(--font); fill:var(--ink); paint-order:stroke; stroke:white; stroke-width:7px; }
-.fm-key { display:flex; flex-wrap:wrap; gap:var(--space-3); font-size:var(--fs-caption); color:var(--muted); }
-.fm-key span::before { content:""; display:inline-block; border-top:3px solid var(--ink); width:16px; margin:0 6px 3px 0; }
-.fm-key span:nth-child(2)::before { border-color:var(--blue); }
-.fm-key span:nth-child(3)::before { border-color:#929ca9; }
-.floor-model p { margin-top:var(--space-2); font-size:var(--fs-small); }

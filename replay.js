@@ -1,6 +1,7 @@
+import {depthClock} from './depth-clock.js?v=20261213f';
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
-import { ll2Trial, pieces } from './ll2-replay.js?v=20261213c';
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261213f';
 import { wakeSlider, liquid } from './bencho.js?v=20261209e';
 import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261213b';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -45,6 +46,11 @@ function normalize(out, data, base, method) {
       hints: { old: v.old?.hints || [], new: v.new?.hints || [] }
     };
   }
+  if(data.relative){
+    const trial=data.relative;
+    return {out,trial,duration:trial.duration,doors:{},pxPerM:trial.pxPerM,map:{w:640,h:400},
+      tracks:trial.tracks,entries:{old:[],new:[]},hints:{old:[],new:[]}};
+  }
   if (data.update) {
     const trial = ll2Trial(data,method);
     return {out,trial,duration:data.frames.at(-1).t,doors:{},metrics:trial.metrics,pxPerM:trial.pxPerM,
@@ -70,6 +76,7 @@ function at(track, t, hold = false) {
 }
 
 function fitBox(d) {
+  if(d.trial?.local)return [0,0,640,400];
   const pts = Object.values(d.tracks).flat();
   if (!pts.length) return [0, 0, d.map.w, d.map.h];
   let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
@@ -94,7 +101,8 @@ const hintText = h => !h ? 'No junction cue yet' : h.state === 'issue' ? `Possib
 // `only` limits the layers (the Walk section shows GPS and the current estimate); `title` replaces the heading.
 // `video: { src, label }` puts the recording in the corner of the map. While it plays it is the clock, so the map always
 // shows the moment of the picture on screen. Returns { play(from, to, rate), duration }.
-export function mountReplay(root, { out, dataset, base, gps, only, title, names, video, method, initialTime, enabled }) {
+export function mountReplay(root, { out, dataset, base, gps, only, title, names, video, method, initialTime, enabled, timed, afterMount }) {
+  root.disposeReplay?.();
   const d = normalize(out, dataset, base,method);
   const trial=d.trial;
   if(trial)names=trial.names;
@@ -106,7 +114,9 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   const [vx, vy, vw, vh] = fitBox(d);
   let sw = vw / 230, r = vw / 110;
   let close = false, savedLayers;
-  const mute = video ? 'rp-mute-watch' : 'rp-mute-recording';
+  const rates=timed&&!out?[1,2,4]:RATES;
+  const speedInit=timed?1:16;
+  const mute = root.id==='watch-replay' ? 'rp-mute-watch' : 'rp-mute-recording';
 
   /* timeline events */
   const events = [];
@@ -129,7 +139,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       <svg class="rp-map" viewBox="${vx} ${vy} ${vw} ${vh}"${video ? ' preserveAspectRatio="xMaxYMid meet"' : ''} role="img" aria-label="Floor plan with the estimated position over time">
         <defs><filter id="${mute}"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer></filter></defs>
         <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fafafa"/>
-        <image href="${d.map.href}" width="${d.map.w}" height="${d.map.h}" filter="url(#${mute})"/>
+        ${trial?.local ? `<defs><pattern id="local-grid" width="${d.pxPerM}" height="${d.pxPerM}" patternUnits="userSpaceOnUse"><path d="M${d.pxPerM} 0H0V${d.pxPerM}" fill="none" stroke="#dce1e5" stroke-width=".95"/></pattern></defs><rect width="640" height="400" fill="url(#local-grid)"/><text x="16" y="25" font-size="13" fill="#626972">Local coordinates · 1 m grid</text>` : `<image href="${d.map.href}" width="${d.map.w}" height="${d.map.h}" filter="url(#${mute})"/>`}
         <g class="rp-doors"></g><g class="rp-ghost"></g>
         ${d.wall ? `<g class="rp-outline" visibility="hidden" aria-hidden="true">
           <polyline points="${AUDITORIUM.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width=".38"/>
@@ -148,7 +158,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
         <input type="range" class="rp-scrub" min="0" max="${d.duration}" step="any" value="${d.duration}" aria-label="Replay time">
       </div>
       <output class="rp-time"></output>
-      ${video ? `<div class="seg rp-speed" role="group" aria-label="Playback speed">${RATES.map(r => `<button type="button" data-rate="${r}" aria-pressed="${r === RATES.at(-1)}">${r}×</button>`).join('')}</div>` : ''}
+      ${video ? `<div class="seg rp-speed" role="group" aria-label="Playback speed">${rates.map(r => `<button type="button" data-rate="${r}" aria-pressed="${r === speedInit}">${r}×</button>`).join('')}</div>` : ''}
     </div>
     ${d.wall ? `<div class="rp-wallbar">
       <button type="button" class="rp-wall-toggle" aria-pressed="false">Inspect the wall at 545.8 s</button>
@@ -162,12 +172,15 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   const $ = s => root.querySelector(s);
   const svg = $('.rp-map'), live = $('.rp-live'), slider = $('.rp-scrub'), play = $('.rp-play'), wake = wakeSlider(slider);
 
+  const depth=timed?depthClock($('.rp-stage'),timed):null;
+  if(depth)liquid(depth.group);
+  if(trial?.local)svg.setAttribute('aria-label','Relative walking path on a one metre grid');
   /* static layers: doors and the whole path, faint */
   $('.rp-doors').innerHTML = Object.entries(d.doors).map(([id, [x, y]]) =>
     `<g transform="translate(${x} ${y})"><rect x="${-r * .7}" y="${-r * .7}" width="${r * 1.4}" height="${r * 1.4}" rx="${r * .3}" fill="#fff" stroke="#0b0b0c" stroke-width="${sw * .4}"/><text y="${r * 2.2}" text-anchor="middle" font-size="${r * 1.3}" font-weight="600" fill="#0b0b0c">${id}</text></g>`).join('');
   const poly = (k, pts, extra = '') => trial ? pieces(k,pts,COLORS[k],sw,extra) : pts.length ? `<polyline data-k="${k}" points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="${COLORS[k]}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>` : '';
   const dash = k => k === 'old' || k === 'prior' ? `stroke-dasharray="${sw * 2.2} ${sw * 1.6}"` : k === 'ref' ? `stroke-dasharray="${sw * .1} ${sw * 1.8}"` : '';
-  const ghosts = () => { $('.rp-ghost').innerHTML = layers.map(k => poly(k, d.tracks[k], `visibility="${on[k] ? 'visible' : 'hidden'}" opacity=".18" ${dash(k)}`)).join(''); };
+  const ghosts = () => { if(timed)return; $('.rp-ghost').innerHTML = layers.map(k => poly(k, d.tracks[k], `visibility="${on[k] ? 'visible' : 'hidden'}" opacity=".18" ${dash(k)}`)).join(''); };
   if(!trial)ghosts();
 
   /* scale bar where the drawing scale is known */
@@ -233,7 +246,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     const rawTime = Number(slider.value);
     const t = trial ? Math.min(d.duration,rawTime+1e-8) : rawTime;
     if (close && (t < 540 || t > 551)) wallView(false);
-    wallNote(t);
+    wallNote(t);depth?.seek(t);
     $('.rp-time').textContent = fmt(t) + ' / ' + fmt(d.duration);
     wake();
     let html = '';
@@ -258,6 +271,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
         }
       }
       html += poly(k, done, dash(k));
+      if(trial?.missing?.(k,t))continue;
       if (k === 'gps' && t > tr.at(-1).t) continue;
       let halo = `<circle class="halo" r="${r * 1.6}" fill="${COLORS[k]}" opacity=".22"/>`;
       if (cur.spread) {
@@ -274,10 +288,11 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     }
     live.innerHTML = html;
     if(trial)$('.ll2-at').textContent=trial.note(t);
-    if(!trial||!$('.rp-cards').childElementCount)$('.rp-cards').innerHTML = cards(t);
+    if(!trial||!$('.rp-cards').childElementCount&&trial.cards!=='')$('.rp-cards').innerHTML = cards(t);
   }
 
   function cards(t) {
+    if(trial?.cards!==undefined)return trial.cards;
     if (!out && d.metrics) {
       const m = { old: d.metrics.old, new: d.metrics.dual };
       const row = (label, get, best, unit, tip) => {
@@ -310,7 +325,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   }
 
   /* playback */
-  let raf = 0, end = d.duration, rate = video ? RATES.at(-1) : d.duration / Math.min(16, Math.max(7, d.duration * .045));
+  let raf = 0, end = d.duration, rate = video ? speedInit : d.duration / Math.min(16, Math.max(7, d.duration * .045));
   const setPlaying = p => { play.classList.toggle('playing', p); play.setAttribute('aria-label', p ? 'Pause replay' : 'Play replay'); };
 
   /* the recording: follows the slider while paused, leads while playing */
@@ -320,11 +335,11 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     if (!film || film.error) return;
     if (film.readyState < 1 || film.seeking) { want = t; return; }
     want = null;
-    if (Math.abs(film.currentTime - t) > .03) film.currentTime = Math.min(t, film.duration - .05);
+    if (Math.abs(film.currentTime-t)>(timed?.001:.03))film.currentTime=Math.max(0,Math.min(t+.0001,film.duration-.0001));
   };
   if (film) {
     for (const e of ['loadedmetadata', 'seeked']) film.addEventListener(e, () => { if (want != null) seek(want); });
-    film.addEventListener('error', () => $('.rp-video').remove());
+    film.addEventListener('error',()=>{if(frame.isConnected){frame.disabled=true;frame.querySelector('span').textContent='Video unavailable'}});
     const frame = $('.rp-video');
     frame.addEventListener('click', () => {
       const big = frame.getAttribute('aria-pressed') !== 'true';
@@ -381,13 +396,15 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     stop(); show(d.duration * parseFloat(m.style.left) / 100);
   }));
   if(trial){
-    $('.ll2-choice select').onchange=e=>{
+    const choose=$('.ll2-choice select');if(choose)choose.onchange=e=>{
       stop();
-      mountReplay(root,{out,dataset,base,method:e.target.value,initialTime:Number(slider.value),enabled:{...on,new:true}});
+      mountReplay(root,{out,dataset,base,timed,video,afterMount,method:e.target.value,initialTime:Number(slider.value),enabled:{...on,new:true}});
       root.querySelector('.ll2-choice select').focus({preventScroll:true});
     };
     root.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{stop();show(+b.dataset.tick)});
   }
+  root.disposeReplay=()=>{stop();depth?.dispose();if(film){film.removeAttribute('src');film.load()}root.disposeReplay=null};
   show(initialTime??d.duration);
+  afterMount?.();
   return { play: run, duration: d.duration, inspectWall };
 }

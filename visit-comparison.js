@@ -1,10 +1,11 @@
 // Both views follow the same recording clock. The plan-free view cannot use the
 // transform from the first confirmed revisit until the matcher actually returns it.
+import replay from './relay-results.js?v=20261213e';
 import data from './visit-data.js?v=20261213b';
 const blue='var(--blue)', gray='var(--gray-est)', ink='var(--ink)';
 const labels={right:'Turn right',left:'Turn left',back:'Turn back',straight:'Continue ahead'};
 const destinations=[
-  ['old90','East hall on Nov 27'],['north','North branch'],['northwest','Northwest branch'],
+  ['northwest','Northwest branch'],['north','North branch'],['lift','East elevator lobby'],['old90','East hall on Nov 27'],
   ['west','West branch'],['end','End of the Nov 27 walk'],['offGraph','Room without a mapped door'],['free','Original walk, no goal']
 ];
 const point=([x,y],color,r=5,opacity=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${opacity}" stroke="white" stroke-width="1.8"/>`;
@@ -19,10 +20,46 @@ const panel=(kind,title)=>`<div class="vc-view vc-${kind}"><span>${title}</span>
 export function comparison(slot,switcher,choices){
   const box=slot.querySelector('.vc-body');
   box.innerHTML=`<div class="vc-prefs"><label>Test destination<select aria-label="Simulated destination">${destinations.map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
-    <div><span>Support on the plan</span>${switcher('Share of position samples required',['Over half','Over 60%','Over ⅔'])}</div></div>
-    <div class="vc-panes">${panel('plan','With a floor plan')}${panel('local','Without a plan')}</div>
+    <label>Compare with<select aria-label="Compare with"><option value="old">Earlier method</option><option value="graph">Map alone</option><option value="local">No floor plan</option></select></label>
+    <div><span>Support needed</span>${switcher('Share of position samples required',['Over half','Over 60%','Over ⅔'])}</div></div>
+    <div class="vc-panes">${panel('plan','Earlier method')}${panel('local','Map + Nov 27')}</div>
     <div class="vc-key"><span>Nov 27</span><span>Nov 29</span><span>Target</span><span>Proposed route</span></div>`;
-  const select=box.querySelector('select');
+  const [select,base]=box.querySelectorAll('select');
+  slot.insertAdjacentHTML('beforeend','<div class="relay-grade"></div><div class="relay-audit"></div>');
+  const score=slot.querySelector('.relay-grade'), audit=slot.querySelector('.relay-audit');
+  const X=t=>100*(t-450.94)/(566.31-450.94);
+  const Y=m=>77-1.6*m;
+  const points=replay.audit.bins.map(([t,a,b])=>[6*X(t),Y((a+b)/2)]);
+  audit.innerHTML='<div class="relay-head"><b>Where did the walks separate?</b><small>After the replay · both cameras</small></div>'+
+    '<svg viewBox="0 0 600 86" role="img" aria-label="Distance from the previous path in metres. Nearly zero at the stairs, about 41 metres at the side corridor.">'+
+    '<rect x="'+6*X(484.76)+'" width="'+(600-6*X(484.76))+'" y="0" height="77" fill="var(--blue)" opacity=".055"/>'+
+    line([[0,Y(3)],[600,Y(3)]],gray,'3 4',1)+line(points,blue,'',2)+
+    '<g stroke="var(--ink)"><path d="M0 0V81"/></g></svg>'+
+    '<div class="relay-ticks"><span>South entry</span><span>Stairs</span><span>Side corridor</span><span>End</span></div>'+
+    '<p>Both phones stayed over 3 m from the first path from <b>484.76 s</b> onward. After 486 s they measured 81.34 m and 83.29 m of walking. The chart uses later matches to check distance. The turn rule never saw them.</p>';
+  audit.insertAdjacentHTML('beforeend','<div class="relay-head late"><b>Could we connect to a corridor on the new stretch?</b><small>486–566 s · 370 estimates</small></div>'+
+    [['Earlier track',219],['Motion alone',122],['Motion + plan',354],['Motion + plan + depth',357]].map(([name,n])=>'<div class="relay-check"><span>'+name+'</span><i style="--share:'+100*n/370+'%"></i><b>'+n+' / 370</b></div>').join('')+
+    '<p>We checked for a straight link of at most 3 m to the nearest path without crossing a wall line. At <b>545.8 s</b> the original 1.88 m link crossed a wall. The 0.21 m link with plan and depth was clear. This tests consistency with the drawing. Actual position error is unknown.</p>');
+  const cursor=audit.querySelector('g');
+  const sec=t=>t==null?'None':t.toFixed(2)+' s';
+  const names={old:'Earlier method',graph:'Map alone',memory:'Map + Nov 27',local:'No floor plan'};
+  function report(run){
+    if(!run?.memory.turn){
+      score.innerHTML='<b>Turn withheld</b><p>'+(run?.reason||'The saved positions do not give a reliable route to this destination. Only the earlier comparison is available.')+'</p>';
+      return;
+    }
+    const percent=t=>Math.max(0,Math.min(100,(t-462)/14*100));
+    const rows=['old','graph','memory'].filter(id=>run[id]).map(id=>{
+      const a=run[id],z=a.checks[gate];
+      const bars=z.intervals.map(([l,r])=>'<i style="left:'+percent(l)+'%;width:'+(percent(r)-percent(l))+'%"></i>').join('');
+      return '<div class="relay-row"><b>'+names[id]+'</b><span>'+sec(z.first)+'</span><span class="relay-spans" aria-label="Active intervals '+z.intervals.map(pair=>pair.map(sec).join(' to ')).join(', ')+'">'+bars+'</span><span class="'+(z.deadlineValid?'active':'')+'">'+z.deadlineSupport+'/128 · '+(z.deadlineValid?a.turn:'wait')+'</span><span>'+sec(z.intervals.at(-1)?.[1])+'</span></div>';
+    }).join('');
+    const a=run.memory.checks[gate],end=a.intervals.at(-1)?.[1];
+    score.innerHTML='<div class="relay-head"><b>Was there a cue 3 seconds before the stairs?</b><small>Simulated goal · '+labels[run.memory.turn].toLowerCase()+'</small></div>'+
+      '<div class="relay-row relay-labels"><span>Method</span><span>First cue</span><span class="relay-spans">462–476 s</span><span>At 470.50 s</span><span>Last cue ends</span></div>'+rows+
+      '<p><b>'+(a.deadlineValid?'Yes at the deadline.':'No cue at the deadline.')+'</b> The cue with the earlier walk ended '+sec(replay.arrival-end)+' before arrival. '+(run.old?(run.old.checks[gate].lead?'The earlier method held through arrival.':'The earlier method also had no cue at arrival.'):'The earlier method had no elevator target.')+'</p>'+
+      '<p>Beyond the fork, <b>'+run.unseenAfterSplitM.toFixed(2)+' of '+run.afterSplitM.toFixed(2)+' m</b> on this proposed route lie over 4 m from both estimates of the Nov 27 path. Only the first turn was tested.</p>';
+  }
   const panels=['plan','local'].map(k=>box.querySelector('.vc-'+k));
   function draw(i,title,hint,art){
     const view=panels[i];
@@ -32,42 +69,61 @@ export function comparison(slot,switcher,choices){
   }
   let gate=0,time=470.5,previous='';
   function render(t,force=false){
-    const key=select.value,route=data.routes[key];
-    const current=before(data.plan,t), local=before(data.local,t);
-    const support=before(data.support,t);
-    const enabled=route.windows[gate].some(([start,end])=>t>=start&&t<end);
-    const joined=t>=data.first;
-    const phase=t<464.64005?0:t<473.526433?1:2;
-    const cache=[current?.[0],local?.[0],support?.[0],enabled,phase].join('|');
+    const key=select.value,run=replay.cases[key],route=data.routes[key];
+    const current=before(data.plan,t),local=before(data.local,t);
+    const joined=t>=data.first, late=t>491;
+    const mode=!run?'local':base.value==='old'&&!run.old?'graph':base.value;
+    cursor.setAttribute('transform','translate('+6*X(t)+' 0)');
+    const cache=[current?.[0],local?.[0],before(run?.memory.rows||[],t)?.[0],before(run?.old?.rows||[],t)?.[0],late,joined,t>=473.53].join('|');
     time=t;
     if(!force&&cache===previous)return;
     previous=cache;
-    const late=t>491;
+    if(force){
+      base.disabled=!run;
+      base.options[0].disabled=!!run&&!run.old;
+      if(base.value!==mode)base.value=mode;
+      report(run);
+    }
     const wide=key==='northwest'||key==='west';
     const k=wide ? .448 : late ? .55 : .72;
-    const F=wide?projection(716,337,k):late?projection(778,340,k):projection(836,306,k);
+    const F=wide?projection(686,337,k):late?projection(778,340,k):projection(836,306,k);
     const [x,y]=F([0,0]);
-    let art=`<image href="ll2-assets/outdoor/fl1.jpg" x="${x}" y="${y}" width="${1700*k}" height="${1253*k}" opacity=".54"/>`;
-    art+=line(data.planPrior.map(F),gray);
-    if(phase<2&&route.path?.length)art+=line(route.path.map(F),ink,'2 5',2.8);
-    if(route.pair)route.pair.forEach(p=>art+=target(F(p)));
-    if(route.goal)art+=target(F(route.path?.at(-1)||route.goal));
-    if(route.alt)art+=target(F(route.alt));
-    const trail=data.plan.filter(r=>r[0]<=t).map(r=>F(r.slice(1)));
-    if(current)art+=line(trail,blue)+point(trail.at(-1),blue,Math.max(7,current[3]*5.625*k),.13)+point(trail.at(-1),blue);
-    const fork=F([764,299]);
-    art+=note([fork[0],fork[1]-14],'Stairs')+point(fork,'white',2.3);
-    let title='Approaching',hint='Waiting for both possible positions to agree on a junction.';
-    if(key==='free'){title='No destination';hint='The recording has no goal. It can flag a junction, but cannot choose an exit.';}
-    else if(key==='west'){title='Check the route';hint='The west target falls about 1 m outside the shaded paths. Access is uncertain.';}
-    else if(key==='offGraph'){title='No mapped entry';hint='There is no verified connection from the corridor to this room.';}
-    else if(phase===2){title='Past the fork';hint='The first junction test has ended. Blue follows the recorded motion for the rest of the walk.';}
-    else if(phase===1&&key==='end'){title='Wait';hint='Two estimates of the old endpoint disagree. One calls for a left, the other a reversal.';}
-    else if(phase===1){
-      title=enabled?labels[route.turn]:'Wait';
-      hint=`${support?.[1]||0} of 128 position samples support a ${route.turn} turn. ${enabled?'Both route checks agree.':'Below the chosen threshold.'}`;
+    function plan(i,id){
+      const arm=run?.[id],check=arm?.checks[gate],row=before(arm?.rows||[],t);
+      let art='<image href="ll2-assets/outdoor/fl1.jpg" x="'+x+'" y="'+y+'" width="'+1700*k+'" height="'+1253*k+'" opacity=".58"/>';
+      art+=line(data.planPrior.map(F),gray);
+      const old=id==='old',path=old?route.path:run.route;
+      if(path?.length)art+=line(path.map(F),ink,'2 5',2.6);
+      if(run?.goals.length)run.goals.forEach(p=>art+=target(F(p)));
+      else if(route?.pair)route.pair.forEach(p=>art+=target(F(p)));
+      const trail=data.plan.filter(r=>r[0]<=t).map(r=>F(r.slice(1)));
+      if(current)art+=line(trail,blue)+point(trail.at(-1),blue,Math.max(7,current[3]*5.625*k),.13)+point(trail.at(-1),blue);
+      const centres=old?[[764,299]]:id==='graph'?[replay.split]:replay.memory;
+      const fork=F(centres[0]);
+      art+=note([fork[0],fork[1]-13],'Stairs')+centres.map(p=>point(F(p),ink,3)).join('');
+      const active=check?.intervals.some(([a,b])=>a<=t&&t<b);
+      let title='Wait',hint='Checking both possible positions on approach.';
+      if(!arm?.turn){
+        title=key==='free'?'No destination':'No turn';
+        hint=run?.reason||(key==='end'?'The endpoint estimates disagree on which way to go.':'No verified connection to the room.');
+      }else if(active){
+        title=labels[arm.turn];hint=row[2]+' of 128 position samples agree. Both leading positions pass the approach check.';
+      }else if(t>=473.53){
+        title='Past the fork';hint='The first turn test has ended. Blue follows the recorded walk, even where it leaves the proposed route.';
+      }else if(row){
+        title=check.first!=null&&t>=check.first?'Cue withdrawn':'Wait';
+        hint=row[2]+' of 128 samples agree. '+(row[1]?'Below the selected threshold.':'The two leading positions have not both passed the approach check.');
+      }
+      draw(i,title,hint,art);
     }
-    draw(0,title,hint,art);
+    const modes=mode==='local'?[run?'memory':'old','local']:[mode,'memory'];
+    modes.forEach((id,i)=>{
+      panels[i].querySelector('span').textContent=names[id];
+      panels[i].querySelector('svg').setAttribute('aria-label',names[id]+', Nov 27 in gray, Nov 29 in blue');
+      if(id!=='local')plan(i,id);
+    });
+    if(mode!=='local')return;
+    let title,hint,art;
     const prior=data.prior,goal=data.goals[key],q=data.local.filter(r=>r[0]<=t);
     if(!joined){
       const A=projection(-29,25,3.2,196),B=projection(1,-17,6.2,541);
@@ -98,6 +154,7 @@ export function comparison(slot,switcher,choices){
     draw(1,title,hint,art);
   }
   choices(box.querySelector('.seg'),i=>{gate=i;render(time,true);});
-  select.onchange=()=>render(time,true);
+  select.onchange=()=>{if(!base.disabled&&base.value!=='local'||base.disabled)base.value='old';render(time,true);};
+  base.onchange=()=>render(time,true);
   return render;
 }

@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261213d';
+import {studio} from './floor-studio.js?v=20261213e';
 // FL1 presentation only. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213d',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213e',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }
@@ -39,16 +39,44 @@ function scanSwitch(button, apply) {
 
 async function start() {
   const box=$('.fm-map'), svg=$('.fm-lines'), canvas=$('.fm-map canvas');
-  const [map,cells,checks,plan]=await Promise.all(['floor-preview.json','floor-cells.json','route-checks.json','floor-studio.json'].map(asset));
+  const [map,cells,checks,plan,approaches,transfer]=await Promise.all(['floor-preview.json','floor-cells.json','route-checks.json','floor-studio.json','approach.json','transfer.json'].map(asset));
   const select=$('.fm-report select'),buttons=host.querySelectorAll('.fm-tools .seg button');
+  const from=$('.fm-from select');
+  const doorNames={S:'South',N:'North',W:'West',NW:'Northwest',NE:'Northeast'};
+  let origin='S';
+  function configure(){
+    const lift=select.value==='Lift';
+    origin=lift?from.value:'S';
+    from.disabled=!lift;
+    if(!lift)from.value='S';
+    const a=approaches[origin];
+    map.routes.Lift=[a.route];
+    map.markers.Lift=transfer.fl1.doors[1];
+    checks.Lift={path:a.raster,graph:{m:a.m},raster:{m:a.shortM},near:a.near};
+    drawTransfer(a);
+  }
+  function drawTransfer(a){
+    const svgLine=(pts,stroke,dash='')=>'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" stroke="'+stroke+'" stroke-width="2" stroke-dasharray="'+dash+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    const name=(x,y,t,c='var(--ink)')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+t+'</text>';
+    const lifts=level=>level.shafts.map(([x,y],i)=>{
+      const [u,v]=level.doors[i];
+      return '<g transform="translate('+x+' '+y+') rotate(18)"><rect x="-5" y="-5.7" width="10" height="11.4" rx="1.6" fill="var(--ink)"/><path d="M-2 3v-6m-1.5 2L-2-3l1.5 2M2-3v6m-1.5-2L2 3l1.5-2" stroke="white" stroke-width=".78" fill="none"/></g>'+svgLine([[u+1,v-3],[u-1,v+3]],'var(--amber)');
+    }).join('');
+    const image=(src,h)=>'<image href="ll2-assets/'+src+'" width="1700" height="'+h+'" opacity=".58"/>';
+    const dot=([x,y],c)=>'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+c+'" stroke="white" stroke-width="1.25"/>';
+    $('.transfer-fl').innerHTML=image('outdoor/fl1.jpg',1253)+svgLine(a.route,'var(--blue)')+svgLine([a.route.at(-1),transfer.fl1.doors[1]],'var(--amber)','2 3')+dot(a.route.at(-1),'var(--blue)')+lifts(transfer.fl1)+name(979,342,'Elevators')+name(881,380,'Lobby','var(--blue)');
+    $('.transfer-ll').innerHTML=image('window-plan.jpg',1177)+'<polygon points="'+transfer.room.join(' ')+'" fill="var(--blue)" opacity=".17"/>'+lifts(transfer.ll2)+svgLine(transfer.path,'var(--amber)','2 3')+dot(transfer.threshold,'var(--amber)')+name(873,264,'Elevators')+name(903,363,'LL2.220','var(--blue)')+name(813,354,'Courtyard');
+    $('.transfer-leg').textContent=doorNames[origin]+' approach · '+a.m.toFixed(2)+' m on the corridor network. The blue line ends in the lobby. Check the floor list at the elevator before choosing a car.';
+  }
+  configure();
   const overview=$('.fm-overview'),compare=$('.fm-compare'),compass=$('.fm-north span');
   let renderer,scan=true,flat=false,full=false,alt=false,drag,frame,tween;
   const pose={angle:0,rise:0,x:0,y:0,scale:1};
-  const angles={N:.91,NE:.12,NW:-.24,W:-.49};
+  const angles={Lift:.23,N:.91,NE:.12,NW:-.24,W:-.49};
   function fit(){
     const angle=flat?0:full?.21:angles[select.value],rise=flat?Math.PI/2:full?.84:.64;
     const sn=Math.sin(angle),cs=Math.cos(angle),se=Math.sin(rise);
-    const route=map.routes[select.value][0], pts=full?plan.outline:[...route,map.markers.S,map.markers[select.value],...map.trace];
+    const route=map.routes[select.value][0], pts=full?plan.outline:[...route,map.markers[origin],map.markers[select.value],...map.trace];
     const u=pts.map(([x,y])=>x*cs-y*sn),v=pts.map(([x,y])=>x*sn+y*cs);
     const a=Math.min(...u),b=Math.max(...u),c=Math.min(...v),d=Math.max(...v);
     const cx=(a+b)/2,cy=(c+d)/2;
@@ -108,21 +136,32 @@ async function start() {
       line(path(map.trace),'var(--ink)',thin?1.9:2.9);
       dot(map.trace.at(-1),thin?3:4.5,'var(--ink)');
     }
-    for(const key of ['S',id]){
-      const start=key==='S',p=map.markers[key],end=route.at(start?0:-1),[x,y]=project(p);
+    // Doorways stay attached to the floor through orbit and zoom.
+    for(const [k,caption] of Object.entries(doorNames)){
+      const [x,y]=project(map.markers[k]), size=thin?5:7;
+      if(x<5||x>w-5||y<5||y>h-5)continue;
+      html+='<g transform="translate('+x+' '+y+') scale('+size/7+')"><title>'+caption+' entrance marker</title><rect x="-8" y="-9" width="16" height="18" rx="3" stroke="white" stroke-width="1.8" fill="var(--ink)"/><path d="M-4 6V-5h8V6M.7 1H2" fill="none" stroke="white" stroke-width="1.6"/></g>';
+    }
+    for(const p of transfer.fl1.shafts){
+      const [x,y]=project(p);
+      if(thin||s<1.15){dot(p,2.65,'var(--amber)',1);continue}
+      html+='<g transform="translate('+x+' '+y+')"><title>Elevator symbol</title><rect x="-6.5" y="-6.5" width="13" height="13" rx="3" stroke="white" fill="var(--amber)"/><path d="M-2 3v-6m-2 2 2-2 2 2M2-3v6m-2-2 2 2 2-2" fill="none" stroke="white" stroke-width="1.1"/></g>';
+    }
+    for(const key of [origin,id]){
+      const start=key===origin,p=map.markers[key],end=route.at(start?0:-1),[x,y]=project(p);
       line(path([end,p]),'var(--gray-est)',1.8,'stroke-dasharray="1 4"');
       dot(end,thin?3.4:4.6,'var(--blue)');
       const color=start?'var(--ink)':'var(--blue)';
-      dot(p,thin?4:6,color,2.2);
-      const label=full&&small?key:start?'South':select.selectedOptions[0].textContent;
+      if(key==='Lift')dot(p,thin?3:4,color,1.4);
+      const label=key==='Lift'?'Elevators':full&&small?key:doorNames[key];
       const span=label.length*7.4+20, size=thin?24:28;
-      const dy=start?1:-1;
+      const dy=key==='Lift'?1:(key==='S'||key==='W'?1:-1);
       const xTag=clamp(x,8+span/2,w-8-span/2);
       const tagMargin=size/2+6;
       const topRight=xTag+span/2>w-148, bottomRight=xTag+span/2>w-136;
       const yTag=clamp(y+dy*(thin?26:36),(topRight||xTag-span/2<62?51:0)+tagMargin,h-tagMargin-(bottomRight?54:0));
       if(x<0||x>w||y<0||y>h)continue;
-      line('M'+x+','+y+'L'+xTag+','+yTag,color,1.35);
+      line('M'+x+','+(y+dy*8)+'L'+xTag+','+yTag,color,1.35);
       html+='<g class="fm-tag" transform="translate('+xTag+' '+yTag+')"><rect x="'+(-span/2)+'" y="'+(-size/2)+'" width="'+span+'" height="'+size+'" rx="'+size/2+'" fill="'+color+'"/><text y="4.5" text-anchor="middle">'+label+'</text></g>';
     }
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -156,11 +195,19 @@ async function start() {
     const k=select.value, label=select.selectedOptions[0].textContent, item=checks[k];
     const fmt=n=>n.toFixed(2)+' m';
     $('.fm-distance').innerHTML=fmt(item.graph.m)+'<small>along the network</small>';
-    $('.fm-caution').textContent='The route stops '+fmt(item.gap)+' short of the '+label.toLowerCase()+' marker. Door access is unverified.';
+    $('.fm-caution').textContent=k==='Lift'?'The '+doorNames[origin].toLowerCase()+' marker is '+fmt(approaches[origin].gap)+' from the route start. The route ends near the bank, before boarding.':'The route stops '+fmt(item.gap)+' short of the '+label.toLowerCase()+' marker. Door access is unverified.';
     $('.fm-near i').style.width=(100*item.near/item.graph.m)+'%';
     $('.fm-near b').textContent=fmt(item.near)+' near the scan';
     $('.fm-near em').textContent=fmt(item.graph.m-item.near)+' plan only';
     $('.fm-compare span').textContent='Shortest path · '+fmt(item.raster.m);
+    if(k==='Lift'){
+      $('.fm-what').textContent='Northeast has the shortest indoor approach at 44.85 m. South takes 51.41 m. Street access and elevator service still need checking.';
+      $('.fm-node').textContent='Five entrance areas. The selected route starts near the '+doorNames[origin].toLowerCase()+' door. The actual threshold is unverified.';
+      $('.fm-clear').textContent='Both the network path and the shortest path avoid the wall mask. The last metres to the elevator doors remain untested.';
+      $('.fm-access').textContent=approaches[origin].links+' of 49 links lead from this start to the lobby. Access hours and elevator stops are unknown.';
+      svg.setAttribute('aria-label','FL1 from '+doorNames[origin]+' to the atrium elevator lobby, '+fmt(item.graph.m)+'. Three elevators and entrance markers from the plan.');
+      draw();return;
+    }
     $('.fm-what').textContent=k==='W'?'No turn recommended. The network route changes from 57.22 to 102.69 m across five settings.':
       k==='N'?'The network and shortest paths pass the same side of the stairs in all five tests.':
       'At a 5 m radius, only one path passes near the stairs. At '+(k==='NE'?7:6)+' m they agree in all five tests. This is too sensitive to decide a turn.';
@@ -178,7 +225,7 @@ async function start() {
   scanSwitch($('.fm-toggle'),v=>{
     scan=v;host.querySelectorAll('[data-scan]').forEach(n=>n.hidden=!v);report();
   });
-  select.onchange=()=>{report();reset()};
+  select.onchange=from.onchange=()=>{configure();report();reset()};
   box.querySelectorAll('[data-motion]').forEach(b=>b.onclick=()=>motion(b.dataset.motion));
   box.onpointerdown=e=>{
     if(e.button!==0||e.target.closest('button'))return;

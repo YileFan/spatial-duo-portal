@@ -1,4 +1,4 @@
-import {comparison} from './visit-comparison.js?v=20261213b';
+import {comparison} from './visit-comparison.js?v=20261213e';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
 import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261213a';
@@ -49,12 +49,12 @@ function arrival(slot) {
 function junction(slot) {
   const start=450.94, end=566.31;
   const events=[
-    [464.64005,'First cue','With a test destination, the plan can suggest a turn. On the original walk the system only marked an area.'],
-    [470.50,'3 s to go','Neither phone has matched the old walk in 130 images each. Try raising the support threshold on the plan.'],
-    [473.50,'At the stairs','This is the earliest arrival visible on video. We used that time only to grade the replay.'],
-    [473.7599,'Match','Three views agree with the motion. We can now line up the two walks without the floor plan.'],
-    [475.0103,'Past the fork','For the east hall the first steady suggestion without a plan is to turn back. The walker has already gone left.'],
-    [535,'New corridor','The walker is about 42 m from the old path by motion alone. There is no fresh visual fix here.']
+    [464.64005,'First cue','With majority support, the northwest test first suggests a left. The actual walk had no destination.'],
+    [470.50,'3 s to go','The last update was at 470.28 s. No visual match yet. Try requiring over two thirds of the samples.'],
+    [473.026267,'Withdrawal','At majority support the Nov 27 cue has just ended. The earlier northwest cue is still on.'],
+    [473.50,'At the stairs','Video places arrival between 473.50 and 479.00 s. The walker turned left, but we do not know the intended destination.'],
+    [473.7599,'Visual match','Three views agree with the motion. This is the first time we can align the two visits without a floor plan.'],
+    [535,'New corridor','By the two later camera alignments the walker is about 41–42 m from the first path. This distance does not measure localization accuracy.']
   ];
   slot.className='stage nt-stage nt-movie vc-stage';
   slot.innerHTML=`<div class="vc-body"></div>

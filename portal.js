@@ -1,4 +1,5 @@
-import {mountReplay} from './replay.js?v=20261213c';
+import {localTrial} from './place-replay.js?v=20261213f';
+import {mountReplay} from './replay.js?v=20261213f';
 import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261209e';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';
@@ -114,7 +115,33 @@ async function initialize() {
   const wanted = params.get('run') || '30/130';
   loadGroup(Math.max(0,groups.findIndex(group => group.includes(wanted))),wanted);
 }
-let revision=0;
+let revision=0,follow=false;
+function replaySwitcher(){
+ const bar=document.createElement('div');bar.className='sensor-picker';
+ const menu=document.createElement('select');menu.setAttribute('aria-label','Replay recording');
+ groups.slice(0,4).forEach((items,i)=>{
+   const group=document.createElement('optgroup');group.label=categories[i];
+   items.forEach(k=>group.append(new Option(recordingLabel(k),k)));
+   if(items.length)menu.append(group);
+ });
+ menu.value=picker.value;
+ menu.onchange=()=>{follow=true;loadGroup(groups.findIndex(g=>g.includes(menu.value)),menu.value)};
+ const label=document.createElement('label');label.append('Recording ',menu);bar.append(label);
+ const helper=document.createElement('span');
+ helper.textContent=categories[Number(collection.value)]+' · Phone A video and LiDAR on one clock';
+ bar.append(helper);replay.querySelector('.rp-head').after(bar);
+ if(follow||location.hash==='#replay'&&revision===1){
+   follow=false;
+   requestAnimationFrame(()=>replay.scrollIntoView({block:'start',behavior:'instant'}));
+ }
+}
+function displayWalk(k,dataset,gps){
+ const long=k==='outdoor-20261129';
+ const src=long?base+k+'/walk.mp4?v=1':base+'camera/'+k.replace('/','')+'.mp4?v=20261213f';
+ const title=dataset.relative?'Could we recognize this place again?':undefined;
+ mountReplay(replay,{out:k.startsWith('outdoor'),dataset,base,gps,title,timed:k,video:{src,label:'Phone A'},afterMount:replaySwitcher});
+}
+
 const key=k=>k.startsWith('outdoor')?k:String(Number(k.split('/')[1])+(k.startsWith('30/')?3000:0));
 async function change(){
  $('#counter').textContent = (picker.selectedIndex+1)+' / '+picker.options.length;
@@ -122,9 +149,14 @@ async function change(){
  $('#next').disabled = picker.selectedIndex===picker.options.length-1;
  const id=++revision,k=picker.value,out=k.startsWith('outdoor');
  const uri=new URL(location.href);uri.searchParams.set('run',k);history.replaceState(null,'',uri);
+ replay.disposeReplay?.();
  const a=archive[k];frame.hidden=Boolean(a&&!a.model);frame.style.height=a?.model?'780px':'550px';
  if(a){replay.replaceChildren();if(a.model){frame.src='archive/viewer.html?v=20261209e&model='+encodeURIComponent(a.model);const r=a.archive;
  $('#metrics').innerHTML=table(['Gap between the two scans','Pictures that passed','Matching details'],[[r.error_cm?r.error_cm+' cm':'Not checked',r.supported_frames+' / '+r.tested_frames,r.matches]])+table(['Cube size used for counting','More surface with two phones'],Object.entries(a.coverage).map(([w,g])=>[Math.round(Number(w)*100)+' cm','+'+g+'%']))+(a.measured?table(['Phone','Turned sideways by','Tilted by','Pictures while moving'],Object.entries(a.measured).map(([device,m])=>[device,m.yaw+'°',m.pitch+'°',m.frames]))+'<p>How each phone pointed while walking, compared with the walking direction.</p>':'')+'<p>Counted on the points shown above. The extra surface depends on the cube size and on how well the scans line up.</p>';
+ try{
+  const places=await get('place-results.json?v=20261213f');if(id!==revision)return;
+  if(places[k])displayWalk(k,{relative:localTrial(places,k)});
+ }catch(e){console.warn(e);replay.textContent='Replay unavailable. Try reloading.'}
  }else{frame.removeAttribute('src');$('#metrics').innerHTML=table(['Depth pictures','Usable ones','Distance readings kept','Typical readings per picture'],[[a.frames,a.usable,a.rays,a.median]])+'<p>These counts show how much the walk measured. They don’t say how accurately it can be placed on a floor plan.</p>'}return}
  frame.src=base+'studies/cloud.html?v=20261209e&run='+encodeURIComponent(key(k))+'&cloud='+encodeURIComponent(params.get('cloud')||'');
  const url=new URL(location.href);url.searchParams.set('run',k);history.replaceState(null,'',url);
@@ -147,12 +179,52 @@ async function change(){
  const url=URL.createObjectURL(new Blob([JSON.stringify({recording:k,devices:['Phone A','Phone B'],nominalSpacingMm:Number(k.split('/')[1]),observedYawPitchAndGap:angle.slice(1),poseColumns:['seconds','pitchDegrees','rollDegrees','headingDegrees','speedMps'],pose:row.pose,speed:row.speed,depthFrames:row.frames,occupiedCellGainPercent:row.gain},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='spatial-duo-'+key(k)+'.json';a.textContent='Download the measurements';$('#metrics').append(a);
  }
- if(!out&&!['60/75','30/130'].includes(k))return;
+ if(!out&&!['60/75','30/130'].includes(k)){
+   const visits=await get('ll2-returns.json?v=20261213f');
+   if(id===revision&&visits[k])displayWalk(k,visits[k]);
+   return;
+ }
  const dataset=out?await get(k+'/version-comparison.json'):(await get('hall-replay.json')).runs[k];if(id!==revision)return;
  if(!out)dataset.update=(await get('ll2-updates.json?v=20261213c'))[k];
  const gps=k==='outdoor-20261129'?await get(k+'/perimeter-gps.json'):null;
  if(id!==revision)return;
- mountReplay(replay,{out,dataset,base,gps});
- }catch{if(id===revision)$('#metrics').textContent='Recording data could not load. Refresh to retry.'}
+ displayWalk(k,dataset,gps);
+ }catch(e){console.warn(e);if(id===revision)replay.textContent='Recording data could not load. Refresh to retry.'}
 }
 picker.onchange=change;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.topic==='spatial-cloud-height')frame.style.height=Math.max(320,Math.min(1300,e.data.height))+'px'});initialize();
+
+// Keep two different benchmarks separate. A location fix and a scene choice have different denominators.
+const scoreArea=$('#recording-check');
+scoreArea?.addEventListener('toggle',async()=>{
+ if(!scoreArea.open||scoreArea.dataset.loaded)return;
+ scoreArea.dataset.loaded='1';
+ try{
+  const [visits,places]=await Promise.all([get('returns-score.json?v=20261213f'),get('place-results.json?v=20261213f')]);
+  const addGrid=(heading,cols,items,metric)=>{
+    const wrap=document.createElement('section');wrap.className='pick-grid';
+    wrap.innerHTML='<h4>'+heading+'</h4><div class="pick-line"><button type="button">Clear selection</button><output aria-live="polite"></output></div><div class="pick-head"><b>Recording</b>'+cols.map(c=>'<span>'+c+'</span>').join('')+'</div>';
+    items.forEach(([key,label,a,b,n,t])=>{
+      const row=document.createElement('div');row.className='pick-row';
+      row.innerHTML='<input type="checkbox" checked aria-label="Include '+label+'"><button type="button" title="Replay this walk">'+label+'</button><span>'+a+'/'+n+'</span><span>'+b+'/'+n+'</span><span>'+(t==null?'None':t.toFixed(2)+' s')+'</span>';
+      row.querySelector('button').onclick=()=>{
+        follow=true;
+        const hash=new URL(location.href);hash.hash='replay';history.replaceState(null,'',hash);
+        loadGroup(groups.findIndex(g=>g.includes(key)),key);
+      };
+      wrap.append(row);
+    });
+    const checks=[...wrap.querySelectorAll('input')],all=wrap.querySelector('.pick-line button');
+    function total(){
+      const active=items.filter((_,i)=>checks[i].checked);
+      const sum=i=>active.reduce((s,v)=>s+v[i],0);
+      all.textContent=active.length===items.length?'Clear selection':'Select all';
+      wrap.querySelector('output').textContent=active.length?active.length+' selected · '+metric+' · '+sum(2)+' vs '+sum(3)+' of '+sum(4):'Select recordings to compare';
+    }
+    all.onclick=()=>{const value=!checks.every(c=>c.checked);checks.forEach(c=>c.checked=value);total()};
+    wrap.onchange=total;total();scoreArea.append(wrap);
+  };
+  addGrid('LL2 · Position available',['Short','Refresh','First fix'],runs.filter(k=>visits[k]).map(k=>[k,recordingLabel(k),...visits[k]]),'Positions');
+  const rows=Object.entries(places).filter(([id,v])=>v.rows&&id!=='nov11--30_01').sort((a,b)=>a[1].place-b[1].place);
+  addGrid('Nov 11 · Correct scene',['Image','Verified','First fix'],rows.map(([id,v])=>[id,v.place+' · '+recordingLabel(id).replace(' · 165 mm',''),...[1,2].map(i=>v.rows.filter(r=>r[i]===v.place).length),v.rows.length,v.rows.find(r=>r[2])?.[0]]),'Correct');
+ }catch{delete scoreArea.dataset.loaded}
+});

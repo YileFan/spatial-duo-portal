@@ -1,0 +1,122 @@
+{
+  "30/110": {
+    "duration": 30.458246,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/30110.mp4"
+  },
+  "30/130": {
+    "duration": 30.493075,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/30130.mp4"
+  },
+  "30/170": {
+    "duration": 32.481585,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/30170.mp4"
+  },
+  "30/75": {
+    "duration": 33.949482,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/3075.mp4"
+  },
+  "30/90": {
+    "duration": 30.36782,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/3090.mp4"
+  },
+  "60/110": {
+    "duration": 27.958902,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/60110.mp4"
+  },
+  "60/75": {
+    "duration": 55.935961,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/6075.mp4"
+  },
+  "60/90": {
+    "duration": 37.946451,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/6090.mp4"
+  },
+  "nov11--30_01": {
+    "duration": 47.979144,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11--30_01.mp4"
+  },
+  "nov11--30_02": {
+    "duration": 39.984999,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11--30_02.mp4"
+  },
+  "nov11--30_03": {
+    "duration": 41.973793,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11--30_03.mp4"
+  },
+  "nov11-0_01": {
+    "duration": 55.961308,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-0_01.mp4"
+  },
+  "nov11-0_02": {
+    "duration": 41.984109,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-0_02.mp4"
+  },
+  "nov11-0_03": {
+    "duration": 47.97137,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-0_03.mp4"
+  },
+  "nov11-30_01": {
+    "duration": 45.988632,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-30_01.mp4"
+  },
+  "nov11-30_02": {
+    "duration": 37.985875,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-30_02.mp4"
+  },
+  "nov11-30_03": {
+    "duration": 41.986795,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-30_03.mp4"
+  },
+  "nov11-60_01": {
+    "duration": 49.981654,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-60_01.mp4"
+  },
+  "nov11-60_02": {
+    "duration": 43.981244,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-60_02.mp4"
+  },
+  "nov11-60_03": {
+    "duration": 44.000962,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-60_03.mp4"
+  },
+  "nov11-down30": {
+    "duration": 39.992071,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-down30.mp4"
+  },
+  "nov11-up15": {
+    "duration": 41.93247,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-up15.mp4"
+  },
+  "nov11-up30": {
+    "duration": 39.992688,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/nov11-up30.mp4"
+  },
+  "outdoor": {
+    "duration": 108.69145,
+    "label": "Phone A \u00b7 privacy blur",
+    "src": "ll2-assets/camera/outdoor.mp4"
+  }
+}

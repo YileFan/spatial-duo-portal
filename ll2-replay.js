@@ -1,6 +1,8 @@
+import {returnTrial} from './ll2-returns.js?v=20261213f';
 // Join completed experiments only at display time. The reference never feeds a search.
 const titles={dual:'Previous estimate',memory:'With a prior walk',depth:'Motion + plan + depth',plan:'Motion + plan',old:'Original search'};
 export function ll2Trial({frames,update},method) {
+  if(update.revisit)return returnTrial({frames,update});
   const {summary,series}=update, reuse=!!series.memory;
   const key=method || (reuse?'memory':'depth');
   const pxPerM=6.405;
@@ -21,7 +23,7 @@ export function ll2Trial({frames,update},method) {
   const names={old:titles.dual,new:titles[key],ref:'Offline reference'};
   const options=['memory','depth','plan','old'].filter(k=>summary[k]).map(k=>
     '<option value="'+k+'"'+(key===k?' selected':'')+'>'+titles[k]+'</option>').join('');
-  const timing=reuse?'30° / 130 mm':'60° / 75 mm';
+  const timing='Method';
   const lead=key==='memory'
     ?'Phone B recognises views from the earlier 60° / 75 mm walk. Both methods first put us in the hall three times in a row by 6.08 s. Only the earlier one lost the hall again.'
     : key==='depth' ? (reuse?'Without a prior visit, adding measured floor points kept all 15 estimates in the hall. Three large jumps remained.':

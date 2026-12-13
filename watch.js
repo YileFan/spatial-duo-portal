@@ -1,5 +1,5 @@
 // The Nov 29 test walk. Links with data-play start it at a moment in the walk.
-import { mountReplay } from './replay.js?v=20261213c';
+import { mountReplay } from './replay.js?v=20261213f';
 const root = document.querySelector('#watch-replay');
 const base = 'll2-assets/', walk = 'outdoor-20261129';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

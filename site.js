@@ -33,6 +33,63 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   links.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
+  /* evidence views: one tab strip over three panels. The recordings panel has three views that share the place and walk pickers.
+     A panel that is put away keeps its width (see .tab-panel in site.css), so the maps and 3D views inside are the right size when it comes back. */
+  const strip = $('#ev-tabs'), tabs = strip ? $$('[role=tab]', strip) : [];
+  const showTab = (tab, { focus = false, settle = true } = {}) => {
+    if (!tab) return;
+    const fresh = tab.getAttribute('aria-selected') !== 'true' || !$('.tab-panel.on');
+    tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    $$('.tab-panel').forEach(p => {
+      const on = p.dataset.panel === tab.dataset.panel;
+      if (on && !p.classList.contains('on')) p.classList.add('arrive'); // only a panel that was away comes in
+      p.classList.toggle('on', on);
+      if (on) p.setAttribute('aria-labelledby', tab.id);
+    });
+    if (tab.dataset.view) $$('.tab-view').forEach(v => {
+      const on = v.dataset.view === tab.dataset.view;
+      if (on && !v.classList.contains('on')) v.classList.add('arrive');
+      v.classList.toggle('on', on);
+    });
+    if (focus) tab.focus({ preventScroll: true });
+    // on a narrow screen the strip scrolls sideways: keep the chosen tab in sight
+    strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' });
+    if (!fresh) return;
+    strip.dispatchEvent(new Event('change', { bubbles: true })); // the droplet follows
+    dispatchEvent(new Event('resize'));                          // anything that measures itself gets a nudge
+    // deep in a long view, the next one starts at its top
+    if (settle && $('#evidence').getBoundingClientRect().top < -40) {
+      const panel = $('.tab-panel.on');
+      if (calm) panel.scrollIntoView({ behavior: 'instant', block: 'start' }); else glide(panel);
+    }
+  };
+  // which tab shows this element? null when it is not inside the evidence views
+  const tabOf = node => {
+    const panel = node.closest?.('.tab-panel'), view = node.closest?.('.tab-view');
+    if (!panel) return null;
+    const mine = tabs.filter(t => t.dataset.panel === panel.dataset.panel);
+    if (view) return mine.find(t => t.dataset.view === view.dataset.view) || mine[0];
+    // the heading and pickers above the recording views belong to whichever of them is open
+    return mine.find(t => t.getAttribute('aria-selected') === 'true') || mine[0];
+  };
+  const reveal = node => {
+    showTab(tabOf(node), { settle: false });
+    for (let d = node.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  };
+  window.portalReveal = reveal;
+  if (strip) {
+    strip.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) showTab(t); });
+    strip.addEventListener('keydown', e => {
+      const i = tabs.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (i < 0 || to == null) return;
+      e.preventDefault(); showTab(tabs[(to + tabs.length) % tabs.length], { focus: true });
+    });
+    document.addEventListener('animationend', e => { if (e.animationName === 'tab-arrive') e.target.classList.remove('arrive'); });
+    showTab(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0], { settle: false });
+    $$('.tab-view').forEach((v, i) => v.classList.toggle('on', i === 0));
+    $$('.arrive').forEach(n => n.classList.remove('arrive'));
+  }
+
   /* a link to an experiment opens it, wherever it is folded away */
   const log = $('#log');
   const filterTo = q => {
@@ -47,7 +104,7 @@
     const target = id && document.getElementById(id);
     if (!target) return;
     if (log.contains(target) && target.closest('[hidden]')) filterTo('all');
-    for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    reveal(target);
     if (smooth && !calm) glide(target, () => hold(target));
     else { glideStop?.(); target.scrollIntoView({ behavior: 'instant', block: 'start' }); hold(target); }
   };
@@ -58,7 +115,7 @@
   const glide = (target, done) => {
     glideStop?.(); holding?.();
     const root = document.documentElement, from = scrollY, t0 = performance.now(), pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const goal = () => Math.max(0, Math.min(root.scrollHeight - innerHeight, typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - pad));
+    const goal = () => Math.max(0, Math.min(root.scrollHeight - innerHeight, typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - pad - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)));
     const dur = Math.min(1100, Math.max(520, 380 + Math.abs(goal() - from) * .14));
     const types = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     let frame;
@@ -134,7 +191,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261213b'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261213u'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.

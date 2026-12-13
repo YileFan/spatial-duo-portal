@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261213j';
+import {studio} from './floor-studio.js?v=20261213u';
 // Linked drawings, with only the FL1 network available to the planner. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213j',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213u',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }

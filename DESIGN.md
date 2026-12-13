@@ -28,7 +28,9 @@ The homepage is written for someone who has never heard of the project. Each sec
 4. **One walk** (`#watch`): the November 29 replay, and how far the directions work today (`.today`).
 5. **Findings** (`#progress`): three `.finding` rows. Each has a question, one answer, one figure and one next step. The first question is about hardware: which sensors, arranged how. Two iPhones are only the first setup, so write "a second LiDAR" or "a second camera" when that is what a test compares, and "Phone A" or "Phone B" only for a recording.
 6. **System** (`#system`): the full loop, then privacy and storage.
-7. **Evidence** (`#evidence`): the best result at each step, and the recordings.
+7. **Evidence** (`#evidence`): five views behind one tab strip (`#ev-tabs`): Step by step, Floor plan, 3D scans, Location replay, Across walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
+   - A view that is put away keeps its width and gives up its height (`.tab-panel`, `.tab-view` without `.on`). Never hide one with `display:none` or `[hidden]`: maps and 3D views measure themselves.
+   - A link to anything inside a view opens that view first. `site.js` does this for every in-page link (`window.portalReveal(node)` for other scripts).
 8. **Timeline** (`#timeline`): every experiment, first as blocks, then as a list, newest first.
 9. **References.**
 
@@ -150,6 +152,9 @@ DM Sans, weights 400, 500 and 600. Headings use 500 with tight tracking (`--trac
 | `.ghost` | Small utility button ("Open all") |
 | `.vk-btn`, `.vk-btn.dark` | Toolbar buttons in viewers |
 | `.seg`, `.vk-seg` | Segmented control: pick one of a few options. `liquid()` adds the droplet behind the choice. |
+| `.seg.tabs` in `.tabbar` | The same control used as tabs (`role=tablist`). The bar stays under the nav while a long view scrolls. Arrow keys, Home and End move between tabs. |
+| `select` | A plain `<select>` is all the markup. `dropdowns()` draws the open list (`.dd-card`): it unfolds from the pill's corner, a pad follows the pointer, the tick draws itself. Touch screens keep the system picker. |
+| Press | Every button, chip and expand icon sinks a little while pressed (`scale`, one rule at the end of `site.css`). Add a new button class to that rule. |
 | `.vk-chip` | Toggle something on the canvas (checkbox inside) |
 | `.rp-layer` | Toggle a replay line, with its line swatch `.sw.old` / `.sw.new` / `.sw.ref` |
 | `.atlas-tools`, `.walk-nav` | Scene and recording pickers with previous/next |
@@ -175,6 +180,7 @@ Ported by hand from [Bencho](https://github.com/cabralorenzo/bencho) (© 2026 Lo
 | `compare(box, opts)` | One phone against two. Works with drag, flick and arrow keys. |
 | `wakeSlider(input)` | The time control of every replay. The native range input stays on top for keyboard and screen readers. |
 | `liquid(group)` | The droplet in the nav and in every `.seg` |
+| `dropdowns()` | Called once in `home.js`. Opens our list for every `<select>` on the page, also those a script adds later. Ported from Bencho's Picker. |
 | `stackedBars(host, opts)` | All experiments, one block each. It reads the list below it, so a new `.exp` row shows up by itself. |
 | `rollNumber(host)` | The delivery counter |
 

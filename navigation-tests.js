@@ -1,10 +1,10 @@
-import {comparison} from './visit-comparison.js?v=20261213e';
+import {comparison} from './visit-comparison.js?v=20261213u';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
-import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261213a';
-import { mountScenes, walkFrame } from './scene-guide.js?v=20261213b';
-import { mountField } from './field-checks.js?v=20261213a';
-import { mountReturn } from './return-replay.js?v=20261213a';
+import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261213u';
+import { mountScenes, walkFrame } from './scene-guide.js?v=20261213u';
+import { mountField } from './field-checks.js?v=20261213u';
+import { mountReturn } from './return-replay.js?v=20261213u';
 
 const secs = t => t.toFixed(2) + ' s';
 function choices(group, callback) {

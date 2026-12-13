@@ -229,3 +229,13 @@
  .ll2-steps div{display:flex;flex-wrap:wrap;gap:5px}
  .ll2-steps button{padding:8px 10px;font-size:12px}
 }
+
+/* inside the evidence views: one heading above, so the intro is a single paragraph, and the method note is a row like the others */
+.fm-intro { display:block; margin:0 0 var(--space-5); }
+.fm-intro p { max-width:68ch; }
+.fm-caption { display:block; }
+.fm-caption > p { max-width:78ch; }
+.fm-caption details { margin-top:var(--space-4); border-top:1px solid var(--line); }
+.fm-caption summary { font:500 var(--fs-ui) var(--font); letter-spacing:normal; padding:var(--space-3) 0; }
+.fm-caption summary::after { width:28px; height:28px; }
+.fm-caption > a { display:inline-block; margin-top:var(--space-4); }

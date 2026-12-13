@@ -1,4 +1,4 @@
-@import url("tokens.css?v=20261209e");
+@import url("tokens.css?v=20261213u");
 /* Spatial Duo portal — matches the project deck: white, black, one blue, DM Sans. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
@@ -1153,4 +1153,74 @@ i.dev.zoe { background: var(--zoe); } i.dev.lisa { background: var(--lisa); }
   .tries-tools { grid-template-columns: minmax(0,1fr); }
   .tries-tools .seg, .clues .seg { width: 100%; }
   .tries-tools .seg button, .clues .seg button { flex: 1 1 auto; padding-inline: var(--space-1); white-space: normal; min-height: 40px; line-height: 1.15; font-size: var(--fs-label); }
+}
+
+/* ── Evidence views ───────────────────────────────────────────────────────
+   One tab strip over three panels. The strip stays in reach under the nav while a long view scrolls.
+   A panel that is put away keeps its width and gives up its height, so a map or a 3D view inside it
+   is measured correctly and is ready when it comes back. Don't use display:none or [hidden] here. */
+.tabbar { position: sticky; top: 64px; z-index: 15; margin: 0 calc(var(--pad) * -1) clamp(20px, 3vw, 36px); padding: 10px var(--pad); background: rgba(255, 255, 255, .86); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); }
+.tabs { display: flex; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.seg [role=tab] { white-space: nowrap; }
+.seg [role=tab][aria-selected=true] { color: var(--paper); }
+.seg:not(.has-liq) [role=tab][aria-selected=true] { background: var(--ink); }
+.tab-panel, .tab-view { position: relative; }
+.tab-panel, .tab-panel [id] { scroll-margin-top: 56px; } /* a link lands below the strip, not under it */
+.tab-panel:not(.on), .tab-view:not(.on) { height: 0; overflow: hidden; visibility: hidden; }
+.tab-panel.arrive, .tab-view.arrive { animation: tab-arrive var(--t-med) var(--ease) both; }
+@keyframes tab-arrive { from { opacity: 0; transform: translateY(10px); } }
+.tab-panel > .scene-guide { margin-top: 0; }
+.tab-view > #metrics { margin-bottom: 0; }
+#scene-results:empty::before { content: "Nothing to compare across walks in this place yet. Pick another place above."; color: var(--muted); font-size: var(--fs-small); }
+
+/* ── Dropdown list (bencho.js dropdowns) ──────────────────────────────────
+   Replaces the list the browser would draw for a <select> on screens with a mouse.
+   The row's corner is the card's corner less the gap between them, so the two curves run parallel. */
+select.dd-open { border-color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 7l5-5 5 5' fill='none' stroke='%230b0b0c' stroke-width='1.5'/%3E%3C/svg%3E"); }
+select.dd-set { animation: dd-set .34s var(--ease); }
+@keyframes dd-set { 35% { transform: scale(.985); } }
+.dd-card {
+  position: absolute; z-index: 40; box-sizing: border-box; padding: 6px; max-width: min(440px, calc(100vw - 24px)); overflow: hidden auto; overscroll-behavior: contain;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-pop);
+  font-size: var(--fs-small); line-height: 1.3; color: var(--ink); text-align: left;
+  transform-origin: 0 0; opacity: 0; transform: scale(.94) translateY(-6px);
+  transition: opacity .16s ease, transform .32s cubic-bezier(.2, 1.3, .32, 1);
+}
+.dd-card.end { transform-origin: 100% 0; }
+.dd-card.up { transform-origin: 0 100%; transform: scale(.94) translateY(6px); }
+.dd-card.up.end { transform-origin: 100% 100%; }
+.dd-card.in { opacity: 1; transform: none; }
+.dd-card.out { opacity: 0; transform: scale(.98); transition: opacity .12s ease, transform .12s ease; pointer-events: none; }
+.dd-list { position: relative; }
+.dd-pad { position: absolute; inset: 0 0 auto; height: 0; opacity: 0; border-radius: calc(var(--r-md) - 6px); background: var(--surface); pointer-events: none; transition: transform .22s var(--ease), height .22s var(--ease), opacity .15s ease; }
+.dd-row {
+  position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 38px; padding: 6px 10px 6px 12px; border-radius: calc(var(--r-md) - 6px);
+  cursor: pointer; white-space: nowrap; opacity: 0; transform: translateY(6px);
+  transition: opacity .2s ease calc(var(--i, 0) * 16ms), transform .32s var(--ease) calc(var(--i, 0) * 16ms);
+}
+.dd-card.in .dd-row { opacity: 1; transform: none; }
+.dd-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dd-row[aria-selected=true] { font-weight: 500; }
+.dd-row[aria-disabled=true] { color: var(--faint); cursor: default; }
+.dd-tick { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .24s var(--ease); }
+.dd-row[aria-selected=true] .dd-tick { stroke-dashoffset: 0; }
+.dd-group { position: relative; padding: 10px 12px 4px; font-size: var(--fs-label); color: var(--muted); }
+.dd-group:not(:first-of-type) { margin-top: 4px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) {
+  .dd-card, .dd-row, .dd-pad, .dd-tick { transition: none; }
+  select.dd-set, .tab-panel.arrive, .tab-view.arrive { animation: none; }
+}
+
+/* ── Press ────────────────────────────────────────────────────────────────
+   Everything you can press sinks a little under the pointer and comes back, the same way everywhere.
+   It uses `scale`, not `transform`, so it never fights a control that is already moved or turned. */
+.cta, .ghost, .vk-btn, .walk-nav button, .rp-layer, .filterchips button, #metrics > a, .seg button {
+  transition: scale .18s var(--ease), color var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+:is(.cta, .ghost, .vk-btn, .walk-nav button, .rp-layer, .filterchips button, #metrics > a, .seg button):active:not(:disabled) { scale: .96; }
+summary::after { transition: transform .35s var(--ease), scale .18s var(--ease), background-color var(--t-fast), border-color var(--t-fast); }
+summary:active::after { scale: .88; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.cta, .ghost, .vk-btn, .walk-nav button, .rp-layer, .filterchips button, #metrics > a, .seg button):active, summary:active::after { scale: none; }
 }

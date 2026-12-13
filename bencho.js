@@ -8,6 +8,7 @@
      liquid()       Liquid toggle's droplet: the nav and every segmented control
      stackedBars()  Stacked bars: the experiments, one block each
      rollNumber()   Rolling counter's digits: the delivery count
+     dropdowns()    Picker's list: what opens under every <select>
 
    Every loop stops itself when nothing is moving. Under prefers-reduced-motion things are simply where they belong. */
 
@@ -377,4 +378,118 @@ export function rollNumber(host) {
     }
     [...text].forEach((c, i) => { const strip = cols[i].firstElementChild; if (strip) strip.style.transform = `translateY(${-c * 1.3}em)`; });
   };
+}
+
+/* ── Dropdown ──────────────────────────────────────────────────────────────
+   From Bencho's Assignees block: a list that unfolds from the corner of its pill, one pad that glides
+   to the row under the pointer, and a tick that draws itself on the choice.
+   Here the pill is the page's own <select>. It keeps its label, its value and the keyboard focus;
+   only the list the browser would draw is replaced, so nothing has to be kept in step.
+   One set of listeners serves every select, also those drawn later. Touch screens keep their own picker. */
+export function dropdowns() {
+  if (matchMedia('(pointer: coarse)').matches) return;
+  const tick = '<svg class="dd-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  const mine = t => t instanceof HTMLSelectElement && !t.multiple && t.size <= 1 && !t.disabled;
+  let now = null; // the open list: { select, card, pad, rows, at }
+
+  const close = () => {
+    if (!now) return;
+    const { select, card } = now; now = null;
+    select.classList.remove('dd-open'); select.removeAttribute('aria-expanded');
+    card.classList.remove('in'); card.classList.add('out');
+    setTimeout(() => card.remove(), calm ? 0 : 140);
+  };
+  const off = row => row.getAttribute('aria-disabled') === 'true';
+  const aim = (i, { glide = true, see = false } = {}) => {
+    const row = now.rows[i]; if (!row || off(row)) return;
+    const { pad, card } = now;
+    now.at = i;
+    now.rows.forEach(r => r.classList.toggle('at', r === row));
+    pad.style.transition = glide ? '' : 'none';
+    pad.style.opacity = 1; pad.style.height = row.offsetHeight + 'px'; pad.style.transform = `translateY(${row.offsetTop}px)`;
+    if (!glide) { pad.offsetHeight; pad.style.transition = ''; }
+    if (see) { // keep the row inside the list without moving the page
+      const top = row.offsetTop, bottom = top + row.offsetHeight + 12;
+      if (top < card.scrollTop) card.scrollTop = top; else if (bottom > card.scrollTop + card.clientHeight) card.scrollTop = bottom - card.clientHeight;
+    }
+  };
+  const step = by => {
+    for (let i = now.at + by; i >= 0 && i < now.rows.length; i += by) if (!off(now.rows[i])) return aim(i, { see: true });
+  };
+  const choose = i => {
+    const { select, rows } = now, row = rows[i]; if (!row || off(row)) return;
+    rows.forEach(r => r.setAttribute('aria-selected', String(r === row)));
+    const index = Number(row.dataset.i);
+    if (select.selectedIndex !== index) {
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('input', { bubbles: true })); select.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!calm && select.isConnected) { select.classList.remove('dd-set'); select.offsetWidth; select.classList.add('dd-set'); }
+    }
+    setTimeout(close, calm ? 0 : 170); // long enough to see the tick land
+  };
+  const show = select => {
+    close();
+    const card = el('div', 'dd-card'), list = card.appendChild(el('div', 'dd-list')), pad = list.appendChild(el('span', 'dd-pad')), rows = [];
+    card.setAttribute('role', 'listbox');
+    card.setAttribute('aria-label', select.getAttribute('aria-label') || select.labels?.[0]?.firstChild?.textContent?.trim() || 'Options');
+    const add = o => {
+      if (o.hidden) return;
+      const row = list.appendChild(el('div', 'dd-row', '<span></span>' + tick));
+      row.firstChild.textContent = o.textContent;
+      row.setAttribute('role', 'option'); row.setAttribute('aria-selected', String(o.selected)); row.dataset.i = o.index;
+      if (o.disabled || o.parentElement.disabled) row.setAttribute('aria-disabled', 'true');
+      row.style.setProperty('--i', Math.min(rows.length, 12)); rows.push(row);
+    };
+    for (const child of select.children) {
+      if (child.tagName === 'OPTGROUP') { list.appendChild(el('div', 'dd-group')).textContent = child.label; [...child.children].forEach(add); }
+      else if (child.tagName === 'OPTION') add(child);
+    }
+    if (!rows.length) return;
+    document.body.appendChild(card);
+    // under the pill, from its left corner; above it, or from its right corner, when that is where the room is
+    const r = select.getBoundingClientRect(), gap = 6, below = innerHeight - r.bottom - 16, above = r.top - 16;
+    const up = below < Math.min(card.scrollHeight, 220) && above > below;
+    card.style.minWidth = r.width + 'px';
+    card.style.maxHeight = Math.max(140, Math.min(360, up ? above : below)) + 'px';
+    const end = r.left + card.offsetWidth > document.documentElement.clientWidth - 12;
+    card.style.left = (end ? r.right - card.offsetWidth : r.left) + scrollX + 'px';
+    card.style.top = (up ? r.top - gap - card.offsetHeight : r.bottom + gap) + scrollY + 'px';
+    card.classList.toggle('up', up); card.classList.toggle('end', end);
+    card.addEventListener('mousedown', e => e.preventDefault()); // the select keeps the focus
+    card.addEventListener('pointermove', e => { const row = e.target.closest('.dd-row'); if (row && now && rows[now.at] !== row) aim(rows.indexOf(row)); });
+    card.addEventListener('click', e => { const row = e.target.closest('.dd-row'); if (row && now) choose(rows.indexOf(row)); });
+    now = { select, card, pad, rows, at: -1 };
+    select.classList.add('dd-open'); select.setAttribute('aria-expanded', 'true');
+    const chosen = rows.findIndex(row => row.getAttribute('aria-selected') === 'true');
+    aim(chosen < 0 ? 0 : chosen, { glide: false });
+    if (chosen > 0) card.scrollTop = rows[chosen].offsetTop - card.clientHeight / 2 + rows[chosen].offsetHeight / 2;
+    card.offsetWidth; card.classList.add('in');
+  };
+
+  let typed = '', typedAt = 0;
+  document.addEventListener('mousedown', e => {
+    if (now && now.card.contains(e.target)) return;
+    if (e.button === 0 && mine(e.target)) { e.preventDefault(); e.target.focus(); if (now?.select === e.target) close(); else show(e.target); }
+    else close();
+  }, true);
+  document.addEventListener('keydown', e => {
+    const select = e.target;
+    if (!mine(select) || e.metaKey || e.ctrlKey) return;
+    if (now && !now.select.isConnected) close();
+    if (now?.select !== select) {
+      if ([' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); show(select); }
+      return;
+    }
+    const keys = { ArrowDown: () => step(1), ArrowUp: () => step(-1), Home: () => { now.at = -1; step(1); }, End: () => { now.at = now.rows.length; step(-1); }, Enter: () => choose(now.at), ' ': () => choose(now.at), Escape: close };
+    if (e.key === 'Tab') return close();
+    if (keys[e.key]) { e.preventDefault(); e.stopPropagation(); return keys[e.key](); }
+    if (e.key.length === 1) { // type the first letters of an option
+      e.preventDefault();
+      typed = (e.timeStamp - typedAt > 700 ? '' : typed) + e.key.toLowerCase(); typedAt = e.timeStamp;
+      const i = now.rows.findIndex(row => !off(row) && row.textContent.trim().toLowerCase().startsWith(typed));
+      if (i >= 0) aim(i, { see: true });
+    }
+  }, true);
+  document.addEventListener('focusout', e => { if (now?.select === e.target) close(); });
+  addEventListener('resize', close);
 }

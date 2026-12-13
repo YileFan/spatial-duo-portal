@@ -163,7 +163,9 @@
   function showInPage(node, part) {
     clearMark();
     let folded = false;
+    if (node.closest('.tab-panel:not(.on), .tab-view:not(.on)')) folded = true; // the evidence is in a view that is put away
     for (let d = node.closest('details'); d; d = d.parentElement.closest('details')) if (!d.open) d.open = folded = true;
+    window.portalReveal?.(node);
     openPanel(false);
     el('toggle').focus({ preventScroll: true });
     label('Back to answer');

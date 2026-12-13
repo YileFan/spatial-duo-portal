@@ -1,5 +1,5 @@
 // Puts the interactive blocks from bencho.js to work on the page, and explains technical words.
-import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider } from './bencho.js?v=20261213a';
+import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider, dropdowns } from './bencho.js?v=20261213u';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,6 +49,9 @@ liquid($('.nav nav'));
 const drops = () => $$('.seg').forEach(s => liquid(s));
 drops();
 for (const host of ['#rig', '#sysmap'].map(s => $(s))) if (host) new MutationObserver(drops).observe(host, { childList: true, subtree: true });
+
+/* every dropdown opens our own list instead of the browser's */
+dropdowns();
 
 /* timeline: every experiment as one block, read from the list below it */
 {

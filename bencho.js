@@ -346,6 +346,16 @@ export function stackedBars(host, { columns, onPick }) {
     tip.style.transform = `translate(${clamp(x, 0, P.width - tw)}px,${clamp(r.top - P.top - 10, 0, P.height - tip.offsetHeight)}px)`;
     if (jump) { plot.offsetWidth; delete plot.dataset.jump; }
   };
+  // A translated tooltip can still widen the document after a phone rotates.
+  // Reset both overlays to the resized plot, even when the tip is invisible.
+  new ResizeObserver(() => {
+    const active = shown;
+    show(null);
+    plot.dataset.jump = '';
+    ring.style.cssText = tip.style.cssText = '';
+    if (active) show(active);
+    delete plot.dataset.jump;
+  }).observe(plot);
   plot.addEventListener('pointerover', e => { const b = e.target.closest('.stb-block'); if (b) show(b); });
   plot.addEventListener('pointerleave', () => show(null));
   plot.addEventListener('focusin', e => show(e.target.closest('.stb-block')));

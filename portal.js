@@ -1,4 +1,4 @@
-import {mountReplay} from './replay.js?v=20261209g';
+import {mountReplay} from './replay.js?v=20261213a';
 import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261209e';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';
@@ -51,7 +51,7 @@ cameras:(
   +pic(studies+'vlm-six.jpg','Six source frames used for the VLM1, Qwen and YOLOE comparison at 6.2 s.')
   +'<p>So this test could not show that any answer came from what the camera saw.</p>'),
 entrance:(
-  timeline({from:447,to:452,spans:[{a:448.25,b:449.75,label:'Outer door on video',tone:'ref'}],points:[{t:450.91,label:'Our software says: south entrance',tone:'blue'}],caption:'November 29, in seconds of video time.'})
+  timeline({from:447,to:452,spans:[{a:448.25,b:449.75,label:'Outer door on video',tone:'ref'}],points:[{t:450.94,label:'Our software says: south entrance',tone:'blue'}],caption:'November 29, in seconds of video time.'})
   +'<p>Nobody noted on site which door it was, so the video confirms the time and not the door.</p>'+pic('studies/field-dec04/two-thresholds.jpg','The outer and the inner door in the video, used to check the time.')
   +'<p>Both outdoor walks had no destination. To score a direction as right or wrong, we need a walk with one.</p>')
 };

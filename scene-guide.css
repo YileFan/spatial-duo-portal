@@ -1,0 +1,71 @@
+.scene-guide { margin-top: clamp(var(--space-7), 6vw, 80px); }
+.sg-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); margin-bottom: var(--space-5); }
+.sg-head h3 { margin: 0; }
+.sg-head .chip { background: transparent; border: 1px dashed var(--idle); }
+.sg-head .chip::before { display: none; }
+.sg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto auto auto;
+  column-gap: clamp(var(--space-5), 4vw, var(--space-8));
+  align-items: start;
+}
+.sg-layout .seg { justify-self: start; align-self: end; }
+.sg-stage { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+.sg-copy { margin-block: var(--space-5); align-self: center; }
+.sg-copy h4 { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.02em; margin-bottom: var(--space-3); text-wrap: balance; }
+.sg-copy p { color: var(--muted); margin: 0; text-wrap: pretty; }
+.sg-footer { display: flex; align-items: flex-start; flex-direction: column; gap: var(--space-4); font-size: var(--fs-small); }
+.sg-footer button { border-radius: var(--r-pill); background: var(--ink); color: var(--paper); cursor: pointer; border: none; font-weight: 500; min-height: 44px; padding: var(--space-2) var(--space-4); transition: background var(--t-fast), transform var(--t-fast) var(--ease); }
+.sg-footer button:active { transform: scale(.98); }
+.sg-footer a { color: var(--blue); text-decoration: none; }
+.sg-footer a:hover { text-decoration: underline; }
+@media (hover: hover) { .sg-footer button:hover { background: var(--blue); } }
+
+.sg-stage svg {
+  display: block; width: 100%; height: auto; fill: none; stroke: var(--ink);
+  stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round;
+}
+.sg-stage .sg-face { fill: var(--paper); }
+.sg-stage .sg-cut { fill: var(--ink); }
+.sg-stage .sg-side { fill: var(--surface-2); }
+.sg-stage .sg-detail { stroke-width: 1; }
+.sg-stage .sg-faint { stroke: var(--track); stroke-width: .8; }
+.sg-stage .sg-hidden { stroke: var(--gray-est); stroke-dasharray: 5 4; }
+.sg-stage .sg-person { stroke: none; fill: currentColor; color: var(--bar); }
+.sg-stage .sg-courier { color: var(--ink); }
+.sg-stage .sg-person ellipse { fill: var(--ink); opacity: .1; }
+.sg-stage .sg-pack { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.sg-stage .sg-sensor { fill: var(--blue); stroke: var(--paper); }
+.sg-stage .sg-track { stroke-width: 3.2; stroke: var(--blue); }
+.sg-stage .sg-ray { stroke: var(--blue); stroke-dasharray: 4 4; }
+.sg-stage .sg-glass { fill: var(--track); fill-opacity: .35; }
+.sg-stage .sg-cone { fill: var(--blue); fill-opacity: .12; stroke: none; }
+.sg-stage .sg-note { color: var(--ink); stroke-width: 1; }
+.sg-stage .sg-key { color: var(--blue); stroke: var(--blue); }
+.sg-stage text { fill: currentColor; stroke: none; font: 500 18px var(--font); }
+.sg-stage .sg-note circle { fill: currentColor; stroke: var(--paper); stroke-width: 1.2; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-enter { animation: sg-in var(--t-fast) var(--ease); }
+  .sg-enter .sg-track { animation: sg-trace var(--t-med) var(--ease); }
+  @keyframes sg-in { from { opacity: .4; } to { opacity: 1; } }
+  @keyframes sg-trace { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-footer button, .sg-layout .seg button { transition: none; }
+  .sg-footer button:active { transform: none; }
+}
+@media (max-width: 880px) {
+  .sg-layout { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .sg-layout .seg { justify-self: center; margin-bottom: var(--space-4); }
+  .sg-stage { grid-column: auto; grid-row: auto; }
+  .sg-stage svg { max-width: 560px; margin: 0 auto; }
+  .sg-copy { margin-block: var(--space-4); }
+  .sg-footer { align-items: center; flex-flow: row wrap; }
+}
+@media (max-width: 480px) {
+  .sg-layout .seg { width: 100%; }
+  .sg-layout .seg button { flex: 1; padding-inline: var(--space-1); min-height: 38px; }
+  .sg-stage text { font-size: 21px; }
+  .sg-footer { flex-direction: column; align-items: flex-start; }
+}

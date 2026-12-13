@@ -29,10 +29,10 @@
     { id: 'clean', n: 3, title: 'Clean on the phone', status: ['warn', 'Partly'],
       what: 'The phone tracks its own motion and turns depth into walls, openings and free space. Faces, badges and address labels are blurred before anything leaves the device.',
       research: 'Motion tracking and the local shape work in field replays. On-device blurring is proposed and not yet verified.',
-      links: [['Best result at each step', '#algorithm'], ['Privacy', '#privacy']] },
+      links: [['Evidence for each step', '#algorithm'], ['Privacy', '#privacy']] },
     { id: 'merge', n: 4, title: 'Merge into the map', status: ['warn', 'Partly'],
       what: 'The walk is placed on the public base map and on earlier walks through the same building. New entrances, doors and corridors are added; parts that changed are marked.',
-      research: 'Placing a walk on the floor plan works for the phone the matcher was built on and only partly for the second phone. One earlier walk let us recognize the place on 6 of 7 return walks.',
+      research: 'Placing a walk on the floor plan works for the phone the matcher was built on and only partly for the second phone. The updated Phone B replay matched all seven returns to one earlier walk. The shared starting area helped.',
       links: [['Matching the floor plan', '#plan-tracking'], ['Return visits', '#rq3']] },
     { id: 'serve', n: 5, title: 'Serve to apps', status: ['na', 'Not built'],
       what: 'A delivery app sends an address and unit number. The map answers with the entrance to use, the door and the route. Apps pay per delivery, the way they pay for street maps today.',
@@ -40,8 +40,8 @@
       links: [] },
     { id: 'guide', n: 6, title: 'Guide the next courier', status: ['warn', 'Partly'],
       what: 'Inside the courier’s own delivery app: which entrance, then each turn to the door. When the map is unsure, it says nothing rather than guess. That courier’s walk starts the loop again.',
-      research: 'On the November 29 walk the system picked the south entrance 1.2–2.7 s after the courier crossed it. Guidance at the first indoor junction is still open.',
-      links: [['First visit', '#rq2']] },
+      research: 'On the November 29 walk the system picked the south entrance 1.2–2.7 s after the courier crossed it. The first confirmed visual match came after arrival at the stairs. On LL2 we tested directions with a virtual goal.',
+      links: [['First visit', '#rq2'], ['Direction replay', '#turn-check']] },
   ];
 
   const ACTORS = {

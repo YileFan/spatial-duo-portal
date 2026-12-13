@@ -59,7 +59,7 @@ function fitBox(d) {
 
 const entryText = e => !e || e.state === 'none' ? 'Still outside, looking for an entrance'
   : e.state === 'confirmed' ? `Came in through door ${e.door}` : `Possible door: ${e.door || (e.candidates || []).join(' or ') || 'none'}`;
-const hintText = h => !h ? 'No turn found yet' : h.state === 'issue' ? `Found a place to turn at ${fmt(h.t)}` : `Took the turn back at ${fmt(h.t)}, not sure enough`;
+const hintText = h => !h ? 'No junction cue yet' : h.state === 'issue' ? `Possible junction at ${fmt(h.t)}` : `Junction cue withdrawn at ${fmt(h.t)}, not sure enough`;
 
 // `only` limits the layers (the Walk section shows GPS and the current estimate); `title` replaces the heading.
 // `video: { src, label }` puts the recording in the corner of the map. While it plays it is the clock, so the map always
@@ -78,7 +78,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   const events = [];
   for (const k of ['old', 'new'].filter(shown)) {
     for (const e of d.entries[k]) if (e.state !== 'none' && e.t > 0) events.push({ k, t: e.t, kind: e.state === 'confirmed' ? 'door' : 'cand', text: entryText(e) });
-    for (const h of d.hints[k]) events.push({ k, t: h.t, kind: h.state === 'issue' ? 'cue' : 'drop', text: h.state === 'issue' ? 'Found a place to turn' : 'Took the turn back' });
+    for (const h of d.hints[k]) events.push({ k, t: h.t, kind: h.state === 'issue' ? 'cue' : 'drop', text: h.state === 'issue' ? 'Possible junction' : 'Junction cue withdrawn' });
   }
 
   root.innerHTML = `
@@ -181,7 +181,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
         <h4><i class="sw ${k}"></i>${nameOf(k)}</h4>
         <p class="st ${state}">${entryText(entry)}</p>
         <p class="st ${hint?.state === 'issue' ? 'cue' : 'idle'}">${hintText(hint)}</p>
-        <small>On the whole walk: ${conf ? 'it noticed the entrance at ' + fmt(conf.t) : 'it never noticed the entrance'}, found ${d.hints[k].filter(h => h.state === 'issue').length} places to turn and took back ${d.hints[k].filter(h => h.state === 'withdraw').length}.</small>
+        <small>On the whole walk: ${conf ? 'it noticed the entrance at ' + fmt(conf.t) : 'it never noticed the entrance'}, flagged ${d.hints[k].filter(h => h.state === 'issue').length} possible junctions and withdrew ${d.hints[k].filter(h => h.state === 'withdraw').length}.</small>
       </div>`;
     }).join('');
   }

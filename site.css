@@ -300,7 +300,7 @@ iframe[hidden], #cloud[hidden] { display: none; }
 
 /* ---------- footer ---------- */
 footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: 15px; }
-footer div { display: flex; gap: 24px; }
+footer div { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
 footer a { text-decoration: none; color: var(--muted); }
 footer a:hover { color: var(--blue); }
 
@@ -1145,4 +1145,12 @@ i.dev.zoe { background: var(--zoe); } i.dev.lisa { background: var(--lisa); }
   .stb-block { height: 12px; }
   .plain { font-size: 18px; }
   .clues .seg button { flex: 1 1 auto; padding: 8px 6px; }
+}
+
+
+/* Keep the four filter choices in reach on small phones. */
+@media (max-width:390px) {
+  .tries-tools { grid-template-columns: minmax(0,1fr); }
+  .tries-tools .seg, .clues .seg { width: 100%; }
+  .tries-tools .seg button, .clues .seg button { flex: 1 1 auto; padding-inline: var(--space-1); white-space: normal; min-height: 40px; line-height: 1.15; font-size: var(--fs-label); }
 }

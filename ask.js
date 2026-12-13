@@ -258,6 +258,14 @@
 
   // Where on the page the answer to a typed question is written.
   const TOPICS = [
+    [/echo|acoustic|sound wave|声波|回声|声学/i, 'echo-check'],
+    [/stair|lift\b|elevator|pressure|barometer|楼梯|电梯|气压/i, 'vertical-motion'],
+    [/crowd|occlu|人群|遮挡/i, 'crowd-views'],
+    [/storage|compress|landmark map|压缩|存储/i, 'small-map'],
+    [/revisit|return walk|回访|复访/i, 'hall-revisit'],
+    [/junction|south door|路口|南门/i, 'two-days'],
+    [/turns?\b|direction|转向|转弯/i, 'turn-check'],
+    [/entry|entering|entrance|进门|入口/i, 'entry-window'],
     [/\brig\b|hardware|tmf|esp32|raspberry|\bpi\b|gyro|\btof\b|硬件|树莓派|陀螺/i, 'sensor-rig'],
     [/landmark|地标/i, 'door-check'],
     [/side wall|\btie\b|侧墙/i, 'side-wall-gate'],

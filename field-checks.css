@@ -1,0 +1,130 @@
+/* The field checks belong inside the existing timeline rows. */
+.fc-study {
+  container-type: inline-size;
+  margin-block: var(--space-4);
+  padding: clamp(var(--space-3), 2vw, var(--space-5));
+  color: var(--ink);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.fc-study :is(strong, b) { font-size: inherit; font-weight: 600; letter-spacing: 0; }
+.fc-study .fc-toolbar,
+.fc-study .fc-legend,
+.fc-study .fc-setting,
+.fc-toolbar label,
+.fc-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.fc-study .fc-toolbar { justify-content: space-between; margin-bottom: var(--space-4); }
+.fc-toolbar label, .fc-setting { color: var(--muted); font-size: var(--fs-small); }
+.fc-toolbar select { padding-block: var(--space-2); font-size: var(--fs-small); border-radius: var(--r-pill); }
+.fc-toolbar .chip { font-size: var(--fs-caption); }
+.fc-study .fc-legend {
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.fc-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.fc-legend i { width: var(--space-3); height: var(--space-3); border-radius: 25%; }
+.fc-axis, .fc-axis > div { display: flex; justify-content: space-between; font-size: var(--fs-caption); color: var(--muted); }
+.fc-copy { margin-top: var(--space-4); font-size: var(--fs-ui); max-width: 84ch; }
+.fc-study .stage-note { margin-top: var(--space-2); max-width: 94ch; font-size: var(--fs-caption); }
+.fc-study .stage-note a { color: var(--blue); text-decoration: underline; text-underline-offset: .15em; }
+.fc-pair, .fc-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.fc-pair > div, .fc-test {
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.fc-study .fc-best { color: var(--green); }
+.fc-best .fc-meter i, .fc-right { background: var(--green); }
+.fc-pass { background: var(--blue); }
+.fc-weak, .fc-hold { background: var(--bar); }
+.fc-sparse { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.fc-wrong { background: var(--red); }
+
+/* A single x coordinate always means the same complete second across the three strips. */
+.fc-strip {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) 4.3em;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--fs-small);
+  margin-bottom: var(--space-2);
+}
+.fc-strip.fc-axis { font-size: var(--fs-small); }
+.fc-strip > b { text-align: right; white-space: nowrap; }
+.fc-seconds { display: flex; height: var(--space-5); gap: 1px; }
+.fc-seconds i { flex: 1; border-radius: 2px; }
+
+/* The area masks share a camera diagram and scale. */
+.fc-mask svg { width: 100%; display: block; border-radius: var(--r-xs); margin-bottom: var(--space-3); }
+.fc-bar { margin-top: var(--space-3); display: grid; grid-template-columns: auto auto; align-items: center; font-size: var(--fs-small); row-gap: var(--space-1); }
+.fc-bar span { color: var(--ink); }
+.fc-bar b { text-align: right; }
+.fc-meter, .fc-stack { height: var(--space-2); border-radius: var(--r-pill); overflow: hidden; background: var(--surface); }
+.fc-meter { grid-column: 1 / -1; }
+.fc-meter i, .fc-stack i { display: block; height: 100%; transition: width var(--t-med) var(--ease); }
+.fc-meter i { background: var(--bar); border-radius: inherit; }
+
+/* Watch chart, identical percentage and time axes. */
+.fc-activity > div, .fc-test > div:first-child { display: flex; justify-content: space-between; gap: var(--space-1); flex-wrap: wrap; }
+.fc-activity > div b { color: var(--blue); }
+.fc-activity svg { display: block; width: 100%; height: clamp(75px, 15cqw, 140px); margin: var(--space-3) 0 var(--space-1); overflow: visible; }
+.fc-activity path, .fc-activity line { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
+.fc-activity .fc-line { stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+.fc-activity line { stroke: var(--ink); stroke-dasharray: 3 3; }
+.fc-activity circle { fill: var(--blue); stroke: var(--paper); stroke-width: 1.5; }
+.fc-time { position: relative; margin-top: var(--space-4); font-size: var(--fs-small); }
+.fc-time output { min-width: 2.5em; font-weight: 600; }
+.fc-time > span { flex: 1; position: relative; height: var(--space-6); }
+.fc-time .wks i.on { background: var(--blue); }
+
+/* Echo spikes are simulated delays. The bar lengths below represent shares of trials. */
+.fc-peaks { --rank: 3.6em; }
+.fc-peaks > div { display: flex; align-items: center; font-size: var(--fs-caption); color: var(--muted); margin-top: var(--space-3); }
+.fc-peaks > div:not(.fc-axis) span { width: var(--rank); }
+.fc-peaks .fc-axis { margin: var(--space-1) 0 0 var(--rank); }
+.fc-rule { flex: 1; position: relative; height: var(--space-5); border-bottom: 1px solid var(--track); }
+.fc-rule i { position: absolute; bottom: 0; width: 2px; height: 80%; background: var(--blue); transform: translateX(-50%); }
+.fc-rule i::before { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: inherit; margin-left: -2px; }
+.fc-study .fc-divider { padding-top: var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--track); }
+.fc-test > div:first-child { align-items: baseline; font-size: var(--fs-small); }
+.fc-test > div:first-child span, .fc-rates { font-size: var(--fs-caption); color: var(--muted); }
+.fc-stack { display: flex; margin: var(--space-3) 0; height: var(--space-3); }
+.fc-rates { display: flex; gap: var(--space-2); justify-content: space-between; }
+.fc-rates b { display: block; color: var(--ink); font-size: var(--fs-ui); }
+
+@container (max-width: 680px) {
+  .fc-results { grid-template-columns: 1fr; }
+  .fc-test > div:first-child { flex-direction: column; }
+  .fc-pair > div, .fc-test { padding: var(--space-3); }
+}
+@container (max-width: 470px) {
+  .fc-pair { gap: var(--space-2); font-size: var(--fs-small); }
+  .fc-pair > div { padding: var(--space-2); border-radius: var(--r-sm); }
+  .fc-bar, .fc-activity .fc-axis, .fc-strip, .fc-strip.fc-axis { font-size: var(--fs-label); }
+  .fc-study .seg button { font-size: var(--fs-caption); padding-inline: var(--space-2); }
+  .fc-setting, .fc-toolbar label { gap: var(--space-1); }
+  .fc-strip { gap: var(--space-1); }
+  .fc-seconds { gap: 0; }
+  .fc-seconds i { border-radius: 0; }
+  .fc-pair:has(.fc-peaks) { grid-template-columns: 1fr; }
+  .fc-peaks > div { margin-top: var(--space-2); }
+}
+@container (max-width: 300px) {
+  .fc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-1); }
+  .fc-meter { width: 100%; }
+  .fc-study .seg button { padding-inline: 6px; }
+  .fc-study .fc-legend { column-gap: var(--space-2); }
+  .fc-time .wks i { width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-meter i, .fc-stack i { transition: none; }
+}

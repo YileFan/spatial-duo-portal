@@ -1,5 +1,5 @@
 // Puts the interactive blocks from bencho.js to work on the page, and explains technical words.
-import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider } from './bencho.js?v=20261210b';
+import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider } from './bencho.js?v=20261213a';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,6 +67,12 @@ for (const host of ['#rig', '#sysmap'].map(s => $(s))) if (host) new MutationObs
 
 /* technical words: underlined the first time they come up in a block, explained on hover, focus or tap */
 const WORDS = {
+  'RootSIFT': 'A compact description of the pattern around a distinctive point in an image.',
+  'FLANN': 'A fast way to look up the stored points that most resemble a new one.',
+  'PnP': 'Estimates where a camera was from known 3D points and their locations in a picture.',
+  'RANSAC': 'Tests many small groups of matches and keeps a fit that other observations support.',
+  'barometer': 'Measures air pressure. A change in pressure can suggest a change in height.',
+  'YOLOv8s': 'An image model used here to outline possible people in recorded views.',
   'LL2': 'Lower Level 2 of Harvard’s Science and Engineering Complex, where most of our test walks took place.',
   'LiDAR': 'A sensor that measures distance with light. Recent iPhone Pros have one.',
   'ARKit': 'Apple’s software on the phone. It tracks how the phone moves and recognizes walls, doors and windows.',

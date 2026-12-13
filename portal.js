@@ -191,11 +191,12 @@ async function change(){
  displayWalk(k,dataset,gps);
  }catch(e){console.warn(e);if(id===revision)replay.textContent='Recording data could not load. Refresh to retry.'}
 }
-picker.onchange=change;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.topic==='spatial-cloud-height')frame.style.height=Math.max(320,Math.min(1300,e.data.height))+'px'});initialize();
+picker.onchange=change;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.topic==='spatial-cloud-height')frame.style.height=Math.max(320,Math.min(1300,e.data.height))+'px'});const catalogueReady=initialize();
 
 // Keep two different benchmarks separate. A location fix and a scene choice have different denominators.
 const scoreArea=$('#recording-check');
-scoreArea?.addEventListener('toggle',async()=>{
+async function populateScore(){
+ await catalogueReady;
  if(!scoreArea.open||scoreArea.dataset.loaded)return;
  scoreArea.dataset.loaded='1';
  try{
@@ -227,4 +228,6 @@ scoreArea?.addEventListener('toggle',async()=>{
   const rows=Object.entries(places).filter(([id,v])=>v.rows&&id!=='nov11--30_01').sort((a,b)=>a[1].place-b[1].place);
   addGrid('Nov 11 · Correct scene',['Image','Verified','First fix'],rows.map(([id,v])=>[id,v.place+' · '+recordingLabel(id).replace(' · 165 mm',''),...[1,2].map(i=>v.rows.filter(r=>r[i]===v.place).length),v.rows.length,v.rows.find(r=>r[2])?.[0]]),'Correct');
  }catch{delete scoreArea.dataset.loaded}
-});
+}
+scoreArea?.addEventListener('toggle',populateScore);
+if(scoreArea?.open)populateScore();

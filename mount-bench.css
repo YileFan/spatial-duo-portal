@@ -1,0 +1,58 @@
+/* The mount table uses the same inline bars, select and typography as the other studies. */
+#mount-sweep .mount-tools,
+#mount-sweep .mount-tools label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+#mount-sweep .mount-tools { justify-content: space-between; }
+#mount-sweep .mount-tools h4 { margin: 0; }
+#mount-sweep .mount-tools label { font-size: var(--fs-small); color: var(--muted); max-width: 100%; }
+#mount-sweep .mount-tools select { padding-block: var(--space-2); }
+#mount-sweep .mount-summary { margin: var(--space-4) 0; }
+#mount-sweep .mount-table { margin-bottom: var(--space-5); }
+#mount-sweep .mount-table tbody :is(th, td) { vertical-align: middle; }
+#mount-sweep .mount-table tbody td { white-space: nowrap; }
+#mount-sweep .mount-passes.improved strong { color: var(--green); }
+#mount-sweep .mount-passes.declined strong { color: var(--red); }
+#mount-sweep .benchpanel details { margin-top: var(--space-3); }
+#mount-sweep .benchpanel details summary { font-size: var(--fs-ui); }
+
+/* Keep all five measures together, with explicit headings even on the narrowest screen. */
+@media (max-width: 1030px) {
+  #mount-sweep .mount-table :is(th, td) { padding: var(--space-3) var(--space-2); font-size: var(--fs-caption); }
+}
+@media (max-width: 870px) {
+  #mount-sweep .mount-table table,
+  #mount-sweep .mount-table tbody { display: block; }
+  #mount-sweep .mount-table thead { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+  #mount-sweep .mount-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+  #mount-sweep .mount-table tr + tr { border-top: 1px solid var(--line); }
+  #mount-sweep .mount-table :is(th, td) { padding: 0; border: 0; min-width: 0; font-size: var(--fs-small); }
+  #mount-sweep .mount-table th { font-weight: 600; }
+  #mount-sweep .mount-table td:nth-child(2) { text-align: right; color: var(--muted); }
+  #mount-sweep .mount-table td:nth-child(2)::before { content: 'Est. '; }
+  #mount-sweep .mount-table td:nth-child(3)::before,
+  #mount-sweep .mount-table td:nth-child(4)::before,
+  #mount-sweep .mount-passes::before { display: block; color: var(--muted); font-size: var(--fs-label); }
+  #mount-sweep .mount-table td:nth-child(3)::before { content: 'Scan gap ↓'; }
+  #mount-sweep .mount-table td:nth-child(4)::before { content: 'Extra side cells'; }
+  #mount-sweep .mount-table td.cv.best { background: none; }
+  #mount-sweep .mount-table td.cv.best b { background-color: var(--surface); }
+  #mount-sweep .mount-table td.cv em { display: none; }
+  #mount-sweep .mount-passes { grid-column: 1 / -1; }
+  #mount-sweep .mount-passes::before { content: 'Passes · Phone A → both'; display: inline; margin-right: var(--space-2); }
+}
+@media (max-width: 380px) {
+  #mount-sweep .mount-passes::before { display: block; margin: 0; }
+  #rig .rig-read { grid-template-columns: 1fr; }
+  #rig .rig-read div { flex-direction: row; align-items: center; gap: var(--space-3); }
+  #rig .rig-read dd { flex-shrink: 0; margin: 0; }
+}

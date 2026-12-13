@@ -134,18 +134,24 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) fetch('ll2-assets/results.json').then(r => r.ok ? r.json() : Promise.reject()).then(rows => {
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261213b'].map((file, i) =>
+    fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
+      if (!i) throw error;
+      return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.
+    })
+  )).then(([rows, audit]) => {
     const data = {};
     for (const r of rows) {
       const angle = r.mm > 3000 ? 30 : 60, mm = r.mm % 3000;
-      data[angle + '/' + mm] = { angle, mm, gain: r.gain, err: r.audit?.after, speed: (r.speed[0] + r.speed[1]) / 2 };
+      const yaw = audit.find(a => a.angle === angle && a.spacing_mm === mm)?.estimated_yaw_deg;
+      data[angle + '/' + mm] = { angle, mm, yaw, gain: r.gain, err: r.audit?.after, speed: (r.speed[0] + r.speed[1]) / 2 };
     }
     const angles = [30, 60], spacings = [75, 90, 110, 130, 170];
     let angle = 60, mm = 75;
     rig.innerHTML = `
       <div class="rig-controls">
-        <span class="rig-label">Turned apart by</span><div class="seg" data-k="angle">${angles.map(a => `<button type="button" data-v="${a}">${a}°</button>`).join('')}</div>
-        <span class="rig-label">Distance between them, in mm</span><div class="seg" data-k="mm">${spacings.map(s => `<button type="button" data-v="${s}">${s}</button>`).join('')}</div>
+        <span class="rig-label" id="rig-angle">Target angle</span><div class="seg" data-k="angle" role="group" aria-labelledby="rig-angle">${angles.map(a => `<button type="button" data-v="${a}">${a}°</button>`).join('')}</div>
+        <span class="rig-label" id="rig-spacing">Spacing in mm</span><div class="seg" data-k="mm" role="group" aria-labelledby="rig-spacing">${spacings.map(s => `<button type="button" data-v="${s}">${s}</button>`).join('')}</div>
       </div>
       <svg viewBox="0 0 400 190" role="img" aria-label="The two phones seen from above">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a9aa0"/></marker></defs>
@@ -155,16 +161,18 @@
         <g class="phone" data-who="${who}">
           <path class="cone" d="M0 0 L-46 -96 A104 104 0 0 1 46 -96 Z" style="fill:var(${i ? '--lisa' : '--zoe'});stroke:var(${i ? '--lisa' : '--zoe'})" fill-opacity=".12" stroke-opacity=".5" stroke-dasharray="3 4"/>
           <rect x="-8" y="-4" width="16" height="26" rx="4" fill="#0b0b0c"/>
-          <text font-size="12" font-weight="500" text-anchor="${i ? 'start' : 'end'}" x="${i ? 18 : -18}" y="16" fill="#0b0b0c">${i ? 'Lisa' : 'Zoe'}</text>
+          <text font-size="12" font-weight="500" text-anchor="${i ? 'start' : 'end'}" x="${i ? 18 : -18}" y="16" fill="#0b0b0c">${i ? 'Phone B' : 'Phone A'}</text>
         </g>`).join('')}
+        <text class="rig-estimate" x="220" y="51" font-size="21" font-weight="500" text-anchor="middle" fill="var(--ink)"></text>
+        <text class="rig-estimate-label" x="220" y="68" font-size="11" text-anchor="middle" fill="var(--muted)"></text>
         <g class="dim"><line y1="150" y2="150" stroke="#0b0b0c"/><text y="168" font-size="12" text-anchor="middle" fill="#0b0b0c"></text></g>
       </svg>
-      <dl class="rig-read">
-        <div><dt>More surface, from the second LiDAR</dt><dd data-r="gain"></dd></div>
+      <dl class="rig-read" aria-live="polite" aria-atomic="true">
+        <div><dt>Extra cells from Phone B</dt><dd data-r="gain"></dd></div>
         <div><dt>Gap between the two scans</dt><dd data-r="err"></dd></div>
         <div><dt>Walking speed</dt><dd data-r="speed"></dd></div>
       </dl>
-      <p class="rig-note">The two iPhones seen from above. Each arrangement was walked once in LL2. A large gap means the same wall shows up twice, so the extra surface counts for less.</p>`;
+      <p class="rig-note">Top view. The fans show the angle between cameras, drawn symmetrically. Each setup had one walk. A smaller gap means the scans agree more closely. Misalignment can count the same wall twice.</p>`;
     const set = (k, v) => {
       if (k === 'angle') { angle = v; if (!data[angle + '/' + mm]) mm = spacings.find(s => data[angle + '/' + s]); }
       else mm = v;
@@ -180,9 +188,13 @@
         b.disabled = !data[angle + '/' + b.dataset.v];
         b.setAttribute('aria-pressed', Number(b.dataset.v) === mm);
       });
-      const half = mm * 0.55, cx = 220;
+      const half = mm * 0.55, cx = 220, spread = d.yaw ?? angle;
+      const label = d.yaw == null ? 'Target angle' : 'Estimated angle';
+      $('.rig-estimate', rig).textContent = spread + '°';
+      $('.rig-estimate-label', rig).textContent = label;
+      $('svg', rig).setAttribute('aria-label', `Phone A and Phone B from above. ${angle}° target, ${mm} mm spacing. ${label} ${spread}°.`);
       $$('.phone', rig).forEach((g, i) => {
-        const x = cx + (i ? half : -half), rot = (i ? 1 : -1) * angle / 2;
+        const x = cx + (i ? half : -half), rot = (i ? 1 : -1) * spread / 2;
         g.style.transform = `translate(${x}px, 112px) rotate(${rot}deg)`;
         g.querySelector('text').style.transform = `rotate(${-rot}deg)`;
       });

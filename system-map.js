@@ -20,28 +20,28 @@
   const STEPS = [
     { id: 'walk', n: 1, title: 'Walk and record', status: ['ok', 'Tested on 10 walks'],
       what: 'A courier walks from the curb to the door, as they already do. A phone or our wearable two-view rig records camera, depth and motion on the way.',
-      research: 'Which sensors, arranged how? So far two iPhones with a LiDAR each, in eight arrangements, ten field recordings in LL2, and a first prototype with our own sensors.',
-      links: [['Sensors', '#rq1'], ['Hardware prototype', '#sensor-rig']] },
+      research: 'We tested eight arrangements of two phones in LL2. The angle between their cameras changed along with the spacing. We need to hold the angle steady to isolate the effect of spacing.',
+      links: [['Compare eight mounts', '#mount-sweep'], ['Hardware prototype', '#sensor-rig']] },
     { id: 'door', n: 2, title: 'Right door, confirmed', status: ['na', 'Not tested'],
       what: 'The order reaches the right door. The drop-off photo or the customer confirms it, so the walk that got there can be trusted.',
-      research: 'Not tested yet. Next: give a courier a destination and score correct, false and early cues.',
+      research: 'We still need a courier with a real destination. At each junction, record whether the cue was right, wrong, late or missing.',
       links: [['Next tests', '#up-next']] },
     { id: 'clean', n: 3, title: 'Clean on the phone', status: ['warn', 'Partly'],
       what: 'The phone tracks its own motion and turns depth into walls, openings and free space. Faces, badges and address labels are blurred before anything leaves the device.',
       research: 'Motion tracking and the local shape work in field replays. On-device blurring is proposed and not yet verified.',
       links: [['Evidence for each step', '#algorithm'], ['Privacy', '#privacy']] },
     { id: 'merge', n: 4, title: 'Merge into the map', status: ['warn', 'Partly'],
-      what: 'The walk is placed on the public base map and on earlier walks through the same building. New entrances, doors and corridors are added; parts that changed are marked.',
-      research: 'Placing a walk on the floor plan works for the phone the matcher was built on and only partly for the second phone. The updated Phone B replay matched all seven returns to one earlier walk. The shared starting area helped.',
-      links: [['Matching the floor plan', '#plan-tracking'], ['Return visits', '#rq3']] },
+      what: 'A floor plan can connect corridors no courier has walked. Without one, each walk starts its own local map. Shared views can link two walks. A new branch needs a check before another visitor relies on it.',
+      research: 'We joined two walks at the stairs using images and motion alone. The first match came too late to warn the walker three seconds ahead.',
+      links: [['Compare the two methods', '#algorithm'], ['Replay the two visits', '#two-days']] },
     { id: 'serve', n: 5, title: 'Serve to apps', status: ['na', 'Not built'],
       what: 'A delivery app sends an address and unit number. The map answers with the entrance to use, the door and the route. Apps pay per delivery, the way they pay for street maps today.',
       research: 'Not built. This is the business model we are proposing, not something we have tested.',
       links: [] },
     { id: 'guide', n: 6, title: 'Guide the next courier', status: ['warn', 'Partly'],
-      what: 'Inside the courier’s own delivery app: which entrance, then each turn to the door. When the map is unsure, it says nothing rather than guess. That courier’s walk starts the loop again.',
-      research: 'On the November 29 walk the system picked the south entrance 1.2–2.7 s after the courier crossed it. The first confirmed visual match came after arrival at the stairs. On LL2 we tested directions with a virtual goal.',
-      links: [['First visit', '#rq2'], ['Direction replay', '#turn-check']] },
+      what: 'The delivery app would suggest an entrance and offer a turn when the likely routes agree. The next walk could fill gaps in the map.',
+      research: 'On November 29 we walked without a destination. In a replay with a simulated goal, the plan could suggest a turn before the stairs. A stricter rule withheld it.',
+      links: [['Try different destinations', '#two-days'], ['Check two errors', '#turn-check']] },
   ];
 
   const ACTORS = {
@@ -482,7 +482,7 @@
     s += note(PG(33.4, 10.6, .05), 'GPS drifts about 5 m', 40, 26);
 
     /* plate titles */
-    s += `<g class="ptitle"><circle class="pt-c" cx="600" cy="49.5" r="10"/><text class="pt-n" x="600" y="54">A</text><text class="pt-t" x="618" y="54">SHARED LAST-MILE MAP</text><text class="pt-s" x="618" y="70">Public base map, plus what couriers’ walks add</text></g>`;
+    s += `<g class="ptitle"><circle class="pt-c" cx="600" cy="49.5" r="10"/><text class="pt-n" x="600" y="54">A</text><text class="pt-t" x="618" y="54">SHARED LAST-MILE MAP</text><text class="pt-s" x="618" y="70">Walked paths and a floor plan when available</text></g>`;
     s += `<g class="ptitle"><circle class="pt-c" cx="744" cy="481.5" r="10"/><text class="pt-n" x="744" y="486">B</text><text class="pt-t" x="762" y="486">LEVEL 4</text><text class="pt-s" x="762" y="502">Corridor and unit doors</text></g>`;
     s += `<g class="ptitle"><circle class="pt-c" cx="236" cy="999.5" r="10"/><text class="pt-n" x="236" y="1004">C</text><text class="pt-t" x="254" y="1004">GROUND · CURB TO LIFT</text><text class="pt-s" x="254" y="1020">Arcade, side gate, courtyard, lobby</text></g>`;
 

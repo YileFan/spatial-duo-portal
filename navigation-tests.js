@@ -1,7 +1,8 @@
+import {comparison} from './visit-comparison.js?v=20261213b';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
 import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261213a';
-import { mountScenes, walkFrame } from './scene-guide.js?v=20261213a';
+import { mountScenes, walkFrame } from './scene-guide.js?v=20261213b';
 import { mountField } from './field-checks.js?v=20261213a';
 import { mountReturn } from './return-replay.js?v=20261213a';
 
@@ -46,28 +47,36 @@ function arrival(slot) {
 // Bencho Simple player interaction, adapted to a bounded research interval.
 // Here the controls remain visible so the evidence can be compared while paused.
 function junction(slot) {
-  const start=460, end=483;
+  const start=450.94, end=566.31;
   const events=[
-    [464.64,'Possible junction','The floor plan narrowed the search to a junction area. The walker was still approaching.'],
-    [473.50,'First arrival frame','The walker may already be at the stairs. Use this early bound to judge warning time.'],
-    [473.7599,'One matching view','The camera found a familiar view. The next matches kept pointing to that same old frame.'],
-    [474.64,'Area cue withdrawn','The first cue ended. The second lasted from 476.64 to 478.64 s. Neither suggested a direction.'],
-    [477.7612,'Video match confirmed','A second stored view supported the match, 4.26 seconds after the first arrival frame.'],
-    [478.6449,'Depth match confirmed','The separate camera and depth test agreed on a position 5.14 seconds past the arrival bound.']
+    [464.64005,'First cue','With a test destination, the plan can suggest a turn. On the original walk the system only marked an area.'],
+    [470.50,'3 s to go','Neither phone has matched the old walk in 130 images each. Try raising the support threshold on the plan.'],
+    [473.50,'At the stairs','This is the earliest arrival visible on video. We used that time only to grade the replay.'],
+    [473.7599,'Match','Three views agree with the motion. We can now line up the two walks without the floor plan.'],
+    [475.0103,'Past the fork','For the east hall the first steady suggestion without a plan is to turn back. The walker has already gone left.'],
+    [535,'New corridor','The walker is about 42 m from the old path by motion alone. There is no fresh visual fix here.']
   ];
-  slot.className='stage nt-stage nt-movie';
-  slot.innerHTML = `<div class="nt-event"><div class="nt-head"><strong>At the first stairs</strong><span>November 29</span></div>
-    <div class="nt-stops" role="group" aria-label="Jump to an observation">${events.map(([t,label])=>`<button type="button"><span>${secs(t)}</span>${label}</button>`).join('')}</div>
-    <p class="nt-explain" aria-live="polite"></p></div>
-    <div class="nt-film"><video playsinline muted preload="metadata" src="ll2-assets/outdoor-20261129/walk.mp4?v=1" aria-label="The approach to the stairs, with people blurred"></video><p hidden>Video unavailable. The timing comparison still works.</p></div>
+  slot.className='stage nt-stage nt-movie vc-stage';
+  slot.innerHTML=`<div class="vc-body"></div>
+    <div class="vc-cameras">
+      <div><span>Nov 27 reference</span><img src="ll2-assets/outdoor/f50.jpg" alt="Earlier visit showing the yellow wall, staircase and long corridor"></div>
+      <div><span>Nov 29 replay</span><div class="nt-film"><video playsinline muted preload="metadata" src="ll2-assets/outdoor-20261129/walk.mp4?v=1" aria-label="The approach to the stairs, with people blurred"></video><p hidden>Video unavailable. The timing comparison still works.</p></div></div>
+    </div>
     <div class="nt-controls"><button type="button" aria-label="Play approach to stairs" class="nt-play"><i></i></button>
     <div class="nt-track"><input type="range" min="${start}" max="${end}" step="0.01" aria-label="Time in the November 29 walk"></div>
-    <output></output></div>`;
+    <output></output></div>
+    <div class="nt-event"><div class="nt-stops" role="group" aria-label="Jump to an observation">${events.map(([t,label])=>`<button type="button"><span>${secs(t)}</span>${label}</button>`).join('')}</div>
+    <p class="nt-explain" aria-live="polite"></p></div>`;
+  const compare=comparison(slot,switcher,choices);
+  const preview=slot.closest('.study').querySelector('[data-floor-preview]');
+  import('./floor-preview.js?v=20261213b').then(m=>m.showFloor(preview,switcher,choices))
+    .catch(()=>{preview.textContent='The route preview could not load.';});
   const film=slot.querySelector('video'), control=slot.querySelector('.nt-play'), seek=slot.querySelector('input');
   const stops=[...slot.querySelectorAll('.nt-stops button')], copy=slot.querySelector('.nt-explain'), readout=slot.querySelector('output');
   let previous=-2, raf=0, fallback=false, playing=false, clock=0, at=start;
   const display=t=>{
     at=Math.max(start,Math.min(t,end));
+    compare(at);
     readout.textContent=secs(at);
     seek.value=at;
     seek.setAttribute('aria-valuetext',secs(at));
@@ -116,7 +125,7 @@ function junction(slot) {
     if(playing){clock=performance.now()-at*1000; cancelAnimationFrame(raf); tick();}
   };
   stops.forEach((b,i)=>b.onclick=()=>jump(events[i][0]));
-  seek.oninput=()=>jump(Number(seek.value));
+  seek.oninput=()=>{const t=Number(seek.value); jump(events.find(e=>+e[0].toFixed(2)===t)?.[0]??t);};
   seek.onkeydown=e=>{
     const delta = ({ArrowLeft:-.25,ArrowRight:.25,ArrowDown:-.25,ArrowUp:.25,PageDown:-2,PageUp:2})[e.key];
     if(delta){e.preventDefault();jump(at+delta);}
@@ -124,7 +133,7 @@ function junction(slot) {
   slot.closest('details').addEventListener('toggle',e=>{if(!e.target.open)toggle(false);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false);});
   new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)toggle(false);}).observe(slot);
-  jump(events[0][0]);
+  jump(470.50);
 }
 
 function starts(slot){
@@ -227,32 +236,49 @@ for (const slot of document.querySelectorAll('.nav-test [data-study]')) {
   render();
 }
 
-// The same Bencho step player used in Why, with direct links to the measured checks.
+// The same Bencho step player used in Why. Keep the current step when comparing methods.
 function walkthrough(host) {
-  const steps = [
-    ['Prepare the map','GPS can narrow the search near a building. Load the likely entrance and nearby paths quietly, because a courier might walk right past.','entry-window','Compare two approaches'],
-    ['Check the crossing','A doorway in a picture is only a possibility. Check for continued movement through the opening and repeated indoor views before switching to the floor plan.','two-days','Watch the transition'],
-    ['Measure the space','The IMU tracks rotation. Use depth to trace wall ends at different heights and the camera to track movement along a long wall. A head turn alone should never turn the route.','rig-direction','Test the second sensor'],
-    ['Find the same place','On a first visit, compare the shape with several places on the plan. On a return, two views of saved details can help. A previous walk still needs an anchor on the plan.','hall-revisit','Replay seven returns'],
-    ['Give a turn or wait','Compare the next move from each plausible position. If only the junction agrees, show the area. Give a direction only when the routes agree, and withdraw it if tracking fails.','turn-check','Inspect two disagreements']
+  const methods = [
+    [
+      ['Find the entrance','Use GPS to narrow the search to one building. Look up nearby entrances and the corridors behind them. A courier may walk past several doors before going in.','entry-window','Compare two approaches'],
+      ['Check the crossing','A door frame gives a possible entrance. Wait for movement through the opening and repeated indoor views before placing the walker on that floor.','street-entrance','Check the entrance timing'],
+      ['Check the walls','Use the camera and motion sensors to move each possible position forward. Give less weight to paths that leave a corridor or put a wall where LiDAR saw open space.','watch','Inspect the walk on the plan'],
+      ['Check the route twice','Trace the connected corridors to the destination. Then find a path through the shaded walking area. The two routes can agree on a turn even along a branch no one has recorded yet.','two-days','Try an unvisited branch'],
+      ['Give a turn or wait','Check the turn from each plausible start and destination. Show it only while the routes agree and enough position estimates support it. A stricter threshold silenced the early cue in this replay.','two-days','Change the decision threshold']
+    ], [
+      ['Start a local map','Use GPS to find the building. Give each walk its own starting point. Two people entering through different doors may reach the same hall from opposite directions.','two-days','Compare the two walks'],
+      ['Trace the first walk','Record how far the courier moves and turns after entering. Save the order of places along the path. A side passage stays unexplored until someone walks it.','small-map','See what a visit can save'],
+      ['Build a visual reference','Watch how the same detail shifts across pictures as the courier moves. Use the camera positions to estimate where that detail sits in 3D, even beyond the depth sensor’s reach.','two-days','Compare the visual matches'],
+      ['Join the two walks','On a return, match the live view to saved details. Check that three views agree with the walker’s motion before lining up the two paths. On November 29 this happened at the stairs.','two-days','Find the first shared location'],
+      ['Follow the known path','For a goal on the saved path, follow that path while the matches hold. If the next branch is unknown, stop giving turns. A later visit can add it once someone checks where it leads.','two-days','See where guidance stops']
+    ]
   ];
   host.className='stage nt-story';
   host.innerHTML=`<div class="sg-stage"><svg role="img" viewBox="0 0 560 366"></svg></div>
-    <div class="nt-side"><div class="sg-copy" aria-live="polite"><h4></h4><p></p><a></a></div>
+    ${switcher('Map available for this walk',['With a floor plan','Without a plan'])}
+    <div class="nt-side"><div class="sg-copy" aria-live="polite" aria-atomic="true"><h4></h4><p></p><a></a></div>
     <div class="nt-story-tools"><div role="group" aria-label="Play the proposed navigation sequence"></div><button type="button" class="ghost">Next step</button></div></div>`;
-  const art=host.querySelector('svg'), link=host.querySelector('a'), next=host.querySelector('.ghost');
-  let current=0;
-  const play=stepPlayer(host.querySelector('[role="group"]'),{steps:steps.length,labels:steps.map(s=>s[0]),pace:8,onStep(i){
+  const art=host.querySelector('.sg-stage svg'), link=host.querySelector('a'), next=host.querySelector('.ghost');
+  const player=host.querySelector('.nt-story-tools [role="group"]');
+  let current=0, mode=0;
+  const play=stepPlayer(player,{steps:methods[0].length,labels:methods[0].map(s=>s[0]),pace:8,onStep(i){
+    const steps=methods[mode];
     const [label,description,target,action]=steps[i];
     current=i;
-    art.innerHTML=`<g class="sg-enter">${walkFrame(i)}</g>`;
+    art.innerHTML=`<g class="sg-enter">${walkFrame(i, mode===1)}</g>`;
     art.setAttribute('aria-label',label+'. '+[...art.querySelectorAll('text')].map(n=>n.textContent).join('. '));
     host.querySelector('h4').textContent=(i+1)+'. '+label;
     host.querySelector('p').textContent=description;
     link.href='#'+target; link.textContent=action;
     next.textContent=i===steps.length-1?'Start over':'Next step';
   }});
-  next.addEventListener('click',()=>play.set((current+1)%steps.length));
+  choices(host.querySelector('.seg'),i=>{
+    if(i===mode) return;
+    mode=i;
+    player.querySelectorAll('.spl-dot').forEach((b,k)=>b.setAttribute('aria-label',methods[mode][k][0]));
+    play.set(current);
+  });
+  next.addEventListener('click',()=>play.set((current+1)%methods[mode].length));
   new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)play.play(false);}).observe(host);
 }
 walkthrough(document.querySelector('#walk-steps'));

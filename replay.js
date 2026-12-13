@@ -1,9 +1,26 @@
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
 import { wakeSlider, liquid } from './bencho.js?v=20261209e';
+import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261213b';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // Colors come from tokens.css so the replay matches the rest of the site.
 const COLORS = { gps: '#a85419', old: css('--gray-est') || '#8a8f99', new: css('--blue') || '#0066dd', ref: css('--green') || '#14945a' };
+COLORS.prior = COLORS.old;
+const WALL_LABELS = { prior: 'Earlier path', new: 'Revised path', old: 'Original app' };
+const INSPECT = 545.8;
+const AUDITORIUM = [[547.5,306],[713.5,306],[731,371],[735,395],[674.5,427],[598,468],[537,463.5],[542,390],[544,370],[547.5,306]];
+// The outline is used only to grade the two positions. The filter used the plan's coloured fill.
+function edgeOffset({ x, y }, pxPerM) {
+  let distance = Infinity, inside = false;
+  for (let i = 1; i < AUDITORIUM.length; i++) {
+    const [a, b] = AUDITORIUM[i - 1], [c, d] = AUDITORIUM[i];
+    const dx = c - a, dy = d - b;
+    const u = Math.min(1, Math.max(0, ((x-a)*dx + (y-b)*dy)/(dx*dx + dy*dy)));
+    distance = Math.min(distance, Math.hypot(x-a-u*dx, y-b-u*dy));
+    if ((b>y) !== (d>y) && x < a + (y-b)*dx/dy) inside = !inside;
+  }
+  return (distance / pxPerM).toFixed(2) + (inside ? ' m inside' : ' m outside');
+}
 const LABELS = { gps: 'GPS', old: 'Our earlier estimate', new: 'Our estimate now', ref: 'Offline reference' };
 const RATES = [1, 4, 16]; // 16 is the fastest a browser plays video
 const fmt = t => t.toFixed(1) + ' s';
@@ -12,10 +29,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function normalize(out, data, base) {
   if (out) {
     const v = data.versions, pick = k => (v[k]?.positions || []).map(p => ({ t: p.t, x: p.x, y: p.y }));
+    const positions = pick('new');
+    // The archived app never released an indoor track on Nov 29. Its entry log stays
+    // available, while the two comparable paths both start at the same south entrance.
+    const wall = data.date === '11/29' && positions.length === wallTrack.length &&
+      wallTrack.every(([t], i) => positions[i].t === t);
     return {
-      out, duration: data.duration, pxPerM: data.mapPxPerM, doors: data.doors || {},
+      out, wall, duration: data.duration, pxPerM: data.mapPxPerM, doors: data.doors || {},
       map: { href: base + 'outdoor/fl1.jpg', w: 1700, h: 1253 },
-      tracks: { old: pick('old'), new: pick('new') },
+      tracks: wall
+        ? { prior: positions, new: wallTrack.map(([t,x,y,spread]) => ({t,x,y,spread})) }
+        : { old: pick('old'), new: positions },
       entries: { old: v.old?.entries || [], new: v.new?.entries || [] },
       hints: { old: v.old?.hints || [], new: v.new?.hints || [] }
     };
@@ -29,12 +53,12 @@ function normalize(out, data, base) {
   };
 }
 
-function at(track, t) {
+function at(track, t, hold = false) {
   if (!track.length || t < track[0].t) return null;
   let i = 0;
   while (i < track.length - 1 && track[i + 1].t <= t) i++;
   const a = track[i], b = track[i + 1];
-  if (!b) return { x: a.x, y: a.y, i };
+  if (hold || !b) return { x: a.x, y: a.y, i, spread: a.spread };
   const k = (t - a.t) / (b.t - a.t || 1);
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, i };
 }
@@ -65,14 +89,16 @@ const hintText = h => !h ? 'No junction cue yet' : h.state === 'issue' ? `Possib
 // `video: { src, label }` puts the recording in the corner of the map. While it plays it is the clock, so the map always
 // shows the moment of the picture on screen. Returns { play(from, to, rate), duration }.
 export function mountReplay(root, { out, dataset, base, gps, only, title, names, video }) {
-  const nameOf = k => names?.[k] || LABELS[k];
   const d = normalize(out, dataset, base);
+  const nameOf = k => names?.[k] || (d.wall && WALL_LABELS[k]) || LABELS[k];
   if (gps?.length) d.tracks.gps = gps;
   const shown = k => !only || only.includes(k);
   const layers = Object.keys(d.tracks).filter(k => shown(k) && (d.tracks[k].length || k !== 'ref'));
-  const on = Object.fromEntries(layers.map(k => [k, true]));
+  const on = Object.fromEntries(layers.map(k => [k, !(video && k === 'prior')]));
   const [vx, vy, vw, vh] = fitBox(d);
-  const sw = vw / 230, r = vw / 110;
+  let sw = vw / 230, r = vw / 110;
+  let close = false, savedLayers;
+  const mute = video ? 'rp-mute-watch' : 'rp-mute-recording';
 
   /* timeline events */
   const events = [];
@@ -86,16 +112,23 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     <div class="rp-head">
       <h3>${title || 'Where the software thought we were'}</h3>
       <div class="rp-layers" role="group" aria-label="Layers">
-        ${layers.map(k => `<button type="button" class="rp-layer" data-k="${k}" aria-pressed="true" style="--c:${COLORS[k]}"><i class="sw ${k}"></i>${nameOf(k)}${d.tracks[k].length ? '' : ' (no result)'}</button>`).join('')}
+        ${layers.map(k => `<button type="button" class="rp-layer" data-k="${k}" aria-pressed="${on[k]}" style="--c:${COLORS[k]}"><i class="sw ${k === 'prior' ? 'old' : k}"></i>${nameOf(k)}${d.tracks[k].length ? '' : ' (no result)'}</button>`).join('')}
       </div>
     </div>
     <div class="rp-stage${video ? ' has-video' : ''}">
       ${video ? `<button type="button" class="rp-video" aria-pressed="false" aria-label="${esc(video.label)}. Press to make it larger"><video src="${video.src}" muted playsinline disablepictureinpicture preload="metadata" tabindex="-1"></video><span>${esc(video.label)}</span></button>` : ''}
       <svg class="rp-map" viewBox="${vx} ${vy} ${vw} ${vh}"${video ? ' preserveAspectRatio="xMaxYMid meet"' : ''} role="img" aria-label="Floor plan with the estimated position over time">
-        <defs><filter id="rp-mute"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer></filter></defs>
+        <defs><filter id="${mute}"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer></filter></defs>
         <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fafafa"/>
-        <image href="${d.map.href}" width="${d.map.w}" height="${d.map.h}" filter="url(#rp-mute)"/>
-        <g class="rp-doors"></g><g class="rp-ghost"></g><g class="rp-live"></g>
+        <image href="${d.map.href}" width="${d.map.w}" height="${d.map.h}" filter="url(#${mute})"/>
+        <g class="rp-doors"></g><g class="rp-ghost"></g>
+        ${d.wall ? `<g class="rp-outline" visibility="hidden" aria-hidden="true">
+          <polyline points="${AUDITORIUM.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width=".38"/>
+          <polyline points="537,444 590,453 676,410" fill="none" stroke="currentColor" stroke-width=".32" stroke-dasharray="1 .8"/>
+          <text x="563" y="440" text-anchor="middle">Auditorium</text>
+          <text x="563" y="487" text-anchor="middle">Corridor</text>
+        </g>` : ''}
+        <g class="rp-live"></g>
       </svg>
       <div class="rp-scale" aria-hidden="true"></div>
     </div>
@@ -108,6 +141,10 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       <output class="rp-time"></output>
       ${video ? `<div class="seg rp-speed" role="group" aria-label="Playback speed">${RATES.map(r => `<button type="button" data-rate="${r}" aria-pressed="${r === RATES.at(-1)}">${r}×</button>`).join('')}</div>` : ''}
     </div>
+    ${d.wall ? `<div class="rp-wallbar">
+      <button type="button" class="rp-wall-toggle" aria-pressed="false">Inspect the wall at 545.8 s</button>
+      <span class="rp-wall-note"></span>
+    </div>` : ''}
     <div class="rp-cards"></div>
   </div>`;
 
@@ -118,24 +155,78 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   $('.rp-doors').innerHTML = Object.entries(d.doors).map(([id, [x, y]]) =>
     `<g transform="translate(${x} ${y})"><rect x="${-r * .7}" y="${-r * .7}" width="${r * 1.4}" height="${r * 1.4}" rx="${r * .3}" fill="#fff" stroke="#0b0b0c" stroke-width="${sw * .4}"/><text y="${r * 2.2}" text-anchor="middle" font-size="${r * 1.3}" font-weight="600" fill="#0b0b0c">${id}</text></g>`).join('');
   const poly = (k, pts, extra = '') => pts.length ? `<polyline data-k="${k}" points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="${COLORS[k]}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>` : '';
-  const dash = k => k === 'old' ? `stroke-dasharray="${sw * 2.2} ${sw * 1.6}"` : k === 'ref' ? `stroke-dasharray="${sw * .1} ${sw * 1.8}"` : '';
-  $('.rp-ghost').innerHTML = layers.map(k => poly(k, d.tracks[k], `opacity=".18" ${dash(k)}`)).join('');
+  const dash = k => k === 'old' || k === 'prior' ? `stroke-dasharray="${sw * 2.2} ${sw * 1.6}"` : k === 'ref' ? `stroke-dasharray="${sw * .1} ${sw * 1.8}"` : '';
+  const ghosts = () => { $('.rp-ghost').innerHTML = layers.map(k => poly(k, d.tracks[k], `visibility="${on[k] ? 'visible' : 'hidden'}" opacity=".18" ${dash(k)}`)).join(''); };
+  ghosts();
 
   /* scale bar where the drawing scale is known */
+  const measure = () => {
+    const k = svg.getScreenCTM()?.a, metres = close ? 2 : 10;
+    if (k) $('.rp-scale i').style.width = metres * d.pxPerM * k + 'px';
+    $('.rp-scale span').textContent = metres + ' m';
+  };
   if (d.pxPerM) {
-    $('.rp-scale').innerHTML = '<i></i><span>10 m</span>';
-    const measure = () => { const k = svg.getScreenCTM()?.a; if (k) $('.rp-scale i').style.width = 10 * d.pxPerM * k + 'px'; };
-    new ResizeObserver(measure).observe(svg); measure();
+    $('.rp-scale').innerHTML = '<i></i><span></span>';
+    new ResizeObserver((_, observer) => {
+      if (root.contains(svg)) measure();
+      else observer.disconnect();
+    }).observe(svg); measure();
+  }
+
+  function wallView(zoom) {
+    if (!d.wall || close === zoom) return;
+    close = zoom;
+    if (close) {
+      savedLayers = { ...on };
+      on.new = on.prior = true;
+      if ('gps' in on) on.gps = false;
+      const player = $('.rp-video');
+      if (player?.getAttribute('aria-pressed') === 'true') player.click();
+    } else Object.assign(on, savedLayers);
+    root.querySelectorAll('.rp-layer').forEach(b => b.setAttribute('aria-pressed', on[b.dataset.k]));
+    const box = close ? [510, 431, 102, 102 * vh / vw] : [vx, vy, vw, vh];
+    svg.setAttribute('viewBox', box.join(' '));
+    sw = box[2] / 230;
+    r = box[2] / 110;
+    $('.rp-doors').setAttribute('visibility', close ? 'hidden' : 'visible');
+    $('.rp-outline').setAttribute('visibility', close ? 'visible' : 'hidden');
+    $('.rp-wall-toggle').setAttribute('aria-pressed', close);
+    $('.rp-wall-toggle').textContent = close ? 'Show full walk' : 'Inspect the wall at 545.8 s';
+    ghosts(); measure();
+  }
+
+  function wallNote(t) {
+    if (!d.wall) return;
+    const after = at(d.tracks.new, t, true);
+    const note = $('.rp-wall-note');
+    if (!after) {
+      note.textContent = 'Both indoor paths start at 450.94 s, when the replay selected the south entrance.';
+      return;
+    }
+    const sample = close && d.tracks.new[after.i].t === wallSample.t;
+    const spread = on.new ? `${sample ? 'All 128 blue dots fall on the corridor side.' : 'The blue ring shows model uncertainty.'} 90% of estimates fall within ${after.spread.toFixed(2)} m of the center.` : '';
+    if (!close) {
+      note.textContent = spread ? spread + ' Actual error is unknown.' : 'The two indoor paths use the same entrance and motion readings.';
+      return;
+    }
+    const prior = at(d.tracks.prior, t, true);
+    note.textContent = [
+      on.prior && `The earlier estimate was ${edgeOffset(prior,d.pxPerM)} the auditorium.`,
+      on.new && `The revised estimate is ${edgeOffset(after,d.pxPerM)}${on.prior ? '' : ' the auditorium'}.`,
+      spread
+    ].filter(Boolean).join(' ');
   }
 
   function draw() {
     const t = Number(slider.value);
+    if (close && (t < 540 || t > 551)) wallView(false);
+    wallNote(t);
     $('.rp-time').textContent = fmt(t) + ' / ' + fmt(d.duration);
     wake();
     let html = '';
     for (const k of layers) {
       if (!on[k]) continue;
-      const tr = d.tracks[k], cur = at(tr, t);
+      const tr = d.tracks[k], cur = at(tr, t, d.wall && k !== 'gps');
       if (!cur) continue;
       const done = tr.slice(0, cur.i + 1).concat([{ x: cur.x, y: cur.y }]);
       if (k !== 'ref') {
@@ -154,7 +245,18 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
       }
       html += poly(k, done, dash(k));
       if (k === 'gps' && t > tr.at(-1).t) continue;
-      html += `<g transform="translate(${cur.x.toFixed(1)} ${cur.y.toFixed(1)})"><circle class="halo" r="${r * 1.6}" fill="${COLORS[k]}" opacity=".22"/><circle r="${r * .75}" fill="${COLORS[k]}" stroke="#fff" stroke-width="${sw * .55}"/></g>`;
+      let halo = `<circle class="halo" r="${r * 1.6}" fill="${COLORS[k]}" opacity=".22"/>`;
+      if (cur.spread) {
+        if (close && tr[cur.i].t === wallSample.t) {
+          // At this instant the spread is mostly along the corridor. Draw actual
+          // samples rather than implying that there is equal spread across the wall.
+          halo = '';
+          html += `<g class="rp-spread" fill="${COLORS[k]}" fill-opacity=".35">${wallSample.points.map(([x,y]) => `<circle cx="${x}" cy="${y}" r=".27"/>`).join('')}</g>`;
+        } else {
+          halo = `<circle class="rp-spread" r="${cur.spread * d.pxPerM}" fill="${COLORS[k]}" fill-opacity=".09" stroke="${COLORS[k]}" stroke-opacity=".55" stroke-width="${sw * .32}"/>`;
+        }
+      }
+      html += `<g transform="translate(${cur.x} ${cur.y})">${halo}<circle r="${r * .75}" fill="${COLORS[k]}" stroke="#fff" stroke-width="${sw * .55}"/></g>`;
     }
     live.innerHTML = html;
     $('.rp-cards').innerHTML = cards(t);
@@ -174,11 +276,17 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
         + row('Average distance from the path worked out afterwards', x => ({ v: x.mean, text: x.mean.toFixed(1) + ' m' }), 'low', 'm', 'Lower is better. Nobody surveyed that path on site.');
     }
     return ['old', 'new'].filter(shown).map(k => {
+      if (d.wall && k === 'new' && close) {
+        return `<div class="rp-card"><h4>Why the path moved</h4>
+          <p>The dashed black line is the simplified wall. The solid line follows the auditorium on the drawing.</p>
+          <small>At 545.8 s the earlier estimate was on the wrong side. The revised replay checks motion and depth against the plan’s walkway shading. These distances measure agreement with the drawing. No one surveyed the walker’s position.</small>
+        </div>`;
+      }
       const entry = d.entries[k].filter(e => e.t <= t).at(-1), hint = d.hints[k].filter(h => h.t <= t).at(-1);
       const conf = d.entries[k].find(e => e.state === 'confirmed');
       const state = entry?.state === 'confirmed' ? 'ok' : entry?.state === 'candidate' ? 'wait' : 'idle';
       return `<div class="rp-card" style="--c:${COLORS[k]}">
-        <h4><i class="sw ${k}"></i>${nameOf(k)}</h4>
+        <h4>${d.wall ? (k === 'old' ? 'Original app' : 'Entrance and junctions shared by both paths') : `<i class="sw ${k}"></i>${nameOf(k)}`}</h4>
         <p class="st ${state}">${entryText(entry)}</p>
         <p class="st ${hint?.state === 'issue' ? 'cue' : 'idle'}">${hintText(hint)}</p>
         <small>On the whole walk: ${conf ? 'it noticed the entrance at ' + fmt(conf.t) : 'it never noticed the entrance'}, flagged ${d.hints[k].filter(h => h.state === 'issue').length} possible junctions and withdrew ${d.hints[k].filter(h => h.state === 'withdraw').length}.</small>
@@ -215,8 +323,14 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     root.querySelectorAll('.rp-speed button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.rate) === r));
   };
   const show = t => { slider.value = t; draw(); seek(t); };
+  const inspectWall = () => { stop(); wallView(true); show(INSPECT); };
+  $('.rp-wall-toggle')?.addEventListener('click', () => {
+    if (!close) return inspectWall();
+    stop(); wallView(false); draw();
+  });
   const run = (from, to, r = rate) => {
     stop();
+    if (from < 540 || from > 551) wallView(false);
     if (!Number.isFinite(r)) return show(to); // reduced motion: go straight to the end of the part
     setRate(r); end = to; show(from); setPlaying(true);
     let t = from, last = performance.now(), stuck = 0;
@@ -252,5 +366,5 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     stop(); show(d.duration * parseFloat(m.style.left) / 100);
   }));
   show(d.duration);
-  return { play: run, duration: d.duration };
+  return { play: run, duration: d.duration, inspectWall };
 }

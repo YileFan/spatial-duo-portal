@@ -1,4 +1,4 @@
-import {mountReplay} from './replay.js?v=20261213a';
+import {mountReplay} from './replay.js?v=20261213b';
 import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261209e';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';

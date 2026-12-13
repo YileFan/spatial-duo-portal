@@ -216,7 +216,7 @@ export function mountScenes(host) {
 
 // A proposed navigation sequence, distinct from the two measured replays.
 // The same cutaway and coordinates persist as the viewpoint moves indoors.
-export function walkFrame(i) {
+export function walkFrame(i, withoutPlan = false) {
   const {path,person,block,face,note,pt} = sketch(280,114,32);
   const y=[6.1,4.35,3.35,2.25,1.35][i];
   const foot=[3.5,y], eye=[3.5,y,1.12];
@@ -236,26 +236,57 @@ export function walkFrame(i) {
     + path([[.3,5.4],[.3,7],[6.7,7],[6.7,5.4]],'sg-faint')
     + path([[2.68,5],[4.32,5]],i===1?'sg-track':'sg-hidden');
   if (i===0) {
-    svg+=ring(foot,69,'sg-cone')+ring(foot,69,'sg-ray')+ring(door,12,'sg-track')
-      + note([2.68,5,2.25],28,55,'Possible door',true)
-      + note([4.8,6.48],532,320,'GPS range');
+    if (withoutPlan) {
+      svg+=path([[.6,1.3],[3.2,1.3],[5.1,1.1],[6.55,1.1]],'sg-hidden')
+        +ring([6.55,1.1],9,'sg-hidden')+ring(foot,42,'sg-cone')+ring(foot,13,'sg-track')
+        +note([6.55,1.1],534,85,'Earlier walk')
+        +note([3.5,6.1],25,317,'New start',true);
+    } else {
+      svg+=ring(foot,69,'sg-cone')+ring(foot,69,'sg-ray')+ring(door,12,'sg-track')
+        +note([2.68,5,2.25],28,55,'Possible door',true)
+        +note([4.8,6.48],532,320,'GPS range');
+    }
   } else {
     svg+=path([[3.5,6.9],[3.5,5],foot],'sg-track');
-    if(i===1)svg+=note([2.68,5,.02],26,54,'Threshold',true)
-      +note([4.32,5,2.2],534,92,'Door frame');
-    if(i===2) {
+    if(i===1 && withoutPlan) {
+      svg+=ring(door,11,'sg-track')+path([[3.5,1.35],[6.6,1.35]],'sg-hidden')
+        +note(door,26,95,'Entrance',true)
+        +note([6.6,1.35],534,75,'Unexplored');
+    } else if(i===1) {
+      svg+=note([2.68,5,.02],26,54,'Threshold',true)
+        +note([4.32,5,2.2],534,92,'Door frame');
+    }
+    if(i===2 && withoutPlan) {
+      const earlier=[3.5,4.7,1.12], detail=[5.8,0,1.15];
+      svg+=face([earlier,eye,detail],'sg-cone')+path([earlier,detail,eye],'sg-ray')
+        +ring(earlier,9,'sg-track')+ring(detail,9,'sg-track')
+        +note(earlier,26,139,'Earlier view',true)
+        +note(detail,534,58,'Shared detail',true);
+    } else if(i===2) {
       const a=[2.38,2.35,1.2], b=[4.62,2.35,1.2];
       svg+=face([eye,a,[2.38,3.4,1.2]],'sg-cone')+face([eye,b,[4.62,3.4,1.2]],'sg-cone')
         +path([a,eye,b],'sg-ray')+path([[2.38,3.45,1.2],a,[2.38,2.35,.08]],'sg-track')
         +path([[4.62,3.45,1.2],b,[4.62,2.35,.08]],'sg-track')
         +note(a,25,57,'Wall end',true)+note(b,535,83,'Side view',true);
     }
-    if(i===3) {
+    if(i===3 && withoutPlan) {
       const a=[2,0,1.1], b=[4,0,1.1];
-      svg+=path([a,eye,b],'sg-ray')+ring(a,8,'sg-track')+ring(b,8,'sg-track')
-        +note(a,27,52,'Saved detail',true)+note(b,533,60,'Second match',true);
+      svg+=path([[.6,1.35],[6.6,1.35]],'sg-hidden')
+        +path([a,eye,b],'sg-ray')+ring(a,8,'sg-track')+ring(b,8,'sg-track')
+        +note(a,27,52,'Saved detail',true)+note(b,533,60,'Second detail',true);
+    } else if(i===3) {
+      svg+=face([[.45,.35],[6.65,.35],[6.65,2.1],[4.25,2.1],[4.25,4.6],[2.82,4.6],[2.82,2.1],[.45,2.1]],'sg-cone')
+        +path([foot,[3.5,1.35],[6.15,1.35]],'sg-track')
+        +path([foot,[3.5,1.8],[4.25,1.1],[5.6,1.1],[6.15,1.35]],'sg-ray')
+        +ring([6.15,1.35],10,'sg-track')
+        +note([1.25,1.2],26,55,'Walking area',true)
+        +note([6.15,1.35],534,76,'Destination',true);
     }
-    if(i===4) {
+    if(i===4 && withoutPlan) {
+      svg+=path([foot,[1.12,y]],'sg-hidden')
+        +path([foot,[6.1,y]],'sg-track')+ring([6.1,y],10,'sg-track')
+        +note([1.15,y],27,59,'Unknown branch')+note([6.1,y],534,80,'Saved path',true);
+    } else if(i===4) {
       svg+=path([foot,[1.12,y]],'sg-hidden')
         +path([foot,[6.6,y]],'sg-track')
         +path([[6.18,y-.38],[6.6,y],[6.18,y+.38]],'sg-track')

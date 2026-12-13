@@ -1,0 +1,250 @@
+[
+  {
+    "angle": 60,
+    "spacing_mm": 75,
+    "estimated_yaw_deg": 60.7,
+    "side_pairs": 7,
+    "extra_side_cells": 6,
+    "coarse": {
+      "n": 12,
+      "A": 4,
+      "AB": 6,
+      "wins": 7
+    },
+    "same_pairs_16px": {
+      "n": 11,
+      "A": 4,
+      "AB": 6,
+      "wins": 7
+    },
+    "same_pairs_8px": {
+      "n": 11,
+      "A": 4,
+      "AB": 3,
+      "wins": 8
+    },
+    "steady_16px": {
+      "n": 2,
+      "A": 0,
+      "AB": 1,
+      "wins": 2
+    }
+  },
+  {
+    "angle": 60,
+    "spacing_mm": 90,
+    "estimated_yaw_deg": 52.6,
+    "side_pairs": 5,
+    "extra_side_cells": 16,
+    "coarse": {
+      "n": 8,
+      "A": 1,
+      "AB": 3,
+      "wins": 7
+    },
+    "same_pairs_16px": {
+      "n": 8,
+      "A": 1,
+      "AB": 3,
+      "wins": 7
+    },
+    "same_pairs_8px": {
+      "n": 8,
+      "A": 0,
+      "AB": 3,
+      "wins": 7
+    },
+    "steady_16px": {
+      "n": 0,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 60,
+    "spacing_mm": 110,
+    "estimated_yaw_deg": 54.1,
+    "side_pairs": 4,
+    "extra_side_cells": 0,
+    "coarse": {
+      "n": 5,
+      "A": 1,
+      "AB": 1,
+      "wins": 4
+    },
+    "same_pairs_16px": {
+      "n": 5,
+      "A": 1,
+      "AB": 1,
+      "wins": 4
+    },
+    "same_pairs_8px": {
+      "n": 5,
+      "A": 1,
+      "AB": 2,
+      "wins": 4
+    },
+    "steady_16px": {
+      "n": 0,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 30,
+    "spacing_mm": 75,
+    "estimated_yaw_deg": 31.6,
+    "side_pairs": 5,
+    "extra_side_cells": 0,
+    "coarse": {
+      "n": 4,
+      "A": 1,
+      "AB": 1,
+      "wins": 3
+    },
+    "same_pairs_16px": {
+      "n": 4,
+      "A": 1,
+      "AB": 1,
+      "wins": 3
+    },
+    "same_pairs_8px": {
+      "n": 4,
+      "A": 1,
+      "AB": 1,
+      "wins": 1
+    },
+    "steady_16px": {
+      "n": 0,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 30,
+    "spacing_mm": 90,
+    "estimated_yaw_deg": 27.8,
+    "side_pairs": 5,
+    "extra_side_cells": 0,
+    "coarse": {
+      "n": 6,
+      "A": 0,
+      "AB": 0,
+      "wins": 4
+    },
+    "same_pairs_16px": {
+      "n": 6,
+      "A": 0,
+      "AB": 0,
+      "wins": 4
+    },
+    "same_pairs_8px": {
+      "n": 6,
+      "A": 1,
+      "AB": 0,
+      "wins": 2
+    },
+    "steady_16px": {
+      "n": 1,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 30,
+    "spacing_mm": 110,
+    "estimated_yaw_deg": 26.6,
+    "side_pairs": 5,
+    "extra_side_cells": 5,
+    "coarse": {
+      "n": 5,
+      "A": 2,
+      "AB": 0,
+      "wins": 3
+    },
+    "same_pairs_16px": {
+      "n": 5,
+      "A": 2,
+      "AB": 0,
+      "wins": 3
+    },
+    "same_pairs_8px": {
+      "n": 5,
+      "A": 2,
+      "AB": 2,
+      "wins": 3
+    },
+    "steady_16px": {
+      "n": 0,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 30,
+    "spacing_mm": 130,
+    "estimated_yaw_deg": 25.2,
+    "side_pairs": 5,
+    "extra_side_cells": 3,
+    "coarse": {
+      "n": 5,
+      "A": 0,
+      "AB": 0,
+      "wins": 3
+    },
+    "same_pairs_16px": {
+      "n": 5,
+      "A": 0,
+      "AB": 0,
+      "wins": 3
+    },
+    "same_pairs_8px": {
+      "n": 5,
+      "A": 0,
+      "AB": 0,
+      "wins": 2
+    },
+    "steady_16px": {
+      "n": 1,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  },
+  {
+    "angle": 30,
+    "spacing_mm": 170,
+    "estimated_yaw_deg": 23.4,
+    "side_pairs": 2,
+    "extra_side_cells": 0,
+    "coarse": {
+      "n": 5,
+      "A": 0,
+      "AB": 0,
+      "wins": 4
+    },
+    "same_pairs_16px": {
+      "n": 5,
+      "A": 0,
+      "AB": 0,
+      "wins": 4
+    },
+    "same_pairs_8px": {
+      "n": 5,
+      "A": 0,
+      "AB": 1,
+      "wins": 5
+    },
+    "steady_16px": {
+      "n": 0,
+      "A": 0,
+      "AB": 0,
+      "wins": 0
+    }
+  }
+]

@@ -64,6 +64,6 @@ export function ll2Trial({frames,update},method) {
 export function pieces(k,pts,color,width,dash) {
   // Keep isolated hypotheses visible, without drawing a walk through a gap.
   const d=pts.map((p,i)=>(!i||p.cut?'M':'L')+p.x.toFixed(2)+','+p.y.toFixed(2)).join(' ');
-  const marks=k==='ref'?'':pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+width*.85+'" fill="'+color+'" stroke="white" stroke-width="'+width*.22+'"/>').join('');
+  const marks=k==='ref'?'':pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+width*.85+'" fill="'+(p.carried?'white':color)+'" stroke="'+(p.carried?color:'white')+'" stroke-width="'+width*(p.carried?.43:.22)+'"/>').join('');
   return '<g data-k="'+k+'"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+dash+'/>'+marks+'</g>';
 }

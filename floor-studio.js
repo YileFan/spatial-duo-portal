@@ -1,14 +1,18 @@
 // Orthographic architectural cutaway. The simplified walls are for display only.
 // The planner and all lengths use the archived plan mask and graph.
-export async function studio(canvas, plan, lost) {
+export async function studio(canvas, plans, lost) {
   const T=await import('./vendor/three.module.js');
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio));
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
+  // The two floors share an orthographic camera and use the same horizontal units.
+  function floor(plan){
+  const group=new T.Group();
+  scene.add(group);
   const shape=new T.Shape(plan.outline.map(([x,z])=>new T.Vector2(x,-z)));
   const slab=new T.ExtrudeGeometry(shape,{depth:4.5,bevelEnabled:false});
   slab.rotateX(-Math.PI/2);slab.translate(0,-4.65,0);
-  scene.add(new T.Mesh(slab,new T.MeshBasicMaterial({color:0xb1bac4})));
+  group.add(new T.Mesh(slab,new T.MeshBasicMaterial({color:0xb1bac4})));
 
   // Bake soft contact shadows onto the drawing. No remote materials or render loop.
   const paper=document.createElement('canvas');
@@ -20,6 +24,11 @@ export async function studio(canvas, plan, lost) {
   for(const zone of plan.zones){
     ctx.beginPath();for(const [x,y] of zone)ctx.lineTo(x,y);
     ctx.closePath();ctx.fillStyle='#f1f3f6';ctx.fill();
+  }
+  for (const [area,tone] of [[plan.room,'#c7dcff'],[plan.court,'#dfebe5']]) {
+    if(!area)continue;
+    ctx.beginPath();for(const [x,y] of area)ctx.lineTo(x,y);
+    ctx.closePath();ctx.fillStyle=tone;ctx.fill();
   }
   function shade(lines,blur,opacity,dx,dy,thickness){
     ctx.save();
@@ -42,8 +51,8 @@ export async function studio(canvas, plan, lost) {
   for(let i=0;i<pos.count;i++) uv.setXY(i,(pos.getX(i)-x0)/1024,1-(-pos.getY(i)-z0)*unit/1792);
   plane.rotateX(-Math.PI/2);
   const face=new T.Mesh(plane,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));
-  scene.add(face);
-  const building=new T.Group();scene.add(building);
+  group.add(face);
+  const building=new T.Group();group.add(building);
   const dim=new T.Color('#c2cad4'),light=new T.Color('#e6ebef');
   // Continuous linework replaces the staircase edges of enlarged image pixels.
   function partitions(lines,h,width) {
@@ -77,8 +86,13 @@ export async function studio(canvas, plan, lost) {
   }
   partitions(plan.details,8,1.65);
   partitions(plan.walls,16.875,2.55);
+  return group;
+  }
+  const [upper,lower]=plans.map(floor);
   canvas.addEventListener('webglcontextlost',lost);
-  return (w,h,s,sn,cs,se,ce,cx,cz)=>{
+  return (w,h,s,sn,cs,se,ce,cx,cz,level,gap)=>{
+    upper.visible=level!=='lower'; lower.visible=level!=='upper';
+    upper.position.y=gap/2; lower.position.y=-gap/2;
     if (canvas.width!==Math.floor(w*renderer.getPixelRatio()) ||
       canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
     Object.assign(cam,{left:-w/2/s,right:w/2/s,top:h/2/s,bottom:-h/2/s});

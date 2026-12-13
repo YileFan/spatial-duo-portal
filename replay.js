@@ -1,7 +1,7 @@
 import {depthClock} from './depth-clock.js?v=20261213f';
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
-import { ll2Trial, pieces } from './ll2-replay.js?v=20261213f';
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261213j';
 import { wakeSlider, liquid } from './bencho.js?v=20261209e';
 import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261213b';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -46,9 +46,9 @@ function normalize(out, data, base, method) {
       hints: { old: v.old?.hints || [], new: v.new?.hints || [] }
     };
   }
-  if(data.relative){
-    const trial=data.relative;
-    return {out,trial,duration:trial.duration,doors:{},pxPerM:trial.pxPerM,map:{w:640,h:400},
+  if(data.relative||data.placement){
+    const trial=data.placement?data.placement(method):data.relative;
+    return {out,trial,duration:trial.duration,doors:{},pxPerM:trial.pxPerM,map:trial.local?{w:640,h:400}:{href:base+'window-plan.jpg',w:1700,h:1177},
       tracks:trial.tracks,entries:{old:[],new:[]},hints:{old:[],new:[]}};
   }
   if (data.update) {
@@ -119,7 +119,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   const mute = root.id==='watch-replay' ? 'rp-mute-watch' : 'rp-mute-recording';
 
   /* timeline events */
-  const events = [];
+  const events = trial?.first!=null?[{k:'new',t:trial.first,kind:'cand',text:'First match'}]:[];
   for (const k of ['old', 'new'].filter(shown)) {
     for (const e of d.entries[k]) if (e.state !== 'none' && e.t > 0) events.push({ k, t: e.t, kind: e.state === 'confirmed' ? 'door' : 'cand', text: entryText(e) });
     for (const h of d.hints[k]) events.push({ k, t: h.t, kind: h.state === 'issue' ? 'cue' : 'drop', text: h.state === 'issue' ? 'Possible junction' : 'Junction cue withdrawn' });
@@ -398,7 +398,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   if(trial){
     const choose=$('.ll2-choice select');if(choose)choose.onchange=e=>{
       stop();
-      mountReplay(root,{out,dataset,base,timed,video,afterMount,method:e.target.value,initialTime:Number(slider.value),enabled:{...on,new:true}});
+      mountReplay(root,{out,dataset,base,timed,video,afterMount,title,method:e.target.value,initialTime:Number(slider.value),enabled:{...on,new:true}});
       root.querySelector('.ll2-choice select').focus({preventScroll:true});
     };
     root.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{stop();show(+b.dataset.tick)});

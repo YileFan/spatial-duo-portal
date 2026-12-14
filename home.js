@@ -1,5 +1,5 @@
 // Puts the interactive blocks from bencho.js to work on the page, and explains technical words.
-import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider, dropdowns } from './bencho.js?v=20261214b';
+import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider, dropdowns } from './bencho.js?v=20261214e';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

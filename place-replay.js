@@ -38,17 +38,12 @@ export function localTrial(runs,key){
   return {names,tracks,pxPerM:k,header,strip,note,notes,cards,missing,local:true,duration:record.poses.at(-1)[0]};
 }
 
-// November 11. Keep the archived local-grid experiment for a direct comparison.
+// November 11.
 // A reference walk is already tied to LL2 before any query frame is matched.
 export function planTrial(runs,key,run,method='plan'){
   const scene=Number(key.slice(-1)), atrium=scene===2;
   const title=atrium?'Atrium stair':'Courtyard corridor';
-  const pick='<label>Scene '+scene+'<select aria-label="Localization method"><option value="plan">LL2 floor plan</option><option value="local"'+(method==='local'?' selected':'')+'>Earlier local grid</option></select></label>';
-  if(method==='local'){
-    const trial=localTrial(runs,key);
-    trial.header=trial.header.replace('<strong>Scene '+scene+'</strong>',pick);
-    return trial;
-  }
+  const pick='<strong>Scene '+scene+'</strong>';
   const {rows,ref,legacy}=run;
   const first=rows.find(r=>r[1]),last=rows.findLast(r=>r[1]);
   const fixes=rows.filter(r=>r[2]==='frame'), n=rows.length,total=rows.filter(r=>r[1]).length;

@@ -1,7 +1,7 @@
 // Both views follow the same recording clock. The plan-free view cannot use the
 // transform from the first confirmed revisit until the matcher actually returns it.
-import replay from './relay-results.js?v=20261214b';
-import data from './visit-data.js?v=20261214b';
+import replay from './relay-results.js?v=20261214e';
+import data from './visit-data.js?v=20261214e';
 const blue='var(--blue)', gray='var(--gray-est)', ink='var(--ink)';
 const labels={right:'Turn right',left:'Turn left',back:'Turn back',straight:'Continue ahead'};
 const destinations=[

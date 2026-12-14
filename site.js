@@ -191,7 +191,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214b'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214e'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.

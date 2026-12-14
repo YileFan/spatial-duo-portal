@@ -1,4 +1,4 @@
-import {stats} from './viz.js?v=20261214b';
+import {stats} from './viz.js?v=20261214e';
 const response = await fetch('depth-gap-results.json');
 if(response.ok){
   const rows = await response.json();

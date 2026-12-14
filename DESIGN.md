@@ -159,6 +159,8 @@ DM Sans, weights 400, 500 and 600. Headings use 500 with tight tracking (`--trac
 | `.seg`, `.vk-seg` | Segmented control: pick one of a few options. `liquid()` adds the droplet behind the choice. |
 | `.seg.tabs` in `.tabbar` | The same control used as tabs (`role=tablist`). The bar stays under the nav while a long view scrolls. Arrow keys, Home and End move between tabs. |
 | `select` | A plain `<select>` is all the markup. `dropdowns()` draws the open list (`.dd-card`): it unfolds from the pill's corner, a pad follows the pointer, the tick draws itself. Touch screens keep the system picker. |
+
+**One size for controls.** Every dropdown is `--control-h` (44px) tall with 14px medium text and the `--r-sm` corner. Its label sits to its left in muted 14px medium text, 8px away (`label:has(> select)` in `site.css`). A component may set a dropdown's width and nothing else: no own height, padding, font or corner. A segmented control is the same 44px tall (36px buttons inside a 4px rim), and on a desktop screen its buttons keep the base text and padding. Rows of controls keep `--space-4` above and below.
 | Press | Every button, chip and expand icon sinks a little while pressed (`scale`, one rule at the end of `site.css`). Add a new button class to that rule. |
 | `.vk-chip` | Toggle something on the canvas (checkbox inside) |
 | `.rp-layer` | Toggle a replay line, with its line swatch `.sw.old` / `.sw.new` / `.sw.ref` |

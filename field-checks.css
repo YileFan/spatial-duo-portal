@@ -12,7 +12,6 @@
 .fc-study .fc-toolbar,
 .fc-study .fc-legend,
 .fc-study .fc-setting,
-.fc-toolbar label,
 .fc-time {
   display: flex;
   flex-wrap: wrap;
@@ -20,8 +19,7 @@
   gap: var(--space-2) var(--space-3);
 }
 .fc-study .fc-toolbar { justify-content: space-between; margin-bottom: var(--space-4); }
-.fc-toolbar label, .fc-setting { color: var(--muted); font-size: var(--fs-small); }
-.fc-toolbar select { padding-block: var(--space-2); font-size: var(--fs-small); border-radius: var(--r-pill); }
+.fc-setting { color: var(--muted); font-size: var(--fs-small); }
 .fc-toolbar .chip { font-size: var(--fs-caption); }
 .fc-study .fc-legend {
   gap: var(--space-1) var(--space-4);
@@ -111,7 +109,7 @@
   .fc-pair > div { padding: var(--space-2); border-radius: var(--r-sm); }
   .fc-bar, .fc-activity .fc-axis, .fc-strip, .fc-strip.fc-axis { font-size: var(--fs-label); }
   .fc-study .seg button { font-size: var(--fs-caption); padding-inline: var(--space-2); }
-  .fc-setting, .fc-toolbar label { gap: var(--space-1); }
+  .fc-setting { gap: var(--space-1); }
   .fc-strip { gap: var(--space-1); }
   .fc-seconds { gap: 0; }
   .fc-seconds i { border-radius: 0; }

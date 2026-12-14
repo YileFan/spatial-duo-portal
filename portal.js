@@ -1,6 +1,6 @@
-import {localTrial,planTrial} from './place-replay.js?v=20261214b';
-import {mountReplay} from './replay.js?v=20261214b';
-import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261214b';
+import {localTrial,planTrial} from './place-replay.js?v=20261214e';
+import {mountReplay} from './replay.js?v=20261214e';
+import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261214e';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';
 const get=async path=>{const r=await fetch(base+path);if(!r.ok)throw Error(path);return r.json()};
@@ -61,8 +61,8 @@ const picker=$('#run'),frame=$('#cloud'),replay=$('#replay'),params=new URLSearc
 const runs=['30/75','30/90','30/110','30/130','30/170','60/75','60/90','60/110','outdoor','outdoor-20261129'];
 const name=k=>k==='outdoor'?'November 27: outside, then floor 1':k==='outdoor-20261129'?'November 29: around the building, then floor 1':'LL2 · '+k.replace('/','° / ')+' mm';
 let archive={}, rigRows=[], measuredAngles=[];
-const categories=['LL2 · Scene 1','LL2 · Scene 2','LL2 · Scene 3','From outside to floor 1','Place not noted'];
-const groups=[runs.slice(0,8),[],[],runs.slice(8),[]];
+const categories=['LL2 · Scene 1','LL2 · Scene 2','LL2 · Scene 3','From outside to floor 1'];
+const groups=[runs.slice(0,8),[],[],runs.slice(8)];
 const collection = $('#collection');
 function recordingLabel(id) {
   const item=archive[id];
@@ -98,12 +98,11 @@ function loadGroup(index, preferred) {
 }
 async function initialize() {
   try {
-    const response = await fetch('archive/catalog.json?v=20261214b');
+    const response = await fetch('archive/catalog.json?v=20261214e');
     archive = await response.json();
   } catch { /* The two built-in collections remain available offline. */ }
   for (const [id,record] of Object.entries(archive)) {
-    const group = record.scene ? Number(record.scene)-1 : 4;
-    groups[group].push(id);
+    if (record.scene) groups[Number(record.scene)-1].push(id); // a walk whose place nobody noted is not offered
   }
   try { [rigRows,measuredAngles]=await Promise.all([get('results.json'),get('studies/ll2-angles.json')]); } catch {}
   categories.forEach((label,i) => {
@@ -158,7 +157,7 @@ function replaySwitcher(){
 }
 function displayWalk(k,dataset,gps){
  const long=k==='outdoor-20261129';
- const src=long?base+k+'/walk.mp4?v=1':base+'camera/'+k.replace('/','')+'.mp4?v=20261214b';
+ const src=long?base+k+'/walk.mp4?v=1':base+'camera/'+k.replace('/','')+'.mp4?v=20261214e';
  const title=dataset.placement?'Where were we on LL2?':dataset.relative?'Could we recognize this place again?':undefined;
  mountReplay(replay,{out:k.startsWith('outdoor'),dataset,base,gps,title,timed:k,video:{src,label:'Phone A'},afterMount:replaySwitcher});
  runCue();
@@ -174,18 +173,18 @@ async function change(){
  const uri=new URL(location.href);uri.searchParams.set('run',k);history.replaceState(null,'',uri);
  replay.disposeReplay?.();
  const a=archive[k];frame.hidden=Boolean(a&&!a.model);frame.style.height=a?.model?'780px':'550px';
- if(a){replay.replaceChildren();if(!a.model)replay.innerHTML='<p class="viz-cap">This walk has no replay. Choose another walk above.</p>';if(a.model){frame.src='archive/viewer.html?v=20261214b&model='+encodeURIComponent(a.model);const r=a.archive;
+ if(a){replay.replaceChildren();if(!a.model)replay.innerHTML='<p class="viz-cap">This walk has no replay. Choose another walk above.</p>';if(a.model){frame.src='archive/viewer.html?v=20261214e&model='+encodeURIComponent(a.model);const r=a.archive;
  $('#metrics').innerHTML=table(['Gap between the two scans','Pictures that passed','Matching details'],[[r.error_cm?r.error_cm+' cm':'Not checked',r.supported_frames+' / '+r.tested_frames,r.matches]])+table(['Cube size used for counting','More surface with two phones'],Object.entries(a.coverage).map(([w,g])=>[Math.round(Number(w)*100)+' cm','+'+g+'%']))+(a.measured?table(['Phone','Turned sideways by','Tilted by','Pictures while moving'],Object.entries(a.measured).map(([device,m])=>[device,m.yaw+'°',m.pitch+'°',m.frames]))+'<p>How each phone pointed while walking, compared with the walking direction.</p>':'')+'<p>Counted on the points shown above. The extra surface depends on the cube size and on how well the scans line up.</p>';
  try{
-  const places=await get('place-results.json?v=20261214b');if(id!==revision)return;
+  const places=await get('place-results.json?v=20261214e');if(id!==revision)return;
   if(/_0[23]$/.test(k)){
-   const mapped=await get('ll2-placements.json?v=20261214b');if(id!==revision)return;
+   const mapped=await get('ll2-placements.json?v=20261214e');if(id!==revision)return;
    if(mapped[k])return displayWalk(k,{placement:method=>planTrial(places,k,mapped[k],method)});
   }
   if(places[k])displayWalk(k,{relative:localTrial(places,k)});else replay.innerHTML='<p class="viz-cap">This walk has no replay. Choose another walk above.</p>';
  }catch(e){console.warn(e);replay.textContent='Replay unavailable. Try reloading.'}
  }else{frame.removeAttribute('src');$('#metrics').innerHTML=table(['Depth pictures','Usable ones','Distance readings kept','Typical readings per picture'],[[a.frames,a.usable,a.rays,a.median]])+'<p>These counts show how much the walk measured. They don’t say how accurately it can be placed on a floor plan.</p>'}return}
- frame.src=base+'studies/cloud.html?v=20261214b&run='+encodeURIComponent(key(k))+'&cloud='+encodeURIComponent(params.get('cloud')||'');
+ frame.src=base+'studies/cloud.html?v=20261214e&run='+encodeURIComponent(key(k))+'&cloud='+encodeURIComponent(params.get('cloud')||'');
  const url=new URL(location.href);url.searchParams.set('run',k);history.replaceState(null,'',url);
  replay.replaceChildren();$('#metrics').textContent='Loading measurements…';
  try{
@@ -207,12 +206,12 @@ async function change(){
  const a=document.createElement('a');a.href=url;a.download='spatial-duo-'+key(k)+'.json';a.textContent='Download the measurements';$('#metrics').append(a);
  }
  if(!out&&!['60/75','30/130'].includes(k)){
-   const visits=await get('ll2-returns.json?v=20261214b');
+   const visits=await get('ll2-returns.json?v=20261214e');
    if(id===revision&&visits[k])displayWalk(k,visits[k]);
    return;
  }
  const dataset=out?await get(k+'/version-comparison.json'):(await get('hall-replay.json')).runs[k];if(id!==revision)return;
- if(!out)dataset.update=(await get('ll2-updates.json?v=20261214b'))[k];
+ if(!out)dataset.update=(await get('ll2-updates.json?v=20261214e'))[k];
  const gps=k==='outdoor-20261129'?await get(k+'/perimeter-gps.json'):null;
  if(id!==revision)return;
  displayWalk(k,dataset,gps);
@@ -237,7 +236,7 @@ async function populateScore(){
  if(!scoreArea.open||scoreArea.dataset.loaded)return;
  scoreArea.dataset.loaded='1';
  try{
-  const [visits,places,mapped]=await Promise.all([get('returns-score.json?v=20261214b'),get('place-results.json?v=20261214b'),get('ll2-placements.json?v=20261214b')]);
+  const [visits,places,mapped]=await Promise.all([get('returns-score.json?v=20261214e'),get('place-results.json?v=20261214e'),get('ll2-placements.json?v=20261214e')]);
   const addGrid=(heading,cols,items,metric)=>{
     const wrap=document.createElement('section');wrap.className='pick-grid';
     wrap.innerHTML='<h4>'+heading+'</h4><div class="pick-line"><button type="button">Clear selection</button><output aria-live="polite"></output></div><div class="pick-head"><b>Recording</b>'+cols.map(c=>'<span>'+c+'</span>').join('')+'</div>';

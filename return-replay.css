@@ -12,8 +12,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
 }
-.rr-tools { margin-bottom: var(--space-3); }
-.rr-tools select { font-size: var(--fs-ui); font-weight: 500; }
+.rr-tools { margin-bottom: var(--space-4); }
 .rr-stage {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(330px, 1fr);

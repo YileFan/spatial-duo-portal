@@ -1,9 +1,9 @@
-import {depthClock} from './depth-clock.js?v=20261214b';
+import {depthClock} from './depth-clock.js?v=20261214e';
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
-import { ll2Trial, pieces } from './ll2-replay.js?v=20261214b';
-import { wakeSlider, liquid } from './bencho.js?v=20261214b';
-import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261214b';
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261214e';
+import { wakeSlider, liquid } from './bencho.js?v=20261214e';
+import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261214e';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // Colors come from tokens.css so the replay matches the rest of the site.
 const COLORS = { gps: '#a85419', old: css('--gray-est') || '#8a8f99', new: css('--blue') || '#0066dd', ref: css('--green') || '#14945a' };

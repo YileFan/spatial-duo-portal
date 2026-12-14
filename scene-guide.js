@@ -1,4 +1,4 @@
-import { liquid } from './bencho.js?v=20261214b';
+import { liquid } from './bencho.js?v=20261214e';
 
 // Four design studies. The scenes are sections through an imagined building.
 // They never request a sensor, play a sound or read a recording.

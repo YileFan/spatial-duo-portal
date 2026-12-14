@@ -29,8 +29,8 @@
 .fm-key { padding-top:var(--space-3); gap:var(--space-2) var(--space-4); font:400 var(--fs-caption)/1.25 var(--font); color:var(--muted); }
 .fm-report { padding:0 var(--space-2) var(--space-4) 0; }
 .fm-report h4 { font:500 clamp(19px,1.7vw,24px)/1.2 var(--font); letter-spacing:var(--tracking-tight); margin:0 0 var(--space-4); }
-.fm-report label { font-size:var(--fs-small); gap:var(--space-2); }
-.fm-report select { flex:1; min-width:0; color:var(--ink); background-color:var(--paper); font-size:var(--fs-small); }
+.fm-report label { gap:var(--space-2); }
+.fm-report select { flex:1; min-width:0; }
 .fm-distance { margin:var(--space-5) 0 0; font:500 var(--fs-stat)/1.1 var(--font); font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
 .fm-distance small { display:block; margin-top:var(--space-1); font:400 var(--fs-caption)/1.4 var(--font); letter-spacing:normal; }
 .fm-report p { margin:var(--space-3) 0 0; font-size:var(--fs-ui); }
@@ -71,8 +71,8 @@
 
 /* LL2 shares the existing replay controls with the outdoor walks. */
 .ll2-choice,.ll2-steps {display:flex;align-items:center;gap:var(--space-5);margin:var(--space-4) 0}
-.ll2-choice label {display:flex;gap:var(--space-3);align-items:center;font:500 var(--fs-small) var(--font);white-space:nowrap}
-.ll2-choice select {font-size:var(--fs-small);max-width:100%;min-width:0}
+.ll2-choice label {white-space:nowrap}
+.ll2-choice select {min-width:0}
 .ll2-choice p,.ll2-at,.ll2-notes p {font-size:var(--fs-small);color:var(--muted);line-height:1.52;margin:0}
 .ll2-notes {margin-top:var(--space-4)}
 .ll2-notes p {max-width:90ch;margin:var(--space-2) 0}
@@ -123,10 +123,9 @@
 .fm-from {margin-top:var(--space-2)}
 .fm-report select:disabled {opacity:.65}
 #replay {scroll-margin-top:90px}
-.sensor-picker,.sensor-picker label,.depth-tools {display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.sensor-picker,.depth-tools {display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
 .sensor-picker {margin:var(--space-4) 0;font-size:var(--fs-small)}
 .sensor-picker :is(select,label) {max-width:100%;min-width:0}
-.sensor-picker select {color:var(--ink);font-weight:500}
 .sensor-picker span,.depth-tools small {color:var(--muted);font-size:var(--fs-caption)}
 .sensor-stage {position:relative;display:grid;grid-template-columns:23% minmax(0,1fr);gap:var(--space-3);padding:var(--space-3);align-items:stretch;isolation:isolate}
 .sensor-rail {display:grid;grid-template-rows:1.33fr 1fr;min-width:0;gap:var(--space-2);aspect-ratio:1 / 2.36}
@@ -145,8 +144,7 @@
 .sensor-cloud button {background:#ffffff25;color:white;border:none;cursor:pointer;border-radius:50%;padding:7px;pointer-events:auto;display:flex}
 .sensor-cloud button:hover {background:#ffffff4d}
 .sensor-wait {font-size:var(--fs-caption);text-align:center;position:absolute;top:36%;left:0;right:0}
-.depth-tools {margin:var(--space-3) 0;justify-content:space-between}
-.depth-tools button {font-size:var(--fs-caption)}
+.depth-tools {margin:var(--space-4) 0;justify-content:space-between}
 #recording-check {margin:var(--space-4) 0}
 #recording-check p {max-width:78ch;font-size:var(--fs-ui)}
 @media(max-width:780px){

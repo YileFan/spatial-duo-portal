@@ -1,9 +1,9 @@
-import {depthClock} from './depth-clock.js?v=20261214a';
+import {depthClock} from './depth-clock.js?v=20261214b';
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
-import { ll2Trial, pieces } from './ll2-replay.js?v=20261214a';
-import { wakeSlider, liquid } from './bencho.js?v=20261214a';
-import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261214a';
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261214b';
+import { wakeSlider, liquid } from './bencho.js?v=20261214b';
+import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261214b';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // Colors come from tokens.css so the replay matches the rest of the site.
 const COLORS = { gps: '#a85419', old: css('--gray-est') || '#8a8f99', new: css('--blue') || '#0066dd', ref: css('--green') || '#14945a' };
@@ -98,9 +98,10 @@ const entryText = e => !e || e.state === 'none' ? 'Still outside, looking for an
   : e.state === 'confirmed' ? `Came in through door ${e.door}` : `Possible door: ${e.door || (e.candidates || []).join(' or ') || 'none'}`;
 const hintText = h => !h ? 'No junction cue yet' : h.state === 'issue' ? `Possible junction at ${fmt(h.t)}` : `Junction cue withdrawn at ${fmt(h.t)}, not sure enough`;
 
-// `only` limits the layers (the Walk section shows GPS and the current estimate); `title` replaces the heading.
+// `only` limits the layers; `title` replaces the heading.
 // `video: { src, label }` puts the recording in the corner of the map. While it plays it is the clock, so the map always
-// shows the moment of the picture on screen. Returns { play(from, to, rate), duration }.
+// shows the moment of the picture on screen. Returns { play(from, to, rate), duration, inspectWall } and keeps the
+// same object on root.replayApi, so a link elsewhere on the page can start the replay that is mounted now.
 export function mountReplay(root, { out, dataset, base, gps, only, title, names, video, method, initialTime, enabled, timed, afterMount }) {
   root.disposeReplay?.();
   const d = normalize(out, dataset, base,method);
@@ -116,7 +117,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   let close = false, savedLayers;
   const rates=timed&&!out?[1,2,4]:RATES;
   const speedInit=4; // every replay starts at four times walking pace
-  const mute = root.id==='watch-replay' ? 'rp-mute-watch' : 'rp-mute-recording';
+  const mute = 'rp-mute-recording';
 
   /* timeline events */
   const events = trial?.first!=null?[{k:'new',t:trial.first,kind:'cand',text:'First match'}]:[];
@@ -403,8 +404,9 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
     };
     root.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{stop();show(+b.dataset.tick)});
   }
-  root.disposeReplay=()=>{stop();depth?.dispose();if(film){film.removeAttribute('src');film.load()}root.disposeReplay=null};
+  root.disposeReplay=()=>{stop();depth?.dispose();if(film){film.removeAttribute('src');film.load()}root.disposeReplay=root.replayApi=null};
   show(initialTime??d.duration);
+  root.replayApi = { play: run, duration: d.duration, inspectWall };
   afterMount?.();
-  return { play: run, duration: d.duration, inspectWall };
+  return root.replayApi;
 }

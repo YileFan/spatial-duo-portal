@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261214a';
+import {studio} from './floor-studio.js?v=20261214b';
 // Linked drawings, with only the FL1 network available to the planner. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214a',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214b',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }
@@ -61,7 +61,7 @@ async function start() {
   const closer=$('.fm-closer');
   const pack=(v,j)=>0xff000000|v.getUint8(j+8)<<16|v.getUint8(j+7)<<8|v.getUint8(j+6);
   const bytes=async file=>{
-    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214a',import.meta.url));
+    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214b',import.meta.url));
     if(!res.ok)throw Error(file);
     return new DataView(await res.arrayBuffer());
   };
@@ -464,14 +464,24 @@ async function start() {
   }
   document.addEventListener('scan:run',e=>follow(e.detail));
   box.querySelectorAll('[data-motion]').forEach(b=>b.onclick=()=>motion(b.dataset.motion));
+  // The pan tool: a drag moves the plan under the pointer instead of turning it. Shift does the same for one drag.
+  const panButton=$('.fm-pan');let pan=false;
+  panButton.onclick=()=>{pan=!pan;panButton.setAttribute('aria-pressed',String(pan));box.toggleAttribute('data-pan',pan)};
+  // Move the view centre so the plan follows a screen offset of dx, dy from where the centre was at x, y.
+  function slide(x,y,dx,dy){
+    const sn=Math.sin(pose.angle),cs=Math.cos(pose.angle),u=dx/pose.scale,v=dy/(pose.scale*Math.sin(pose.rise));
+    pose.x=x-(u*cs+v*sn);pose.y=y-(v*cs-u*sn);
+  }
   box.onpointerdown=e=>{
     if(e.button!==0||e.target.closest('button'))return;
     cancelAnimationFrame(tween);
-    drag={x:e.clientX,y:e.clientY,a:pose.angle,b:pose.rise};box.setPointerCapture(e.pointerId)
+    drag={x:e.clientX,y:e.clientY,a:pose.angle,b:pose.rise,px:pose.x,py:pose.y,pan:pan||e.shiftKey};box.setPointerCapture(e.pointerId)
   };
   box.onpointermove=e=>{
     if(!drag)return;
-    pose.angle=drag.a+(e.clientX-drag.x)*.007;pose.rise=clamp(drag.b+(e.clientY-drag.y)*.006,.24,level==='both'?.85:Math.PI/2);draw()
+    if(drag.pan)slide(drag.px,drag.py,e.clientX-drag.x,e.clientY-drag.y);
+    else{pose.angle=drag.a+(e.clientX-drag.x)*.007;pose.rise=clamp(drag.b+(e.clientY-drag.y)*.006,.24,level==='both'?.85:Math.PI/2)}
+    draw()
   };
   box.onlostpointercapture=box.onpointercancel=box.onpointerup=()=>{drag=null};
   box.onkeydown=e=>{
@@ -480,6 +490,7 @@ async function start() {
     if(keys[e.key])motion(keys[e.key]);
     else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
       cancelAnimationFrame(tween);
+      if(pan||e.shiftKey){slide(pose.x,pose.y,e.key==='ArrowLeft'?48:e.key==='ArrowRight'?-48:0,e.key==='ArrowUp'?48:e.key==='ArrowDown'?-48:0);draw();e.preventDefault();return}
       pose.angle+=e.key==='ArrowLeft'?-.1:e.key==='ArrowRight'?.1:0;
       pose.rise=clamp(pose.rise+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0),.24,level==='both'?.85:Math.PI/2);draw();
     }else return;

@@ -26,12 +26,14 @@ The homepage is written for someone who has never heard of the project. Each sec
 2. **Problem** (`#why`): four steps and one picture, then how many deliveries this is about.
 3. **Reasoning** (`#watch`, the section titled “One test walk, from the street to inside”): one section for how we record and what the system makes of one walk. Nothing above this section may mention a phone by name.
    - Order inside: how we record comes first (`#setup`: why phones, why two, Phone A orange and Phone B pink, what LL2 is), because the colors in the map and the scans mean nothing without it. Then the floor model (`#floor-model`) with the 3D scan of the same walk right under the map (`#models`), then the November 29 replay (`#watch-walk`) and how far the directions work today (`.today`). Notes about what a walk leaves behind belong in Findings (`#reuse`). Under the map and the 3D scan there are no tables or method notes. The chosen walk's measurements (`#metrics`) sit under the Location replay in Evidence, and the model's method notes (`#model-notes`) in the Step by step notebook.
+   - One replay only. It follows the walk chosen in the 3D scan, and it also carries its own Recording menu. Do not mount a second replay elsewhere on the page.
+   - The map's dock has a Pan tool: with it on (or with Shift held) a drag moves the plan; otherwise a drag turns it. Reset view brings the plan back.
    - The map and the 3D scan change together. `floor-preview.js` sends `floor:view` when an entrance or a floor is picked, `portal.js` sends `scan:run` when a walk is picked, and each follows the other.
    - The map draws measured points (`.fm-points`), switched by the Point cloud button. FL1 uses `ll2-assets/floor-cloud.bin`, built by `tools/build-floor-cloud.py` from files the site already publishes. An LL2 walk is placed in the browser from its reference path. Points are never fitted to the walls.
    - Every replay starts at 4× (`speedInit` in `replay.js`).
 4. **Findings** (`#progress`): three `.finding` rows. Each has a question, one answer, one figure and one next step. The first question is about hardware: which sensors, arranged how. Two iPhones are only the first setup, so write "a second LiDAR" or "a second camera" when that is what a test compares, and "Phone A" or "Phone B" only for a recording. The third row also carries what the next visitor can reuse from one walk (`#reuse`).
 5. **System** (`#system`): the full loop, then privacy and storage. The courier-clue design studies (`#scene-guide`) are not part of the loop. They sit at the end of Q&A (`#qa`).
-6. **Evidence** (`#evidence`): three views behind one tab strip (`#ev-tabs`): Step by step, Location replay, Across walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
+6. **Evidence** (`#evidence`): two views behind one tab strip (`#ev-tabs`): Step by step and Recordings. The page has one replay and it lives in Reasoning (`#replay`), so Evidence only holds what the replay does not show: the method, the chosen walk's table (`#metrics`), the mount comparison and the notes across all walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
    - A view that is put away keeps its width and gives up its height (`.tab-panel`, `.tab-view` without `.on`). Never hide one with `display:none` or `[hidden]`: maps and 3D views measure themselves.
    - A link to anything inside a view opens that view first. `site.js` does this for every in-page link (`window.portalReveal(node)` for other scripts).
 7. **Timeline** (`#timeline`): every experiment, first as blocks, then as a list, newest first.
@@ -246,7 +248,7 @@ Section `#qa`, after the timeline and before the references. Each question is a 
 
 ### Location replay
 
-`mountReplay(root, { out, dataset, base })` from `replay.js`. `only`, `title` and `names` trim it for the Walk section (`watch.js`), and it returns `play(from, to, rate)`:
+`mountReplay(root, { out, dataset, base })` from `replay.js`. The page mounts it once, in `#replay` inside Reasoning, from `portal.js`, and it plays whichever walk the Place and Walk pickers hold. Links with `data-play` switch it to the November 29 walk and start it at a moment. It returns `play(from, to, rate)` and keeps the same object on `root.replayApi`:
 
 - **Map:** greyed out and fitted to the walk.
 - **Lines:** earlier estimate (gray, dashed), revised (blue) and offline reference (green, dotted).

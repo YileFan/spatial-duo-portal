@@ -1,4 +1,4 @@
-@import url("tokens.css?v=20261214a");
+@import url("tokens.css?v=20261214b");
 /* Spatial Duo portal — matches the project deck: white, black, one blue, DM Sans. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
@@ -1165,13 +1165,12 @@ i.dev.zoe { background: var(--zoe); } i.dev.lisa { background: var(--lisa); }
 .seg [role=tab] { white-space: nowrap; }
 .seg [role=tab][aria-selected=true] { color: var(--paper); }
 .seg:not(.has-liq) [role=tab][aria-selected=true] { background: var(--ink); }
-.tab-panel, .tab-view { position: relative; }
+.tab-panel { position: relative; }
 .tab-panel, .tab-panel [id] { scroll-margin-top: 56px; } /* a link lands below the strip, not under it */
-.tab-panel:not(.on), .tab-view:not(.on) { height: 0; overflow: hidden; visibility: hidden; }
-.tab-panel.arrive, .tab-view.arrive { animation: tab-arrive var(--t-med) var(--ease) both; }
+.tab-panel:not(.on) { height: 0; overflow: hidden; visibility: hidden; }
+.tab-panel.arrive { animation: tab-arrive var(--t-med) var(--ease) both; }
 @keyframes tab-arrive { from { opacity: 0; transform: translateY(10px); } }
 .tab-panel > .scene-guide { margin-top: 0; }
-.tab-view > #metrics { margin-bottom: 0; }
 #scene-results:empty::before { content: "Nothing to compare across walks in this place yet."; color: var(--muted); font-size: var(--fs-small); }
 
 /* ── Dropdown list (bencho.js dropdowns) ──────────────────────────────────
@@ -1209,7 +1208,7 @@ select.dd-set { animation: dd-set .34s var(--ease); }
 .dd-group:not(:first-of-type) { margin-top: 4px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) {
   .dd-card, .dd-row, .dd-pad, .dd-tick { transition: none; }
-  select.dd-set, .tab-panel.arrive, .tab-view.arrive { animation: none; }
+  select.dd-set, .tab-panel.arrive { animation: none; }
 }
 
 /* ── Press ────────────────────────────────────────────────────────────────
@@ -1244,3 +1243,11 @@ summary:active::after { scale: .88; }
 /* the chosen walk's measurements, under the location replay */
 .ev-sub { margin: var(--space-6) 0 0; font: 500 var(--fs-h3)/1.2 var(--font); letter-spacing: -.02em; }
 .ev-sub + #metrics { margin-top: var(--space-3); }
+
+/* the one replay sits in the walk section and plays whichever walk is chosen there */
+.watch-lead:has(+ .watch-more) { margin-bottom: var(--space-2); }
+.watch-more { margin: 0 0 var(--space-5); max-width: 70ch; font-size: var(--fs-small); color: var(--muted); }
+.watch-more a { color: var(--blue); }
+.watch-replay:has(> .viz-cap:only-child) { min-height: 0; }
+.watch-replay > .viz-cap:only-child { margin: 0; }
+#recordings .tab-note { margin-top: var(--space-4); }

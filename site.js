@@ -33,7 +33,7 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   links.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
-  /* evidence views: one tab strip over three panels. The recordings panel has three views that share the place and walk pickers.
+  /* evidence views: one tab strip over two panels, the method and the recordings.
      A panel that is put away keeps its width (see .tab-panel in site.css), so the maps and 3D views inside are the right size when it comes back. */
   const strip = $('#ev-tabs'), tabs = strip ? $$('[role=tab]', strip) : [];
   const showTab = (tab, { focus = false, settle = true } = {}) => {
@@ -191,7 +191,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214a'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214b'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.

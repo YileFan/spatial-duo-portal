@@ -9,27 +9,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="tokens.css?v=20261214a">
-  <link rel="stylesheet" href="site.css?v=20261214a">
-  <link rel="stylesheet" href="wall-replay.css?v=20261214a">
-  <link rel="stylesheet" href="mount-bench.css?v=20261214a">
-  <link rel="stylesheet" href="navigation-tests.css?v=20261214a">
-  <link rel="stylesheet" href="scene-guide.css?v=20261214a">
-  <link rel="stylesheet" href="return-replay.css?v=20261214a">
-  <link rel="stylesheet" href="field-checks.css?v=20261214a">
-  <script defer src="site.js?v=20261214a"></script>
-  <script defer src="system-map.js?v=20261214a"></script>
-  <script type="module" src="watch.js?v=20261214a"></script>
-  <script type="module" src="benchmark.js?v=20261214a"></script>
-  <script type="module" src="home.js?v=20261214a"></script>
-  <link rel="stylesheet" href="floor-model.css?v=20261214a">
-  <script type="module" src="floor-preview.js?v=20261214a"></script>
-  <script type="module" src="navigation-tests.js?v=20261214a"></script>
-  <script defer src="device-labels.js?v=20261214a"></script>
-<link rel="stylesheet" href="ask.css?v=20261214a">
+  <link rel="stylesheet" href="tokens.css?v=20261214b">
+  <link rel="stylesheet" href="site.css?v=20261214b">
+  <link rel="stylesheet" href="wall-replay.css?v=20261214b">
+  <link rel="stylesheet" href="mount-bench.css?v=20261214b">
+  <link rel="stylesheet" href="navigation-tests.css?v=20261214b">
+  <link rel="stylesheet" href="scene-guide.css?v=20261214b">
+  <link rel="stylesheet" href="return-replay.css?v=20261214b">
+  <link rel="stylesheet" href="field-checks.css?v=20261214b">
+  <script defer src="site.js?v=20261214b"></script>
+  <script defer src="system-map.js?v=20261214b"></script>
+  <script type="module" src="benchmark.js?v=20261214b"></script>
+  <script type="module" src="home.js?v=20261214b"></script>
+  <link rel="stylesheet" href="floor-model.css?v=20261214b">
+  <script type="module" src="floor-preview.js?v=20261214b"></script>
+  <script type="module" src="navigation-tests.js?v=20261214b"></script>
+  <script defer src="device-labels.js?v=20261214b"></script>
+<link rel="stylesheet" href="ask.css?v=20261214b">
 <script defer src="vendor/html2canvas.min.js?v=2"></script>
-<script defer src="ask-liquid.js?v=20261214a"></script>
-<script defer src="ask.js?v=20261214a"></script>
+<script defer src="ask-liquid.js?v=20261214b"></script>
+<script defer src="ask.js?v=20261214b"></script>
 <meta name="portal-ask-endpoint" content="https://spatial-duo-ask.zoeartcenter.workers.dev/ask">
 </head>
 <body>
@@ -125,11 +124,12 @@
       </div>
       <div class="fm-main">
         <div class="fm-display">
-          <div class="fm-map" tabindex="0" role="group" aria-label="Floor model. Drag to rotate. Use arrow keys to change the view, plus and minus to zoom and Home to reset.">
+          <div class="fm-map" tabindex="0" role="group" aria-label="Floor model. Drag to rotate. Turn on Pan, or hold Shift, to drag the plan sideways. Arrow keys change the view, plus and minus zoom and Home resets.">
             <canvas aria-hidden="true"></canvas><canvas class="fm-points" aria-hidden="true"></canvas><svg class="fm-lines" role="img" aria-label="Loading floor plans"></svg>
             <div class="fm-north" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 2L5 21l7-5 7 5z" fill="currentColor"/></svg><b>N</b></span></div>
             <button type="button" class="fm-overview" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><span>Zoom out</span></button>
             <div class="fm-dock" role="group" aria-label="View controls">
+              <button type="button" class="fm-pan" aria-pressed="false" aria-label="Pan" title="Pan: drag to move the plan"><svg viewBox="0 0 20 20"><path d="M10 2.5v15M2.5 10h15M10 2.5 7.8 4.7M10 2.5l2.2 2.2M10 17.5l-2.2-2.2M10 17.5l2.2-2.2M2.5 10l2.2-2.2M2.5 10l2.2 2.2M17.5 10l-2.2-2.2M17.5 10l-2.2 2.2"/></svg></button>
               <button type="button" data-motion="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
               <button type="button" data-motion="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
               <button type="button" data-motion="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.6 6"/></svg></button>
@@ -160,7 +160,7 @@
     </div>
     <section id="models" class="fm-scan" aria-labelledby="fm-scan-title">
       <h4 id="fm-scan-title">The scan itself, in 3D</h4>
-      <p>The map above and the scan below show the same walk. Pick an entrance or a floor on the map and the scan follows. Pick a place or a walk here and the map follows. Most LL2 walks are named after how the phones were mounted: “30° / 130 mm” means the two phones were turned 30° apart and sat 130 mm from each other.</p>
+      <p>The map above and the scan below show the same walk. Pick an entrance or a floor on the map and the scan follows. Pick a place or a walk here and the map follows. The replay further down plays the same walk. Most LL2 walks are named after how the phones were mounted: “30° / 130 mm” means the two phones were turned 30° apart and sat 130 mm from each other.</p>
       <div class="atlas-tools">
         <label>Place<select id="collection"></select></label>
         <label>Walk<select id="run"></select></label>
@@ -172,8 +172,9 @@
 
   </article>
     <h3 class="watch-sub" id="watch-walk">Replay the walk</h3>
-    <p class="watch-lead">Brown follows GPS outside. Blue follows the revised indoor estimate. Turn on the earlier estimate to compare the same moment.</p>
-    <div id="watch-replay" class="watch-replay"><p class="viz-cap">Loading the replay…</p></div>
+    <p class="watch-lead">This plays the walk chosen above: the film, the measured points and the estimated position share one clock. On a street walk, brown follows GPS outside and blue follows the revised indoor estimate. Turn on the earlier estimate to compare the same moment.</p>
+    <p class="watch-more">Other walks to replay: a <a href="?run=60%2F75#replay">first visit</a>, a <a href="?run=30%2F130#replay">return to the same hall</a>, the <a href="?run=nov11-60_02#replay">atrium stair</a> and the <a href="?run=nov11-60_03#replay">courtyard corridor</a> on LL2.</p>
+    <div id="replay" class="watch-replay"><p class="viz-cap">Loading the replay…</p></div>
     <div class="today">
       <h3>How far the directions work today</h3>
       <ol>
@@ -274,12 +275,11 @@
   </div>
 
   <section id="evidence" class="section">
-    <header class="head"><h2>The numbers behind it</h2><p class="lede">Three views of the same tests: the method step by step, every recording replayed on the map, and the walks side by side.</p></header>
+    <header class="head"><h2>The numbers behind it</h2><p class="lede">Two views of the same tests: the method step by step, and what each recording measured.</p></header>
 
     <div class="tabbar"><div class="seg tabs" id="ev-tabs" role="tablist" aria-label="Evidence views">
       <button type="button" role="tab" id="tab-steps" data-panel="steps" aria-controls="panel-steps" aria-selected="true">Step by step</button>
-      <button type="button" role="tab" id="tab-replay" data-panel="rec" data-view="replay" aria-controls="panel-rec" aria-selected="false" tabindex="-1">Location replay</button>
-      <button type="button" role="tab" id="tab-walks" data-panel="rec" data-view="walks" aria-controls="panel-rec" aria-selected="false" tabindex="-1">Across walks</button>
+      <button type="button" role="tab" id="tab-walks" data-panel="rec" aria-controls="panel-rec" aria-selected="false" tabindex="-1">Recordings</button>
     </div></div>
 
     <div class="tab-panel" id="panel-steps" data-panel="steps" role="tabpanel" aria-labelledby="tab-steps">
@@ -333,14 +333,14 @@
     </div>
 
 
-    <div class="tab-panel" id="panel-rec" data-panel="rec" role="tabpanel" aria-labelledby="tab-replay">
+    <div class="tab-panel" id="panel-rec" data-panel="rec" role="tabpanel" aria-labelledby="tab-walks">
     <div id="recordings" class="ev-block">
     <h3>Every recording</h3>
-    <p>Compare the estimates for a <a href="?run=60%2F75#replay">first visit</a> and a <a href="?run=30%2F130#replay">return to the same hall</a>. Find the <a href="?run=nov11-60_02#replay">atrium stair</a> and the <a href="?run=nov11-60_03#replay">courtyard corridor</a> on LL2. Explore <a href="#recording-check">25 synchronized replays</a>. The film, measured points and position share a clock. Depth updates only when a new capture arrives.</p>
-    <div class="tab-view" id="view-replay" data-view="replay" role="tabpanel" aria-label="Location replay">
-    <div id="replay"></div>
+    <p>These tables follow the walk chosen in <a href="#models">the 3D scan</a>. <a href="#replay">Replay it on the map</a> there.</p>
     <h4 class="ev-sub">What this walk recorded</h4>
     <div id="metrics" aria-live="polite"></div>
+    <div id="scene-results"></div>
+    <p class="tab-note">The mount comparison follows the LL2 place chosen in the 3D scan. While a street walk is chosen there, it shows Scene 1.</p>
     <details id="recording-check"><summary>What changed across all 25 walks?</summary>
       <p><b>Eight LL2 recordings.</b> The first 60° / 75 mm visit supplied the reference. On six additional returns, refreshing the match gave a position at 69 of 102 moments, up from 55. First fixes did not come earlier. On 55 shared samples the mean gap to the offline fit was 0.33 m for both. The 30° / 130 mm regression reproduced its prior track.</p>
       <p><b>Eight walks placed on LL2.</b> All eight found a match in the first six seconds. Across 178 captures, 104 had fresh visual support, 44 used recent motion and 30 had no answer. All 148 scene choices agreed with the recording labels. Absolute position is unverified.</p>
@@ -349,11 +349,6 @@
       <p><b>Two outdoor approaches.</b> <a href="#two-days">Compare the same stair junction</a> across Nov 27 and Nov 29. The November 29 wall check is available on the full recording.</p>
       <p>The silent previews are blurred for privacy. The point viewer draws a sample of measured returns through the current time. It clears the cloud at a tracking reset. The video can move between captures. Phone B can provide a location while the display shows Phone A.</p>
     </details>
-    </div>
-    <div class="tab-view" id="view-walks" data-view="walks" role="tabpanel" aria-label="Across walks">
-    <p class="tab-note">These tables follow the LL2 place chosen in <a href="#models">the 3D scans</a>. While a street walk is chosen there, they show Scene 1.</p>
-    <div id="scene-results"></div>
-    </div>
     </div>
     </div>
   </section>
@@ -959,8 +954,8 @@
 <p id="ask-status" role="status"></p>
 <form id="ask-form"><div id="ask-source" hidden><img id="ask-preview" hidden alt=""><span class="ask-quote"><span id="ask-excerpt"></span><small id="ask-from"></small></span><button type="button" class="ask-icon" id="ask-unattach" aria-label="Remove selected evidence" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg></button></div><div class="ask-row"><button type="button" class="ask-icon" id="ask-region" aria-label="Circle an area on the page" title="Circle an area on the page"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="7" rx="5.5" ry="4.25" stroke-dasharray="2.4 2"/><path d="M5.3 10.5c-.7 1.2-.5 2.4.5 3.1"/></svg></button><textarea id="ask-question" rows="1" enterkeyhint="send" aria-label="Your question" placeholder="Ask about this research…" maxlength="1800"></textarea><button id="ask-run" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4"/></svg></button></div></form>
 </div></section></aside>
-<script type="module" src="portal.js?v=20261214a"></script>
-<script type="module" src="depth-benchmark.js?v=20261214a"></script>
-<script type="module" src="algorithm.js?v=20261214a"></script>
+<script type="module" src="portal.js?v=20261214b"></script>
+<script type="module" src="depth-benchmark.js?v=20261214b"></script>
+<script type="module" src="algorithm.js?v=20261214b"></script>
 </body>
 </html>

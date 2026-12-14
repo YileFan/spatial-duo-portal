@@ -21,6 +21,10 @@
 .fm-dock button { border:0; display:grid; place-items:center; height:36px; width:36px; border-radius:50%; background:none; color:var(--ink); cursor:pointer; transition:transform var(--t-fast), background var(--t-fast); }
 .fm-dock button:hover { background:var(--surface); }
 .fm-dock button:active { transform:scale(.93); }
+.fm-dock .fm-pan { margin-right:2px; }
+.fm-dock .fm-pan[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+/* with the pan tool on, a drag moves the plan; a finger no longer scrolls the page from here */
+.fm-map[data-pan] { cursor:move; touch-action:none; }
 .fm-dock button svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .fm-key { padding-top:var(--space-3); gap:var(--space-2) var(--space-4); font:400 var(--fs-caption)/1.25 var(--font); color:var(--muted); }
 .fm-report { padding:0 var(--space-2) var(--space-4) 0; }

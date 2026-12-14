@@ -1,4 +1,4 @@
-@import url("tokens.css?v=20261214g");
+@import url("tokens.css?v=20261214h");
 /* Spatial Duo portal — matches the project deck: white, black, one blue, DM Sans. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
@@ -105,7 +105,7 @@ h4 { font-size: var(--fs-body); font-weight: 500; line-height: 1.35; margin: 0 0
 .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .setup-art { overflow: hidden; }
 .setup-art img { display: block; width: 100%; height: auto; }
-.setup-facts { margin: 0; display: grid; gap: 26px; }
+.setup-facts { margin: 0; display: grid; gap: var(--space-5); align-content: center; }
 .setup-facts dt { font-size: var(--fs-lead); font-weight: 500; letter-spacing: -.015em; }
 .setup-facts dd { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
 .setup-facts a, .finding-links a, .watch-note a, .plan a { color: var(--blue); text-decoration: none; }
@@ -1265,12 +1265,12 @@ summary:active::after { scale: .88; }
 
 /* ---------- motion ---------- */
 /* Blue text links share one look: the underline draws in from the left. */
-:is(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a, .textlink {
+:where(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a, .textlink {
   color: var(--blue); text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition: background-size var(--t-med) var(--ease), color var(--t-fast);
 }
-:is(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a:hover, .textlink:hover { text-decoration: none; background-size: 100% 1px; }
+:where(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a:hover, .textlink:hover { text-decoration: none; background-size: 100% 1px; }
 /* A new walk: what it replaced fades in. */
 .swap { animation: swap var(--t-med) var(--ease); }
 @keyframes swap { from { opacity: .25; transform: translateY(6px); } }
@@ -1282,10 +1282,90 @@ summary:active::after { scale: .88; }
 .fm-count { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .swap { animation: none; }
-  :is(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a, .textlink { transition: none; }
+  :where(.setup-facts, .finding-links, .watch-note, .plan, .today, .lineup, .tab-note, .fm-intro, .fm-scan, #recordings > p, .peers li > p) a, .textlink { transition: none; }
 }
 @media (max-width: 570px) {
   .data-steps li { grid-template-columns: 28px minmax(0, 1fr); }
   .data-steps li::before { grid-row: 1 / span 3; }
   .data-steps .chip { justify-self: start; }
 }
+
+/* ---------- Findings: three question cards, one finding at a time ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--gap-part); }
+.fq button {
+  display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); justify-items: start; text-align: left;
+  padding: var(--space-5); border: 0; border-radius: var(--r-stage); background: var(--surface); color: var(--muted);
+  font: inherit; cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent;
+  transition: background var(--t-med) var(--ease), color var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+}
+.fq button:hover { transform: translateY(-3px); color: var(--ink); }
+.fq button[aria-selected=true] { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), var(--shadow-pop); }
+.fq small { font-size: var(--fs-small); font-weight: 500; color: var(--blue); }
+.fq b { font-size: var(--fs-lead); line-height: 1.25; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
+.finding[role=tabpanel] + .finding[role=tabpanel] { margin-top: 0; }
+.finding.arrive { animation: tab-arrive var(--t-med) var(--ease) both; }
+.finding.arrive .fact { animation: fact-in var(--t-med) var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes fact-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.facts .fact:nth-child(2) { --i: 1; } .facts .fact:nth-child(3) { --i: 2; } .facts .fact:nth-child(4) { --i: 3; }
+
+/* A number card. Hover or focus shows the sentence behind it. */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.fact, .lineup li, .reuse dl > div { position: relative; outline: none; }
+.fact {
+  display: flex; flex-direction: column; gap: var(--space-2); min-height: 132px; padding: var(--space-4);
+  border-radius: var(--r-lg); background: var(--surface); cursor: help;
+  transition: background var(--t-fast), transform var(--t-med) var(--ease);
+}
+.fact b { order: 2; margin-top: auto; font-size: var(--fs-h3); line-height: 1.1; font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fact span { order: 1; font-size: var(--fs-caption); line-height: 1.35; color: var(--muted); padding-right: 22px; }
+.fact::after {
+  content: ""; position: absolute; top: 14px; right: 14px; width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(var(--muted), var(--muted)) center / 8px 1.5px no-repeat, linear-gradient(var(--muted), var(--muted)) center / 1.5px 8px no-repeat, var(--paper);
+  transition: transform var(--t-med) var(--ease);
+}
+.fact:hover, .fact:focus-visible { background: var(--blue-soft); transform: translateY(-2px); }
+.fact:hover::after, .fact:focus::after { transform: rotate(45deg); }
+.pop {
+  position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 12px 14px;
+  border-radius: 12px; background: var(--ink); color: #fff; font-size: var(--fs-small); line-height: 1.45; max-width: none;
+  box-shadow: var(--shadow-pop); pointer-events: none;
+  opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; visibility: hidden;
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-med) var(--ease), visibility 0s linear var(--t-med);
+}
+:is(.fact, .lineup li, .reuse dl > div):is(:hover, :focus, :focus-within) > .pop { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.facts .fact:nth-child(n+3) .pop { top: auto; bottom: calc(100% + 8px); transform-origin: bottom left; }
+.finding-next { margin: var(--space-5) 0 0; }
+.finding-links { gap: var(--space-2); margin: var(--space-4) 0 0; }
+.finding-links a { padding: 8px 14px; border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-small); background-image: none; transition: background var(--t-fast), color var(--t-fast); }
+.finding-links a:hover { background: var(--blue-soft); }
+
+/* lineup and reuse: titles stay, sentences on hover */
+.lineup li { cursor: help; border-radius: var(--r-lg); padding: var(--space-2); margin: calc(-1 * var(--space-2)); transition: background var(--t-fast); }
+.lineup li:hover, .lineup li:focus-visible { background: var(--paper); }
+.lineup li svg { transition: transform var(--t-med) var(--ease); }
+.lineup li:hover svg { transform: translateY(-3px); }
+.lineup ol { gap: var(--space-5); }
+.reuse dl { gap: var(--space-2); }
+.reuse dl > div { border-top: 0; padding: var(--space-4); border-radius: var(--r-lg); background: var(--paper); cursor: help; transition: background var(--t-fast), transform var(--t-med) var(--ease); }
+.reuse dl > div:hover, .reuse dl > div:focus-visible { background: var(--blue-soft); transform: translateY(-2px); }
+.reuse dd.pop { margin: 0; color: #fff; font-size: var(--fs-small); }
+.reuse > p a { margin-right: var(--space-4); }
+
+@media (max-width: 900px) {
+  .fq { grid-template-columns: 1fr; }
+  .fq button { grid-template-rows: auto; padding: var(--space-4); }
+}
+@media (max-width: 570px) {
+  .fact { min-height: 112px; }
+  .fact b { font-size: var(--fs-lead); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finding.arrive, .finding.arrive .fact { animation: none; }
+  .fq button, .fact, .pop { transition: none; }
+}
+.finding[hidden] { display: none; }
+.finding[role=tabpanel] { align-items: start; }
+:is(.fact, .lineup li, .reuse dl > div):is(:hover, :focus, :focus-within) { z-index: 6; }
+.finding-links a.finding-link, p.finding-links a { background: var(--surface); }
+.qa-more { grid-column: 1 / -1; margin-top: var(--space-4); }

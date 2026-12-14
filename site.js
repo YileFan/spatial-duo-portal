@@ -18,6 +18,30 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
+  /* Findings: three question cards, one finding open at a time */
+  const fqTabs = $$('.fq [role=tab]');
+  function showFinding(id, animate = true) {
+    fqTabs.forEach(t => {
+      const pid = t.getAttribute('aria-controls'), on = pid === id, panel = document.getElementById(pid);
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      if (panel.hidden === on) {
+        panel.hidden = !on;
+        if (on && animate && !calm) { panel.classList.toggle('arrive', false); void panel.offsetWidth; panel.classList.toggle('arrive', true); }
+      }
+    });
+  }
+  fqTabs.forEach((t, i) => {
+    t.addEventListener('click', () => showFinding(t.getAttribute('aria-controls')));
+    t.addEventListener('keydown', e => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowUp: i - 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault();
+      const n = fqTabs[(to + fqTabs.length) % fqTabs.length];
+      showFinding(n.getAttribute('aria-controls')); n.focus();
+    });
+  });
+  document.addEventListener('animationend', e => { if (e.animationName === 'tab-arrive' && e.target.classList.contains('finding')) e.target.classList.toggle('arrive', false); });
+
   /* active section in the nav */
   const links = new Map($$('.nav nav a').map(a => [a.getAttribute('href').slice(1), a]));
   const spy = new IntersectionObserver(entries => {
@@ -73,6 +97,8 @@
     return mine.find(t => t.getAttribute('aria-selected') === 'true') || mine[0];
   };
   const reveal = node => {
+    const fp = node.closest?.('.finding[role=tabpanel]');
+    if (fp?.hidden) showFinding(fp.id, false);
     showTab(tabOf(node), { settle: false });
     for (let d = node.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   };
@@ -191,7 +217,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214g'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214h'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.

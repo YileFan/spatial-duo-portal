@@ -168,6 +168,10 @@ DM Sans, weights 400, 500 and 600. Headings use 500 with tight tracking (`--trac
 
 **Motion answers the reader.** Blue text links draw their underline in on hover. Whatever a new walk replaced (scan, replay, table) fades in. The route length counts to its new value. The data steps in Q&A arrive in order once. All of it stops under `prefers-reduced-motion`.
 
+**Numbers first, sentences on hover.** A finding shows its claim on a question card and its evidence as number cards (`.fact`): a short label and one big number. The sentence behind each number is a `.pop` that appears on hover or focus (tap on a phone). Findings are three tabs (`.fq`), one open at a time; a link to anything inside a closed one opens it. Use the same pattern for any list whose items need more than a line.
+
+**Step players play themselves.** A step player with `auto: true` plays and loops while half of it is on screen, pauses off screen, and stops for good once the reader picks a step or presses pause. No separate "Next step" button.
+
 **One size for controls.** Every dropdown is `--control-h` (44px) tall with 14px medium text and the `--r-sm` corner. Its label sits to its left in muted 14px medium text, 8px away (`label:has(> select)` in `site.css`). A component may set a dropdown's width and nothing else: no own height, padding, font or corner. A segmented control is the same 44px tall (36px buttons inside a 4px rim), and on a desktop screen its buttons keep the base text and padding. Rows of controls keep `--space-4` above and below.
 | Press | Every button, chip and expand icon sinks a little while pressed (`scale`, one rule at the end of `site.css`). Add a new button class to that rule. |
 | `.vk-chip` | Toggle something on the canvas (checkbox inside) |

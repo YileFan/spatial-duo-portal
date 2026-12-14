@@ -154,7 +154,7 @@ function shortcut(p, gap) {
    A row of dots and a play button. The dot of the current step is stretched into
    a bar that fills while the step runs; changing step sends a small wake through
    the dots it crossed. */
-export function stepPlayer(host, { steps, pace = 6, labels = [], onStep }) {
+export function stepPlayer(host, { steps, pace = 6, labels = [], onStep, auto = false }) {
   const DOT = 8, BAR = 40, GAP = 9, MOVE = 520, LEAD = 60, RISE = 300, AMP = .9, STAGGER = 55;
   const place = at => { let x = 0; return Array.from({ length: steps }, (_, i) => { const w = i === at ? BAR : DOT, s = [x, x + w]; x += w + GAP; return s; }); };
   host.classList.add('spl');
@@ -180,7 +180,7 @@ export function stepPlayer(host, { steps, pace = 6, labels = [], onStep }) {
     let busy = false;
     if (playing) {
       prog += dt / (pace * 1000); busy = true;
-      if (prog >= 1) { if (at < steps - 1) set(at + 1); else { prog = 1; play(false); } }
+      if (prog >= 1) { if (at < steps - 1) set(at + 1); else if (auto && !held) set(0); else { prog = 1; play(false); } }
     }
     if (move) {
       const u = calm ? 1 : clamp((now - move.t0) / MOVE, 0, 1), e = 1 - (1 - u) ** 3;
@@ -206,10 +206,14 @@ export function stepPlayer(host, { steps, pace = 6, labels = [], onStep }) {
     els.forEach((b, j) => j === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     onStep?.(at); run();
   }
-  els.forEach((b, i) => b.addEventListener('click', () => { play(false); set(i); }));
-  go.addEventListener('click', () => { if (!playing && at === steps - 1) set(0); play(!playing); });
+  // Auto: plays on its own while at least half of it is on screen, and loops. Once the reader picks a step
+  // or presses pause, it stays where they put it until they press play again.
+  let held = false;
+  els.forEach((b, i) => b.addEventListener('click', () => { held = true; play(false); set(i); }));
+  go.addEventListener('click', () => { held = playing; if (!playing && at === steps - 1) set(0); play(!playing); });
   set(0);
-  return { set: i => { play(false); set(i); }, play };
+  if (auto && !calm) new IntersectionObserver(([e]) => { if (e.isIntersecting && !held) play(true); else if (!e.isIntersecting && playing) play(false); }, { threshold: .5 }).observe(host.closest('.stage, section') || host);
+  return { set: i => { held = true; play(false); set(i); }, play, hold: () => { held = true; play(false); } };
 }
 
 /* ── Image compare ─────────────────────────────────────────────────────────

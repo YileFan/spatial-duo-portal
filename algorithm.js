@@ -1,5 +1,5 @@
 // Floor-plan matcher results for the timeline: the entrance-prior prototype, Phone B, and both phones.
-import { compare, chip } from './viz.js?v=20261214g';
+import { compare, chip } from './viz.js?v=20261214h';
 
 const $ = s => document.querySelector(s);
 const m = v => (v == null ? null : { v, text: v.toFixed(1) + ' m' });
@@ -39,7 +39,7 @@ async function render(sel, url, phone, note) {
 
 // Phone A alone vs Phone B alone vs both phones merged (straight walls only).
 async function paired() {
-  const get = async f => (await fetch(`ll2-assets/algorithm/${f}?v=20261214g`)).json();
+  const get = async f => (await fetch(`ll2-assets/algorithm/${f}?v=20261214h`)).json();
   try {
     const [a, b, both] = await Promise.all([get('tracking.json'), get('heldout.json'), get('paired-walls.json')]);
     const sum = r => Object.values(r.prior).reduce((n, c) => n + c.locked, 0);
@@ -66,8 +66,8 @@ async function paired() {
 
 await Promise.all([
   paired(),
-  render('#tracking-results', 'll2-assets/algorithm/tracking.json?v=20261214g', 'Phone A',
+  render('#tracking-results', 'll2-assets/algorithm/tracking.json?v=20261214h', 'Phone A',
     'Errors are measured against a fitted reference, not surveyed points, and both walks were used to develop the method.'),
-  render('#heldout-results', 'll2-assets/algorithm/heldout.json?v=20261214g', 'Phone B',
+  render('#heldout-results', 'll2-assets/algorithm/heldout.json?v=20261214h', 'Phone B',
     'Phone B\'s reference is its path time-aligned and fitted to Phone A\'s reference path, so it carries the same reference error.'),
 ]);

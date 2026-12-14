@@ -1,5 +1,5 @@
 // Puts the interactive blocks from bencho.js to work on the page, and explains technical words.
-import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider, dropdowns } from './bencho.js?v=20261214g';
+import { scan, stepPlayer, compare, liquid, stackedBars, rollNumber, wakeSlider, dropdowns } from './bencho.js?v=20261214h';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +18,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
   const items = $$('.why-item'), pictures = $$('.why-stage > img');
   const player = stepPlayer($('#why-steps'), {
-    steps: items.length, pace: 6, labels: items.map(i => $('h3', i).textContent),
+    steps: items.length, pace: 6, auto: true, labels: items.map(i => $('h3', i).textContent),
     onStep: n => {
       items.forEach((item, i) => { item.classList.toggle('on', i === n); $('button', item).setAttribute('aria-expanded', String(i === n)); });
       pictures.forEach((p, i) => p.classList.toggle('on', i === n));

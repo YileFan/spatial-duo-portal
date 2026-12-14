@@ -1,10 +1,10 @@
-import {comparison} from './visit-comparison.js?v=20261214g';
+import {comparison} from './visit-comparison.js?v=20261214h';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
-import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261214g';
-import { mountScenes, walkFrame } from './scene-guide.js?v=20261214g';
-import { mountField } from './field-checks.js?v=20261214g';
-import { mountReturn } from './return-replay.js?v=20261214g';
+import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261214h';
+import { mountScenes, walkFrame } from './scene-guide.js?v=20261214h';
+import { mountField } from './field-checks.js?v=20261214h';
+import { mountReturn } from './return-replay.js?v=20261214h';
 
 const secs = t => t.toFixed(2) + ' s';
 function choices(group, callback) {
@@ -254,11 +254,11 @@ function walkthrough(host) {
   host.innerHTML=`<div class="sg-stage"><svg role="img" viewBox="0 0 560 366"></svg></div>
     ${switcher('Map available for this walk',['With a floor plan','Without a plan'])}
     <div class="nt-side"><div class="sg-copy" aria-live="polite" aria-atomic="true"><h4></h4><p></p><a></a></div>
-    <div class="nt-story-tools"><div role="group" aria-label="Play the proposed navigation sequence"></div><button type="button" class="ghost">Next step</button></div></div>`;
-  const art=host.querySelector('.sg-stage svg'), link=host.querySelector('a'), next=host.querySelector('.ghost');
+    <div class="nt-story-tools"><div role="group" aria-label="Play the proposed navigation sequence"></div></div></div>`;
+  const art=host.querySelector('.sg-stage svg'), link=host.querySelector('a');
   const player=host.querySelector('.nt-story-tools [role="group"]');
   let current=0, mode=0;
-  const play=stepPlayer(player,{steps:methods[0].length,labels:methods[0].map(s=>s[0]),pace:8,onStep(i){
+  const play=stepPlayer(player,{steps:methods[0].length,labels:methods[0].map(s=>s[0]),pace:7,auto:true,onStep(i){
     const steps=methods[mode];
     const [label,description,target,action]=steps[i];
     current=i;
@@ -267,7 +267,6 @@ function walkthrough(host) {
     host.querySelector('h4').textContent=(i+1)+'. '+label;
     host.querySelector('p').textContent=description;
     link.href='#'+target; link.textContent=action;
-    next.textContent=i===steps.length-1?'Start over':'Next step';
   }});
   choices(host.querySelector('.seg'),i=>{
     if(i===mode) return;
@@ -275,7 +274,5 @@ function walkthrough(host) {
     player.querySelectorAll('.spl-dot').forEach((b,k)=>b.setAttribute('aria-label',methods[mode][k][0]));
     play.set(current);
   });
-  next.addEventListener('click',()=>play.set((current+1)%methods[mode].length));
-  new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)play.play(false);}).observe(host);
 }
 walkthrough(document.querySelector('#walk-steps'));

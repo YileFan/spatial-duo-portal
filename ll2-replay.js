@@ -1,4 +1,4 @@
-import {returnTrial} from './ll2-returns.js?v=20261214h';
+import {returnTrial} from './ll2-returns.js?v=20261214j';
 // Join completed experiments only at display time. The reference never feeds a search.
 const titles={dual:'Previous estimate',memory:'With a prior walk',depth:'Motion + plan + depth',plan:'Motion + plan',old:'Original search'};
 export function ll2Trial({frames,update},method) {

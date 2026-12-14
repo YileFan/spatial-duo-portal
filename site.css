@@ -1,4 +1,4 @@
-@import url("tokens.css?v=20261214h");
+@import url("tokens.css?v=20261214j");
 /* Spatial Duo portal — matches the project deck: white, black, one blue, DM Sans. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
@@ -1325,7 +1325,7 @@ summary:active::after { scale: .88; }
   transition: transform var(--t-med) var(--ease);
 }
 .fact:hover, .fact:focus-visible { background: var(--blue-soft); transform: translateY(-2px); }
-.fact:hover::after, .fact:focus::after { transform: rotate(45deg); }
+.fact:is(:hover, :focus-visible, .open)::after { transform: rotate(45deg); }
 .pop {
   position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 12px 14px;
   border-radius: 12px; background: var(--ink); color: #fff; font-size: var(--fs-small); line-height: 1.45; max-width: none;
@@ -1369,3 +1369,72 @@ summary:active::after { scale: .88; }
 :is(.fact, .lineup li, .reuse dl > div):is(:hover, :focus, :focus-within) { z-index: 6; }
 .finding-links a.finding-link, p.finding-links a { background: var(--surface); }
 .qa-more { grid-column: 1 / -1; margin-top: var(--space-4); }
+
+/* ---------- block titles follow the section head: title left, one sentence right ---------- */
+.block-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3) clamp(28px, 5vw, 80px); align-items: end; margin: var(--gap-block) 0 var(--space-6); }
+.block-head h3 { margin: 0; }
+.block-head p { margin: 0; color: var(--muted); }
+.watch > .head + .watch-rig > .block-head { margin-top: 0; }
+@media (max-width: 760px) { .block-head { grid-template-columns: 1fr; } }
+
+/* ---------- two phones: drawing left, sensors and A/B right ---------- */
+.setup { align-items: stretch; }
+.setup-art { position: relative; }
+.setup-side { display: flex; flex-direction: column; justify-content: center; gap: var(--space-3); }
+.side-label { margin: 0; font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
+.side-label:not(:first-child) { margin-top: var(--space-4); }
+.sensors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.sensors li, .who-card {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--space-3); align-items: center;
+  padding: var(--space-4); border-radius: var(--r-lg); background: var(--surface);
+  transition: background var(--t-fast), transform var(--t-med) var(--ease);
+}
+.sensors svg { grid-row: 1 / span 2; width: 28px; height: 28px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sensors b, .who-card b { font-size: var(--fs-body); font-weight: 500; line-height: 1.3; }
+.sensors span, .who-card span { font-size: var(--fs-caption); color: var(--muted); line-height: 1.35; }
+.sensors li:hover { background: var(--blue-soft); transform: translateY(-2px); }
+.sensors li:hover svg :is(path, circle, rect) { stroke-dasharray: 1; animation: draw-icon .7s var(--ease) both; }
+@keyframes draw-icon { from { stroke-dashoffset: 1; } }
+.who-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.who-card { cursor: default; outline: none; }
+.who-card i { grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 9px; background: var(--zoe); transition: transform var(--t-med) var(--ease); }
+.who-card.b i { background: var(--lisa); }
+.who-card:is(:hover, :focus-visible) { transform: translateY(-2px); background: color-mix(in srgb, var(--zoe) 12%, var(--paper)); }
+.who-card.b:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--lisa) 12%, var(--paper)); }
+.who-card:is(:hover, :focus-visible) i { transform: rotate(-8deg) scale(1.08); }
+.next-pill { align-self: start; margin-top: var(--space-4); padding: 10px 16px; border-radius: var(--r-pill); background: var(--surface); color: var(--blue); font-size: var(--fs-small); font-weight: 500; text-decoration: none; transition: background var(--t-fast); }
+.next-pill:hover { background: var(--blue-soft); }
+/* hovering a card rings its phone in the drawing */
+.ring { position: absolute; z-index: 1; top: 41%; width: 17%; height: 38%; border-radius: 22px; border: 3px solid var(--zoe); opacity: 0; transform: scale(.85); pointer-events: none; transition: opacity var(--t-fast), transform var(--t-med) var(--ease); }
+.ring.a { left: 54.5%; }
+.ring.b { left: 28.5%; border-color: var(--lisa); }
+.setup:has(.who-card.a:is(:hover, :focus-visible)) .ring.a,
+.setup:has(.who-card.b:is(:hover, :focus-visible)) .ring.b { opacity: 1; transform: none; }
+.setup:has(.who-card:is(:hover, :focus-visible)) .setup-art img { filter: saturate(.6); transition: filter var(--t-med); }
+@media (max-width: 570px) { .sensors li, .who-card { padding: var(--space-3); } }
+@media (prefers-reduced-motion: reduce) { .sensors li:hover svg :is(path, circle, rect) { animation: none; } .ring, .sensors li, .who-card { transition: none; } }
+
+/* ---------- number cards: the detail swaps in place, nothing floats over a neighbour ---------- */
+.fact { min-height: 156px; overflow: hidden; }
+.fact .pop {
+  inset: 0; top: 0; bottom: 0; padding: var(--space-4); padding-right: 40px; border-radius: inherit; background: var(--blue-soft); color: var(--ink);
+  font-size: var(--fs-caption); line-height: 1.45; box-shadow: none; transform: translateY(14px);
+}
+.facts .fact:nth-child(n+3) .pop { top: 0; bottom: 0; }
+.fact::after { z-index: 6; }
+.fact :is(b, span) { transition: opacity var(--t-fast), transform var(--t-med) var(--ease); }
+.lineup li .pop, .reuse dl > div .pop { inset: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--blue-soft); color: var(--ink); box-shadow: none; padding: var(--space-4); transform: translateY(14px); display: flex; align-items: center; }
+.lineup li, .reuse dl > div { overflow: hidden; }
+.reuse dd.pop { color: var(--ink); }
+/* the detail shows on hover with a mouse, and on tap (.open) on a touch screen; focus alone no longer holds it open */
+:is(.fact, .lineup li, .reuse dl > div):is(:hover, :focus, :focus-within) > .pop { opacity: 0; transform: translateY(14px); visibility: hidden; }
+@media (hover: hover) {
+  :is(.fact, .lineup li, .reuse dl > div):hover > .pop { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  .fact:hover :is(b, span) { opacity: 0; transform: translateY(-10px); }
+}
+:is(.fact, .lineup li, .reuse dl > div):is(.open, :focus-visible) > .pop { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.fact:is(.open, :focus-visible) :is(b, span) { opacity: 0; transform: translateY(-10px); }
+.fact:is(:hover, :focus) { transform: none; }
+.block-head h4 { margin: 0; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -.02em; font-weight: 500; }
+.scene-guide > .block-head:first-child { margin-top: 0; }
+.fm-scan > .block-head { margin-top: 0; }

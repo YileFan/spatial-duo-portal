@@ -217,7 +217,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214h'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214j'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.
@@ -311,4 +311,16 @@
   if (!list || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   list.classList.add('wait');
   new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); list.classList.replace('wait', 'go'); }, { threshold: .35 }).observe(list);
+})();
+
+/* Number cards on a touch screen: a tap shows the detail in place, a second tap or a tap elsewhere hides it. One open at a time. */
+(() => {
+  if (!matchMedia('(hover: none)').matches) return;
+  const cards = '.fact, .lineup li, .reuse dl > div';
+  document.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const card = e.target.closest(cards);
+    document.querySelectorAll('.open').forEach(c => { if (c !== card && c.matches(cards)) c.classList.toggle('open', false); });
+    if (card) card.classList.toggle('open');
+  });
 })();

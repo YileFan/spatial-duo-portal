@@ -1,5 +1,5 @@
 // Benchmark charts next to the finding or experiment they belong to. Re-reads the data every minute.
-const assets = ['results.json', 'outdoor-20261129/scores.json', 'studies/algorithm-results.json', 'mount-bench.json?v=20261214h'];
+const assets = ['results.json', 'outdoor-20261129/scores.json', 'studies/algorithm-results.json', 'mount-bench.json?v=20261214j'];
 const panel = name => document.querySelector(`[data-bench="${name}"]`);
 
 const row = (label, pct, value, cls = '', tag = '') =>

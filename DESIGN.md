@@ -168,7 +168,9 @@ DM Sans, weights 400, 500 and 600. Headings use 500 with tight tracking (`--trac
 
 **Motion answers the reader.** Blue text links draw their underline in on hover. Whatever a new walk replaced (scan, replay, table) fades in. The route length counts to its new value. The data steps in Q&A arrive in order once. All of it stops under `prefers-reduced-motion`.
 
-**Numbers first, sentences on hover.** A finding shows its claim on a question card and its evidence as number cards (`.fact`): a short label and one big number. The sentence behind each number is a `.pop` that appears on hover or focus (tap on a phone). Findings are three tabs (`.fq`), one open at a time; a link to anything inside a closed one opens it. Use the same pattern for any list whose items need more than a line.
+**One grid per section.** A section head puts the title in the left column and one sentence in the right. Every block inside uses the same two columns: `.block-head` with its `h3` left and one sentence right, then the content. Side-by-side content (drawing left, cards right) follows the same split. No block title on a line of its own.
+
+**Numbers first, sentences on hover.** A finding shows its claim on a question card and its evidence as number cards (`.fact`): a short label and one big number. The sentence behind each number replaces it inside the same card on hover, keyboard focus, or a tap on a touch screen (`.open`); it never floats over a neighbour, and a click does not hold it open. Findings are three tabs (`.fq`), one open at a time; a link to anything inside a closed one opens it. Use the same pattern for any list whose items need more than a line.
 
 **Step players play themselves.** A step player with `auto: true` plays and loops while half of it is on screen, pauses off screen, and stops for good once the reader picks a step or presses pause. No separate "Next step" button.
 

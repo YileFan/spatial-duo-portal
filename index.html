@@ -9,26 +9,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="tokens.css?v=20261214h">
-  <link rel="stylesheet" href="site.css?v=20261214h">
-  <link rel="stylesheet" href="wall-replay.css?v=20261214h">
-  <link rel="stylesheet" href="mount-bench.css?v=20261214h">
-  <link rel="stylesheet" href="navigation-tests.css?v=20261214h">
-  <link rel="stylesheet" href="scene-guide.css?v=20261214h">
-  <link rel="stylesheet" href="return-replay.css?v=20261214h">
-  <link rel="stylesheet" href="field-checks.css?v=20261214h">
-  <script defer src="site.js?v=20261214h"></script>
-  <script defer src="system-map.js?v=20261214h"></script>
-  <script type="module" src="benchmark.js?v=20261214h"></script>
-  <script type="module" src="home.js?v=20261214h"></script>
-  <link rel="stylesheet" href="floor-model.css?v=20261214h">
-  <script type="module" src="floor-preview.js?v=20261214h"></script>
-  <script type="module" src="navigation-tests.js?v=20261214h"></script>
-  <script defer src="device-labels.js?v=20261214h"></script>
-<link rel="stylesheet" href="ask.css?v=20261214h">
+  <link rel="stylesheet" href="tokens.css?v=20261214j">
+  <link rel="stylesheet" href="site.css?v=20261214j">
+  <link rel="stylesheet" href="wall-replay.css?v=20261214j">
+  <link rel="stylesheet" href="mount-bench.css?v=20261214j">
+  <link rel="stylesheet" href="navigation-tests.css?v=20261214j">
+  <link rel="stylesheet" href="scene-guide.css?v=20261214j">
+  <link rel="stylesheet" href="return-replay.css?v=20261214j">
+  <link rel="stylesheet" href="field-checks.css?v=20261214j">
+  <script defer src="site.js?v=20261214j"></script>
+  <script defer src="system-map.js?v=20261214j"></script>
+  <script type="module" src="benchmark.js?v=20261214j"></script>
+  <script type="module" src="home.js?v=20261214j"></script>
+  <link rel="stylesheet" href="floor-model.css?v=20261214j">
+  <script type="module" src="floor-preview.js?v=20261214j"></script>
+  <script type="module" src="navigation-tests.js?v=20261214j"></script>
+  <script defer src="device-labels.js?v=20261214j"></script>
+<link rel="stylesheet" href="ask.css?v=20261214j">
 <script defer src="vendor/html2canvas.min.js?v=2"></script>
-<script defer src="ask-liquid.js?v=20261214h"></script>
-<script defer src="ask.js?v=20261214h"></script>
+<script defer src="ask-liquid.js?v=20261214j"></script>
+<script defer src="ask.js?v=20261214j"></script>
 <meta name="portal-ask-endpoint" content="https://spatial-duo-ask.zoeartcenter.workers.dev/ask">
 </head>
 <body>
@@ -88,15 +88,24 @@
   <section id="watch" class="section watch">
     <header class="head"><h2>One test walk, from the street to inside</h2><p class="lede">On November 29, 2026, we wore two phones around a Harvard building and in through a door: a nine-minute test, not a real delivery.</p></header>
   <div id="setup" class="watch-rig">
-    <h3 class="watch-sub">We record each walk with two phones on the chest</h3>
+    <header class="block-head"><h3>Two phones on a chest strap</h3><p>They stand in for a small device a courier could wear one day.</p></header>
     <div class="setup">
-      <figure class="stage setup-art"><img src="setup/worn.svg" width="640" height="560" alt="Drawing of a chest strap holding two phones. Phone A is orange, on the wearer’s left. Phone B is pink, on the wearer’s right. Each looks outward to its own side."></figure>
-      <dl class="setup-facts">
-        <div><dt>Why phones?</dt><dd>An iPhone Pro already has LiDAR, a camera, motion tracking and GPS, so we could start before building hardware.</dd></div>
-        <div><dt>Why two?</dt><dd>One LiDAR sees one side. Two, turned apart, cover both sides of a corridor.</dd></div>
-        <div><dt>Which one is which?</dt><dd><b class="who a">Phone A</b> on the left, <b class="who b">Phone B</b> on the right. They keep these colours on the whole page.</dd></div>
-        <div><dt>What comes after the phones?</dt><dd>Small sensors on one bar, so nobody has to wear two phones. <a href="#rq1">See the setups</a></dd></div>
-      </dl>
+      <figure class="stage setup-art"><i class="ring b" aria-hidden="true"></i><i class="ring a" aria-hidden="true"></i><img src="setup/worn.svg" width="640" height="560" alt="Drawing of a chest strap holding two phones. Phone A is orange, on the wearer’s left. Phone B is pink, on the wearer’s right. Each looks outward to its own side."></figure>
+      <div class="setup-side">
+        <p class="side-label">Each phone records</p>
+        <ul class="sensors">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="12" cy="17" r="1.6"/><path pathLength="1" d="M6.3 11.3a8 8 0 0 1 11.4 0"/><path pathLength="1" d="M3.5 8.5a12 12 0 0 1 17 0"/><path pathLength="1" d="M9.2 14.2a4 4 0 0 1 5.6 0"/></svg><b>LiDAR</b><span>distance to walls</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect pathLength="1" x="3" y="7" width="18" height="13" rx="3"/><circle pathLength="1" cx="12" cy="13.5" r="3.6"/><path pathLength="1" d="M8.5 7 10 4.5h4L15.5 7"/></svg><b>Camera</b><span>colour and landmarks</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path pathLength="1" d="M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path pathLength="1" d="M18 3.5v3.8h-3.8"/><path pathLength="1" d="M6 20.5v-3.8h3.8"/></svg><b>Motion</b><span>steps and turns</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 21s-6.5-5.6-6.5-10.3a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle pathLength="1" cx="12" cy="10.7" r="2.3"/></svg><b>GPS</b><span>outside only</span></li>
+        </ul>
+        <p class="side-label">Which is which</p>
+        <div class="who-cards">
+          <span class="who-card a" tabindex="0"><i></i><b>Phone A</b><span>wearer’s left</span></span>
+          <span class="who-card b" tabindex="0"><i></i><b>Phone B</b><span>wearer’s right</span></span>
+        </div>
+        <a class="next-pill" href="#rq1">Next: small sensors on one bar</a>
+      </div>
     </div>
     <figure class="cmp-figure">
       <div class="cmp" id="two-phones" role="slider" tabindex="0" aria-label="Drag to compare the scan from one phone with the scan from two" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -106,14 +115,11 @@
         <div class="cmp-grip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 7 4.5 12l5 5M14.5 7l5 5-5 5"/></svg></div>
         <span class="cmp-tag">Phone A only</span><span class="cmp-tag">Both phones</span>
       </div>
-      <figcaption><b>Drag the line to see what the second LiDAR adds.</b> Both pictures show the same one-minute walk. Orange is what Phone A measured and pink is what Phone B measured. On this walk, Phone B added 80% more surface. The place is Lower Level 2 of Harvard’s Science and Engineering Complex, where we do most of our tests. We call it LL2 from here on.</figcaption>
+      <figcaption><b>Drag the line.</b> Phone A alone, then with Phone B: 80% more surface on this one-minute walk in LL2, the basement hall at Harvard’s Science and Engineering Complex where we run most tests.</figcaption>
     </figure>
   </div>
   <article id="floor-model" class="scene-guide" aria-labelledby="fm-title">
-    <header class="sg-head"><h3 id="fm-title">What can one walk add to a floor plan?</h3><span class="chip warn">Proposed routes</span></header>
-    <div class="fm-intro" id="mde-journey">
-      <p>A possible route from Western Avenue to MDE Studio, two floors down. Blue is the route on FL1, the street floor. The coloured points are what the phones measured in their first 20 seconds inside. Dashed links still need a visit. <a href="#model-notes">How we built the model</a></p>
-    </div>
+    <header class="block-head" id="mde-journey"><h3 id="fm-title">What can one walk add to a floor plan?</h3><p>A possible route from Western Avenue to MDE Studio, two floors down. Dashed links still need a visit. <a href="#model-notes">How we built the model</a></p></header>
     <div class="stage fm-stage">
       <div class="fm-tools">
         <div class="seg fm-mode" role="group" aria-label="Map layer"><button type="button" aria-pressed="true">Geometry</button><button type="button" aria-pressed="false">Topology</button></div>
@@ -157,8 +163,7 @@
       </div>
     </div>
     <section id="models" class="fm-scan" aria-labelledby="fm-scan-title">
-      <h4 id="fm-scan-title">The scan itself, in 3D</h4>
-      <p>The map, this scan and the replay below show the same walk: change one and the others follow. “30° apart, 130 mm” means the phones were turned 30° apart and sat 130 mm from each other.</p>
+      <header class="block-head"><h4 id="fm-scan-title">The scan itself, in 3D</h4><p>Change the map, this scan or the replay and the others follow. “30° apart, 130 mm”: phones turned 30° apart, 130 mm from each other.</p></header>
       <div class="atlas-tools">
         <label>Place<select id="collection"></select></label>
         <label>Walk<select id="run"></select></label>
@@ -169,8 +174,7 @@
     </section>
 
   </article>
-    <h3 class="watch-sub" id="watch-walk">Replay the walk</h3>
-    <p class="watch-lead">The film, the measured points and the estimated position share one clock.</p>
+    <header class="block-head" id="watch-walk"><h3>Replay the walk</h3><p>The film, the measured points and the estimated position share one clock.</p></header>
     <div id="replay" class="watch-replay"><p class="viz-cap">Loading the replay…</p></div>
     <div class="today">
       <h3>How far the directions work today</h3>
@@ -976,8 +980,8 @@
 <p id="ask-status" role="status"></p>
 <form id="ask-form"><div id="ask-source" hidden><img id="ask-preview" hidden alt=""><span class="ask-quote"><span id="ask-excerpt"></span><small id="ask-from"></small></span><button type="button" class="ask-icon" id="ask-unattach" aria-label="Remove selected evidence" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg></button></div><div class="ask-row"><button type="button" class="ask-icon" id="ask-region" aria-label="Circle an area on the page" title="Circle an area on the page"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="7" rx="5.5" ry="4.25" stroke-dasharray="2.4 2"/><path d="M5.3 10.5c-.7 1.2-.5 2.4.5 3.1"/></svg></button><textarea id="ask-question" rows="1" enterkeyhint="send" aria-label="Your question" placeholder="Ask about this research…" maxlength="1800"></textarea><button id="ask-run" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4"/></svg></button></div></form>
 </div></section></aside>
-<script type="module" src="portal.js?v=20261214h"></script>
-<script type="module" src="depth-benchmark.js?v=20261214h"></script>
-<script type="module" src="algorithm.js?v=20261214h"></script>
+<script type="module" src="portal.js?v=20261214j"></script>
+<script type="module" src="depth-benchmark.js?v=20261214j"></script>
+<script type="module" src="algorithm.js?v=20261214j"></script>
 </body>
 </html>

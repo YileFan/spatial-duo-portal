@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261214h';
+import {studio} from './floor-studio.js?v=20261214j';
 // Linked drawings, with only the FL1 network available to the planner. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214h',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214j',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }
@@ -61,7 +61,7 @@ async function start() {
   const closer=$('.fm-closer');
   const pack=(v,j)=>0xff000000|v.getUint8(j+8)<<16|v.getUint8(j+7)<<8|v.getUint8(j+6);
   const bytes=async file=>{
-    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214h',import.meta.url));
+    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214j',import.meta.url));
     if(!res.ok)throw Error(file);
     return new DataView(await res.arrayBuffer());
   };
@@ -416,8 +416,10 @@ async function start() {
   function report(){report0();countRoute()}
   function report0(){
     const k=target(), label=select.selectedOptions[0].textContent, item=checks[k];
-    const fmt=n=>'<span class="fm-count" data-to="'+n.toFixed(2)+'">'+n.toFixed(2)+'</span> m';
-    $('.fm-distance').innerHTML=fmt(item.graph.m)+'<small>along the network</small>';
+    const fmt=n=>n.toFixed(2)+' m';
+    // only the big route length counts up; everywhere else the number is plain text
+    const big=n=>'<span class="fm-count" data-to="'+n.toFixed(2)+'">'+n.toFixed(2)+'</span> m';
+    $('.fm-distance').innerHTML=big(item.graph.m)+'<small>along the network</small>';
     $('.fm-caution').textContent=k==='Lift'?'The '+doorNames[origin].toLowerCase()+' marker is '+fmt(approaches[origin].gap)+' from the route start. The route ends near the bank, before boarding.':'The route stops '+fmt(item.gap)+' short of the '+label.toLowerCase()+' marker. Door access is unverified.';
     $('.fm-near i').style.width=(100*item.near/item.graph.m)+'%';
     $('.fm-near b').textContent=fmt(item.near)+' near the scan';
@@ -429,7 +431,7 @@ async function start() {
       svg.setAttribute('aria-label','FL1 from '+doorNames[origin]+' to the atrium elevator lobby, '+fmt(item.graph.m)+'. Three elevators and entrance markers from the plan.');
       if(linked()){
         const down=level==='lower',via=doorNames[origin].toLowerCase();
-        $('.fm-distance').innerHTML=down?'LL2.220<small>East of the courtyard</small>':fmt(item.graph.m)+'<small>On FL1, from the '+via+' entrance area to the elevator lobby</small>';
+        $('.fm-distance').innerHTML=down?'LL2.220<small>East of the courtyard</small>':big(item.graph.m)+'<small>On FL1, from the '+via+' entrance area to the elevator lobby</small>';
         $('.fm-caution').textContent=down?'If the elevator opens toward the atrium, the plan suggests turning left around the bank, past the kitchenette. Check the room sign at the door.':
           level==='upper'?'The mapped approach ends '+fmt(Math.hypot(...links.street[origin].at(-1).map((x,i)=>x-map.markers[origin][i]))/5.625)+' from the entrance marker. The indoor route starts '+fmt(approaches[origin].gap)+' from it. Check the crossing.':
           'From Western Avenue, approach the '+via+' entrance. Follow the blue route to the atrium elevators. Check for LL2 service before boarding.';

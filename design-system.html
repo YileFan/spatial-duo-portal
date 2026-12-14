@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="tokens.css?v=20261214h">
-  <link rel="stylesheet" href="site.css?v=20261214h">
-  <link rel="stylesheet" href="viewer.css?v=20261214h">
+  <link rel="stylesheet" href="tokens.css?v=20261214j">
+  <link rel="stylesheet" href="site.css?v=20261214j">
+  <link rel="stylesheet" href="viewer.css?v=20261214j">
   <style>
     /* page-only layout; every component below uses the production classes */
     .ds-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
@@ -57,7 +57,7 @@
     .ds-stage .fake { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-muted); font-size: 13px; z-index: 0; }
     @media (max-width: 900px) { .ds-wrap { grid-template-columns: 1fr; } .ds-toc { display: none; } .ds-type { grid-template-columns: 1fr; } .ds-rule { grid-template-columns: 1fr; } }
   </style>
-<script defer src="device-labels.js?v=20261214h"></script>
+<script defer src="device-labels.js?v=20261214j"></script>
 </head>
 <body>
 <header class="nav scrolled">
@@ -207,7 +207,7 @@
   <footer><strong>Spatial Duo design system</strong><div><a href="./">Back to the Portal</a><a href="https://github.com/zoeyyyyyyyyyyy/spatial-duo-portal/blob/main/DESIGN.md">DESIGN.md ↗</a></div></footer>
 </main>
 <script type="module">
-  import { compare, delta, bars, stats, timeline, chip } from './viz.js?v=20261214h';
+  import { compare, delta, bars, stats, timeline, chip } from './viz.js?v=20261214j';
   const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
   document.querySelectorAll('[data-swatches]').forEach(g => {
     g.innerHTML = g.dataset.swatches.split('|').map(x => {

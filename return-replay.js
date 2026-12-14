@@ -1,7 +1,7 @@
 // Seven recorded revisits, one virtual destination. Replay only frozen outputs.
 // Nothing from the retrospective fit influences the online position or decision.
-import data from './return-data.js?v=20261214h';
-import { wakeSlider, liquid } from './bencho.js?v=20261214h';
+import data from './return-data.js?v=20261214j';
+import { wakeSlider, liquid } from './bencho.js?v=20261214j';
 
 const { route, goal, walks } = data;
 const layers = [['old', 'Earlier', 'gray-est'], ['new', 'Revised', 'blue'], ['ref', 'Offline', 'green']];

@@ -1,7 +1,7 @@
 // Timeline studies. Each view reads only aggregated or simulated data.
-import { liquid, wakeSlider } from './bencho.js?v=20261214h';
-import { chip } from './viz.js?v=20261214h';
-import { rig, cutoffs, masks, watch, echo } from './field-data.js?v=20261214h';
+import { liquid, wakeSlider } from './bencho.js?v=20261214j';
+import { chip } from './viz.js?v=20261214j';
+import { rig, cutoffs, masks, watch, echo } from './field-data.js?v=20261214j';
 
 const num = n => n.toLocaleString('en-US');
 const pct = n => (100 * n).toFixed(1) + '%';

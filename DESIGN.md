@@ -24,15 +24,18 @@ The homepage is written for someone who has never heard of the project. Each sec
 
 1. **Title** (`.hero`): what the project is, over a real scan that draws itself.
 2. **Problem** (`#why`): four steps and one picture, then how many deliveries this is about.
-3. **Recording** (`#setup`): why phones, why two, which one is Phone A and Phone B, and what LL2 is. Nothing above this section may mention a phone by name.
-4. **One walk** (`#watch`): the November 29 replay, and how far the directions work today (`.today`).
-5. **Findings** (`#progress`): three `.finding` rows. Each has a question, one answer, one figure and one next step. The first question is about hardware: which sensors, arranged how. Two iPhones are only the first setup, so write "a second LiDAR" or "a second camera" when that is what a test compares, and "Phone A" or "Phone B" only for a recording.
-6. **System** (`#system`): the full loop, then privacy and storage.
-7. **Evidence** (`#evidence`): five views behind one tab strip (`#ev-tabs`): Step by step, Floor plan, 3D scans, Location replay, Across walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
+3. **Reasoning** (`#watch`, the section titled “One test walk, from the street to inside”): one section for how we record and what the system makes of one walk. Nothing above this section may mention a phone by name.
+   - Order inside: how we record comes first (`#setup`: why phones, why two, Phone A orange and Phone B pink, what LL2 is), because the colors in the map and the scans mean nothing without it. Then the floor model (`#floor-model`) with the 3D scan of the same walk right under the map (`#models`), then the November 29 replay (`#watch-walk`) and how far the directions work today (`.today`). Notes about what a walk leaves behind belong in Findings (`#reuse`). Under the map and the 3D scan there are no tables or method notes. The chosen walk's measurements (`#metrics`) sit under the Location replay in Evidence, and the model's method notes (`#model-notes`) in the Step by step notebook.
+   - The map and the 3D scan change together. `floor-preview.js` sends `floor:view` when an entrance or a floor is picked, `portal.js` sends `scan:run` when a walk is picked, and each follows the other.
+   - The map draws measured points (`.fm-points`), switched by the Point cloud button. FL1 uses `ll2-assets/floor-cloud.bin`, built by `tools/build-floor-cloud.py` from files the site already publishes. An LL2 walk is placed in the browser from its reference path. Points are never fitted to the walls.
+   - Every replay starts at 4× (`speedInit` in `replay.js`).
+4. **Findings** (`#progress`): three `.finding` rows. Each has a question, one answer, one figure and one next step. The first question is about hardware: which sensors, arranged how. Two iPhones are only the first setup, so write "a second LiDAR" or "a second camera" when that is what a test compares, and "Phone A" or "Phone B" only for a recording. The third row also carries what the next visitor can reuse from one walk (`#reuse`).
+5. **System** (`#system`): the full loop, then privacy and storage. The courier-clue design studies (`#scene-guide`) are not part of the loop. They sit at the end of Q&A (`#qa`).
+6. **Evidence** (`#evidence`): three views behind one tab strip (`#ev-tabs`): Step by step, Location replay, Across walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
    - A view that is put away keeps its width and gives up its height (`.tab-panel`, `.tab-view` without `.on`). Never hide one with `display:none` or `[hidden]`: maps and 3D views measure themselves.
    - A link to anything inside a view opens that view first. `site.js` does this for every in-page link (`window.portalReveal(node)` for other scripts).
-8. **Timeline** (`#timeline`): every experiment, first as blocks, then as a list, newest first.
-9. **References.**
+7. **Timeline** (`#timeline`): every experiment, first as blocks, then as a list, newest first.
+8. **References.**
 
 ## Wording
 

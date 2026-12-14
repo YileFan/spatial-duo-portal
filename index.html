@@ -9,27 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="tokens.css?v=20261213u">
-  <link rel="stylesheet" href="site.css?v=20261213u">
-  <link rel="stylesheet" href="wall-replay.css?v=20261213u">
-  <link rel="stylesheet" href="mount-bench.css?v=20261213u">
-  <link rel="stylesheet" href="navigation-tests.css?v=20261213u">
-  <link rel="stylesheet" href="scene-guide.css?v=20261213u">
-  <link rel="stylesheet" href="return-replay.css?v=20261213u">
-  <link rel="stylesheet" href="field-checks.css?v=20261213u">
-  <script defer src="site.js?v=20261213u"></script>
-  <script defer src="system-map.js?v=20261213u"></script>
-  <script type="module" src="watch.js?v=20261213u"></script>
-  <script type="module" src="benchmark.js?v=20261213u"></script>
-  <script type="module" src="home.js?v=20261213u"></script>
-  <link rel="stylesheet" href="floor-model.css?v=20261213u">
-  <script type="module" src="floor-preview.js?v=20261213u"></script>
-  <script type="module" src="navigation-tests.js?v=20261213u"></script>
-  <script defer src="device-labels.js?v=20261213u"></script>
-<link rel="stylesheet" href="ask.css?v=20261213u">
+  <link rel="stylesheet" href="tokens.css?v=20261214a">
+  <link rel="stylesheet" href="site.css?v=20261214a">
+  <link rel="stylesheet" href="wall-replay.css?v=20261214a">
+  <link rel="stylesheet" href="mount-bench.css?v=20261214a">
+  <link rel="stylesheet" href="navigation-tests.css?v=20261214a">
+  <link rel="stylesheet" href="scene-guide.css?v=20261214a">
+  <link rel="stylesheet" href="return-replay.css?v=20261214a">
+  <link rel="stylesheet" href="field-checks.css?v=20261214a">
+  <script defer src="site.js?v=20261214a"></script>
+  <script defer src="system-map.js?v=20261214a"></script>
+  <script type="module" src="watch.js?v=20261214a"></script>
+  <script type="module" src="benchmark.js?v=20261214a"></script>
+  <script type="module" src="home.js?v=20261214a"></script>
+  <link rel="stylesheet" href="floor-model.css?v=20261214a">
+  <script type="module" src="floor-preview.js?v=20261214a"></script>
+  <script type="module" src="navigation-tests.js?v=20261214a"></script>
+  <script defer src="device-labels.js?v=20261214a"></script>
+<link rel="stylesheet" href="ask.css?v=20261214a">
 <script defer src="vendor/html2canvas.min.js?v=2"></script>
-<script defer src="ask-liquid.js?v=20261213u"></script>
-<script defer src="ask.js?v=20261213u"></script>
+<script defer src="ask-liquid.js?v=20261214a"></script>
+<script defer src="ask.js?v=20261214a"></script>
 <meta name="portal-ask-endpoint" content="https://spatial-duo-ask.zoeartcenter.workers.dev/ask">
 </head>
 <body>
@@ -39,8 +39,7 @@
   <a class="brand" href="#top">Spatial Duo</a>
   <nav aria-label="On this page">
     <a href="#why">Problem</a>
-    <a href="#setup">Recording</a>
-    <a href="#watch">One walk</a>
+    <a href="#watch">Reasoning</a>
     <a href="#progress">Findings</a>
     <a href="#system">System</a>
     <a href="#evidence">Evidence</a>
@@ -88,8 +87,11 @@
     </div>
   </section>
 
-  <section id="setup" class="section">
-    <header class="head"><h2>We record each walk with two phones on the chest</h2><p class="lede">The phones stand in for a small device a courier could wear one day. Which sensors it needs, and how to arrange them, is what we are working out. Two phones are where we started.</p></header>
+  <section id="watch" class="section watch">
+    <header class="head"><h2>One test walk, from the street to inside</h2><p class="lede">Two phones on a chest strap stand in for a small device a courier could wear one day. On November 29, 2026, we wore them around a Harvard building and in through a door. It was a nine-minute test, not a real delivery.</p></header>
+  <div id="setup" class="watch-rig">
+    <h3 class="watch-sub">We record each walk with two phones on the chest</h3>
+    <p class="watch-lead">Which sensors a courier’s device needs, and how to arrange them, is what we are working out. Two phones are where we started.</p>
     <div class="setup">
       <figure class="stage setup-art"><img src="setup/worn.svg" width="640" height="560" alt="Drawing of a chest strap holding two phones. Phone A is orange, on the wearer’s left. Phone B is pink, on the wearer’s right. Each looks outward to its own side."></figure>
       <dl class="setup-facts">
@@ -109,10 +111,68 @@
       </div>
       <figcaption><b>Drag the line to see what the second LiDAR adds.</b> Both pictures show the same one-minute walk. Orange is what Phone A measured and pink is what Phone B measured. On this walk, Phone B added 80% more surface. The place is Lower Level 2 of Harvard’s Science and Engineering Complex, where we do most of our tests. We call it LL2 from here on.</figcaption>
     </figure>
-  </section>
+  </div>
+  <article id="floor-model" class="scene-guide" aria-labelledby="fm-title">
+    <header class="sg-head"><h3 id="fm-title">What can one walk add to a floor plan?</h3><span class="chip warn">Proposed routes</span></header>
+    <div class="fm-intro" id="mde-journey">
+      <p>FL1 is the street floor of the same building. Follow a possible route from Western Avenue to MDE Studio. Blue shows the route calculated on FL1. The coloured points are what the phones measured in the first 20 seconds inside the south door on Nov 29. Green dots mark the floor they covered. Dashed links still need a visit. <a href="#model-notes">How we built and checked the model</a></p>
+    </div>
+    <div class="stage fm-stage">
+      <div class="fm-tools">
+        <div class="seg fm-mode" role="group" aria-label="Map layer"><button type="button" aria-pressed="true">Geometry</button><button type="button" aria-pressed="false">Topology</button></div>
+        <div class="seg fm-level" role="group" aria-label="Visible floors"><button type="button" data-level="both" aria-pressed="true">Both floors</button><button type="button" data-level="upper" aria-pressed="false">FL1</button><button type="button" data-level="lower" aria-pressed="false">LL2</button></div>
+        <button type="button" role="switch" aria-checked="true" class="fm-toggle">Show scan<span class="fm-rail"><span></span></span></button>
+      </div>
+      <div class="fm-main">
+        <div class="fm-display">
+          <div class="fm-map" tabindex="0" role="group" aria-label="Floor model. Drag to rotate. Use arrow keys to change the view, plus and minus to zoom and Home to reset.">
+            <canvas aria-hidden="true"></canvas><canvas class="fm-points" aria-hidden="true"></canvas><svg class="fm-lines" role="img" aria-label="Loading floor plans"></svg>
+            <div class="fm-north" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 2L5 21l7-5 7 5z" fill="currentColor"/></svg><b>N</b></span></div>
+            <button type="button" class="fm-overview" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><span>Zoom out</span></button>
+            <div class="fm-dock" role="group" aria-label="View controls">
+              <button type="button" data-motion="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+              <button type="button" data-motion="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+              <button type="button" data-motion="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.6 6"/></svg></button>
+            </div>
+            <span class="fm-wait">Loading the floor model…</span>
+          </div>
+          <div class="fm-key"><span class="fm-proposed">FL1 network</span><span data-scan>20 s walk</span><span data-scan>Measured floor</span><button type="button" class="fm-cloud" aria-pressed="true">Point cloud</button><button type="button" class="fm-closer">Zoom to the scan</button><span class="fm-unverified">To check</span><button type="button" class="fm-visits" aria-pressed="false" hidden>Nov 11 walks</button><button type="button" class="fm-compare" aria-pressed="false"><span>Shortest path</span></button></div>
+        </div>
+        <div class="fm-report">
+          <h4>Plan a route</h4>
+          <label>To<select aria-label="Destination"><option value="MDE">MDE Studio · LL2.220</option><option value="Lift">East elevators</option><option value="N">North</option><option value="NW">Northwest</option><option value="NE">Northeast</option><option value="W">West</option></select></label>
+          <label class="fm-from">Via<select aria-label="Starting entrance"><option value="S" selected>South · Nov 29</option><option value="NE">Northeast · Nov 27</option><option value="N">North</option><option value="NW">Northwest</option><option value="W">West</option></select></label>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="fm-distance"></div>
+            <div class="fm-near"><div><i></i></div><b></b><em></em></div>
+            <p class="fm-caution"></p>
+            <p class="fm-what"></p>
+            <p class="fm-links" hidden>See the <a href="?run=nov11-60_02#replay">atrium loop</a> and the <a href="?run=nov11-60_03#replay">courtyard walk</a> on LL2.</p>
+            <details class="fm-evidence"><summary>Street access and route checks</summary>
+              <p>Harvard lists the <a href="https://transportation.harvard.edu/resource/allston">2 Hague Street Lot</a> for short stays. Check current signs and availability. This model starts on the Western Avenue side. The walk from the lot is unknown.</p>
+              <p>We aligned <a href="https://mapprod.cadm.harvard.edu/portal/apps/indoors/?appid=2c3969f8d1b14147920610a68f6db713">Harvard campus paths</a> to the five entrances. Each approach starts at a nearby point on the street side. A gap can remain between a path and the door.</p>
+              <p>The <a href="https://seas.harvard.edu/media/90839/download?attachment=">SEAS tour</a> shows an atrium elevator. We matched three shaft symbols across plans. The separation is exaggerated and LL1 is omitted. Check visitor access, LL2 service and which side opens.</p>
+              <p>We traced the last turn using the <a href="ll2-assets/hall-stills/30-130-Lisa-sign-3.92.jpg">building directory</a> and the east wing plan. Verify the <a href="https://seas.harvard.edu/tour/allston/6/lower-level-2">LL2.220 sign</a> on site. We have no continuous walk from the street to this door.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="models" class="fm-scan" aria-labelledby="fm-scan-title">
+      <h4 id="fm-scan-title">The scan itself, in 3D</h4>
+      <p>The map above and the scan below show the same walk. Pick an entrance or a floor on the map and the scan follows. Pick a place or a walk here and the map follows. Most LL2 walks are named after how the phones were mounted: “30° / 130 mm” means the two phones were turned 30° apart and sat 130 mm from each other.</p>
+      <div class="atlas-tools">
+        <label>Place<select id="collection"></select></label>
+        <label>Walk<select id="run"></select></label>
+        <div class="walk-nav"><button id="previous" aria-label="Previous recording">←</button><output id="counter"></output><button id="next" aria-label="Next recording">→</button></div>
+      </div>
+      <p class="fm-scan-note" aria-live="polite" hidden></p>
+      <div class="viewer"><iframe title="Interactive color point cloud and walking trajectories" id="cloud" allow="fullscreen" allowfullscreen></iframe></div>
+    </section>
 
-  <section id="watch" class="section watch">
-    <header class="head"><h2>One test walk, from the street to inside</h2><p class="lede">On November 29, 2026, we walked around the same Harvard building and went in through a door, with the phones recording. It was a nine-minute test, not a real delivery. Brown follows GPS outside. Blue follows the revised indoor estimate. Turn on the earlier estimate to compare the same moment.</p></header>
+  </article>
+    <h3 class="watch-sub" id="watch-walk">Replay the walk</h3>
+    <p class="watch-lead">Brown follows GPS outside. Blue follows the revised indoor estimate. Turn on the earlier estimate to compare the same moment.</p>
     <div id="watch-replay" class="watch-replay"><p class="viz-cap">Loading the replay…</p></div>
     <div class="today">
       <h3>How far the directions work today</h3>
@@ -136,8 +196,9 @@
         <p>Over eight walks, adding a second iPhone LiDAR increased the number of occupied cells by 24–153%. Two slightly shifted views of one wall can inflate that count.</p>
         <p>Starting near a known door, Phone A alone found the right spot in 96 of 96 tries and Phone B alone in 38. Both together got 81. Without a known door, neither one nor two settled on the right hall.</p>
         <p>On our handheld prototype, two LiDARs saw surfaces facing different ways in 22 of 77 seconds, up from 12 with the first sensor alone. That could help a tracker tell which way it moved. We still need to measure the position error.</p>
+        <p>Other sensors are at an earlier stage. Air pressure recorded on watches signalled up or down correctly on 213 of 233 stair and elevator trips, but it cannot name the floor. We have no crowded walk yet, and the echo test is a simulation.</p>
         <p class="finding-next"><b>Next</b> Hold the measured angle and walking pace steady. Compare 75 and 90 mm on how often a correct cue arrives at least three seconds early.</p>
-        <p class="finding-links"><a href="#mount-sweep">The eight arrangements</a><a href="#held-out">One LiDAR against two</a><a href="#rig-direction">The handheld test</a></p>
+        <p class="finding-links"><a href="#mount-sweep">The eight arrangements</a><a href="#held-out">One LiDAR against two</a><a href="#rig-direction">The handheld test</a><a href="#vertical-motion">Changing floors</a><a href="#crowd-views">People in the way</a></p>
       </div>
       <div class="stage rig" id="rig">
         <figure><img src="rig-comparison.svg" loading="lazy" alt="Eight ways to arrange the two iPhones, with what each one measured."><figcaption>Eight ways to arrange the two iPhones, and what each one measured.</figcaption></figure>
@@ -157,7 +218,7 @@
       <div class="finding-text">
         <p class="finding-q">Can it guide someone who has never been there?</p>
         <h3>We could spot the entrance. The first turn is harder.</h3>
-        <p>On the November 29 walk, it noticed the entrance 1.2–2.7 seconds after we crossed the door. GPS alone would have put us inside over four minutes early.</p>
+        <p>On the November 29 walk, it noticed the entrance 1.2–2.7 seconds after we crossed the door. GPS alone would have put us inside over four minutes early. On two approaches the map could start loading 5.7–22 seconds before the door.</p>
         <p>For a simulated northwest destination, both methods signaled left 8.86 seconds before the stairs. Adding the earlier walk raised support at the three-second mark, but the new cue disappeared 0.47 seconds before arrival.</p>
         <p class="finding-next"><b>Next</b> Walk to a real address, write down each turn on site, and count the directions that were right, wrong or too early.</p>
         <p class="finding-links"><a href="#entry-window">At the entrance</a><a href="#two-days">At the first junction</a><a href="#scene-guide">Crowds and floor changes</a></p>
@@ -171,14 +232,27 @@
         <h3>We recognized the same hall on all seven returns.</h3>
         <p>With one earlier walk saved, Phone B matched two views in 1.9–5.9 seconds. The walks started near the same spot. When we started looking partway through, only 37 of 62 attempts found a match in ten seconds.</p>
         <p>Finding the hall still left two ways to go wrong. In a replay with a simulated destination, the software once picked the wrong stretch of a loop and once suggested left where the later estimate said straight.</p>
+        <p>What a walk leaves behind can be small. With about 350 kB to spend, keeping all 29 viewpoints with fewer details gave 84 position updates, against 53 for eight detailed views. On the floor plan, 20 seconds of one walk came close to only 5.2% of the path network.</p>
         <p class="finding-next"><b>Next</b> Start at unfamiliar doors and measure whether a second visitor gets the correct instruction before the junction.</p>
-        <p class="finding-links"><a href="#hall-revisit">The seven returns</a><a href="#floor-model">Beyond the first walk</a><a href="#two-days">Two different entrances</a><a href="#turn-check">Replay both errors</a><a href="#small-map">What to keep</a></p>
+        <p class="finding-links"><a href="#hall-revisit">The seven returns</a><a href="#reuse">What the next visitor can reuse</a><a href="#two-days">Two different entrances</a><a href="#turn-check">Replay both errors</a><a href="#small-map">What to keep</a></p>
       </div>
       <div class="stage again">
         <figure><div class="again-pair"><img src="setup/return-earlier.jpg" loading="lazy" width="298" height="398" alt="A lift lobby on the earlier walk, with numbered marks on door frames and corners."><img src="setup/return-later.jpg" loading="lazy" width="299" height="398" alt="The same lift lobby on a later walk, seen from further right, with the same numbers on the same corners."></div>
         <figcaption>The same lift lobby on the earlier walk (left) and a later walk (right). Each number marks a detail the software found in both.</figcaption></figure>
         <h4>Time to match two views on each return</h4>
         <ol class="again-times" aria-label="Seconds to first matched pair, in recording order"><li style="--h:3.942" aria-label="60° / 90 mm, 3.94 seconds" title="60° / 90 mm"><i></i><span>3.9 s</span></li><li style="--h:1.947" aria-label="60° / 110 mm, 1.95 seconds" title="60° / 110 mm"><i></i><span>1.9 s</span></li><li style="--h:5.923" aria-label="30° / 75 mm, 5.92 seconds" title="30° / 75 mm"><i></i><span>5.9 s</span></li><li style="--h:1.972" aria-label="30° / 90 mm, 1.97 seconds" title="30° / 90 mm"><i></i><span>2.0 s</span></li><li style="--h:1.956" aria-label="30° / 110 mm, 1.96 seconds" title="30° / 110 mm"><i></i><span>2.0 s</span></li><li style="--h:1.958" aria-label="30° / 130 mm, 1.96 seconds" title="30° / 130 mm"><i></i><span>2.0 s</span></li><li style="--h:1.958" aria-label="30° / 170 mm, 1.96 seconds" title="30° / 170 mm"><i></i><span>2.0 s</span></li></ol>
+      </div>
+      <div class="stage reuse" id="reuse">
+        <h4>What the next visitor can reuse from one walk</h4>
+        <p>The 3D model is for display only. A 25 KB map keeps the connections for planning and local shapes for checking position. We used it to compute four entrance routes and five approaches to the east elevator lobby. <a href="#floor-model">Open the map</a>, or <a href="#two-days">test it with a previous walk</a>.</p>
+        <dl>
+          <div><dt>Floor and scale</dt><dd>FL1 uses one coordinate system. We used 5.625 pixels per metre. We still need a starting position and direction.</dd></div>
+          <div><dt>Entrances and junctions</dt><dd>Five entrance markers and 45 network points. None of the doors has a confirmed crossing.</dd></div>
+          <div><dt>Paths and access</dt><dd>49 links describe possible paths. Opening hours, step-free access and floor changes are unverified.</dd></div>
+          <div><dt>Boundaries and openings</dt><dd>The local map retains wall marks and shaded floor space for checking each step.</dd></div>
+          <div><dt>Recognisable landmarks</dt><dd>This 20 s map has no independently verified landmark. A later walk can add a distinctive corner and the directions it is visible from.</dd></div>
+          <div><dt>Evidence and date</dt><dd>November 29, Phone A. Floor points came close to 6 links. The remaining 43 come from the plan alone.</dd></div>
+        </dl>
       </div>
     </article>
   </section>
@@ -187,7 +261,6 @@
   <section id="system" class="section sysmap" aria-labelledby="system-title">
     <header class="head"><h2 id="system-title">How one delivery could help the next</h2><p class="lede">Who takes part, what passes between them, and how one courier’s walk becomes the next courier’s directions. Only parts of this plan run today. <a href="#floor-model">Explore the 3D floor model</a>.</p></header>
     <div id="sysmap"></div>
-    <div id="scene-guide"></div>
     <noscript><p>The interactive system map needs JavaScript.</p></noscript>
   </section>
   <section id="storage-privacy" class="data-life">
@@ -201,12 +274,10 @@
   </div>
 
   <section id="evidence" class="section">
-    <header class="head"><h2>The numbers behind it</h2><p class="lede">Five views of the same tests: the method step by step, a floor plan you can plan a route on, and every recording in 3D, on the map and side by side.</p></header>
+    <header class="head"><h2>The numbers behind it</h2><p class="lede">Three views of the same tests: the method step by step, every recording replayed on the map, and the walks side by side.</p></header>
 
     <div class="tabbar"><div class="seg tabs" id="ev-tabs" role="tablist" aria-label="Evidence views">
       <button type="button" role="tab" id="tab-steps" data-panel="steps" aria-controls="panel-steps" aria-selected="true">Step by step</button>
-      <button type="button" role="tab" id="tab-plan" data-panel="plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">Floor plan</button>
-      <button type="button" role="tab" id="tab-scan" data-panel="rec" data-view="scan" aria-controls="panel-rec" aria-selected="false" tabindex="-1">3D scans</button>
       <button type="button" role="tab" id="tab-replay" data-panel="rec" data-view="replay" aria-controls="panel-rec" aria-selected="false" tabindex="-1">Location replay</button>
       <button type="button" role="tab" id="tab-walks" data-panel="rec" data-view="walks" aria-controls="panel-rec" aria-selected="false" tabindex="-1">Across walks</button>
     </div></div>
@@ -217,7 +288,7 @@
       <p>Switch between a floor plan and a previous walk at any step. The drawings explain the method. Open a result below to see the recorded evidence.</p>
       <div id="walk-steps"></div>
       <div class="table viz bench-table"><table><thead><tr><th scope="col">Step</th><th scope="col">Before</th><th scope="col">Comparison</th><th scope="col">Tested on</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">See both sides<span class="dir">Additional occupied cells with a second view</span></th><td data-label="Before">One LiDAR</td><td data-label="Comparison"><strong>80% more cells</strong></td><td data-label="Tested on">One walk, phones turned 60° apart</td><td><a class="chip warn" href="#mount-sweep">One walk</a></td></tr><tr><th scope="row">Line up the two scans<span class="dir">Distance between the same detail in both scans</span></th><td data-label="Before">19.0 cm</td><td data-label="Comparison"><strong>4.25 cm</strong></td><td data-label="Tested on">One recording, November 11</td><td><a class="chip ok" href="#scan-library">Tested</a></td></tr><tr><th scope="row">Fill holes in the depth scan<span class="dir">Average error in the filled spots</span></th><td data-label="Before">3.1 cm</td><td data-label="Comparison"><strong>1.8–2.0 cm</strong></td><td data-label="Tested on">Two LL2 walks, six pictures</td><td><a class="chip ok" href="#depth-gaps">Tested</a></td></tr><tr><th scope="row">Follow the walk outdoors<span class="dir">Distance from the next GPS reading</span></th><td data-label="Before">12.06 m</td><td data-label="Comparison"><strong>3.46 m</strong></td><td data-label="Tested on">34 stretches of ten seconds, November 29</td><td><a class="chip ok" href="#outdoor-tracking">Tested</a></td></tr><tr><th scope="row">Notice the entrance<span class="dir">When it says you are inside</span></th><td data-label="Before">GPS alone: over 4 min too early</td><td data-label="Comparison"><strong>1.2–2.7 s after the door</strong></td><td data-label="Tested on">One walk, November 29</td><td><a class="chip warn" href="#street-entrance">One walk</a></td></tr><tr><th scope="row">Find the walker on the floor plan<span class="dir">Tries that end at the right spot, starting near the entrance</span></th><td data-label="Before">Searching the whole floor: 24–60 m off</td><td data-label="Comparison"><strong>Phone A: 96 of 96<br>Phone B: 38 of 96</strong></td><td data-label="Tested on">Two LL2 walks</td><td><a class="chip warn" href="#plan-tracking">Mixed</a></td></tr><tr><th scope="row">Recognize a place again<span class="dir">First pair of matching views</span></th><td data-label="Before">Earlier phone test, 6 of 7</td><td data-label="Comparison"><strong>Phone B, 7 of 7 in 1.9–5.9 s</strong></td><td data-label="Tested on">Same hall and similar starts, different protocols</td><td><a class="chip warn" href="#hall-revisit">Replay</a></td></tr><tr><th scope="row">Follow the walker<span class="dir">Updates with a position</span></th><td data-label="Before">74 of 119</td><td data-label="Comparison"><strong>91 of 119</strong></td><td data-label="Tested on">Seven LL2 returns, checked against a later fit</td><td><a class="chip warn" href="#hall-revisit">Replay</a></td></tr><tr><th scope="row">Recognize the stairs without a plan<span class="dir">Time after earliest arrival, Phone A</span></th><td data-label="Before">4.26 s late</td><td data-label="Comparison"><strong>0.26 s late</strong></td><td data-label="Tested on">Nov 27 reference, Nov 29 return</td><td><a class="chip bad" href="#two-days">Too late</a></td></tr><tr><th scope="row">Suggest a turn with a plan<span class="dir">Target of 3 s before arrival</span></th><td data-label="Before">71 of 128 samples at 3 s</td><td data-label="Comparison"><strong>93 of 128 with Nov 27</strong><br>Withdrew 0.47 s early</td><td data-label="Tested on">Nov 29, simulated northwest goal</td><td><a class="chip warn" href="#two-days">Mixed</a></td></tr><tr><th scope="row">Stay on the walkable floor<span class="dir">Samples outside the plan mask</span></th><td data-label="Before">136 of 545</td><td data-label="Comparison"><strong>12 of 545</strong></td><td data-label="Tested on">Nov 29, same plan used to score</td><td><a class="chip warn" href="#watch" data-play="545.8" data-to="545.8" data-wall>Inspect 545.8 s</a></td></tr><tr><th scope="row">Detect up or down<span class="dir">Activities with a correct signal</span></th><td data-label="Before">194 of 233</td><td data-label="Comparison"><strong>213 of 233</strong></td><td data-label="Tested on">Watches worn by ten people, no floor labels</td><td><a class="chip warn" href="#vertical-motion">External</a></td></tr><tr><th scope="row">Compare directions<span class="dir">Agreements / conflicts / waits</span></th><td data-label="Before">85 / 2 / 18</td><td data-label="Comparison"><strong>82 / 0 / 23</strong></td><td data-label="Tested on">Simulated goal, rule revised after seeing errors</td><td><a class="chip warn" href="#turn-check">Exploratory</a></td></tr><tr><th scope="row">Store landmarks<span class="dir">Positions available out of 119</span></th><td data-label="Before">8 views, 340 kB and 53 positions</td><td data-label="Comparison"><strong>29 views, 357 kB and 84 positions</strong></td><td data-label="Tested on">One LL2 reference, seven returns</td><td><a class="chip warn" href="#small-map">One hall</a></td></tr><tr><th scope="row">Store a return visit<span class="dir">Size of one new batch of depth data</span></th><td data-label="Before">554,721 bytes</td><td data-label="Comparison"><strong>446,116 bytes</strong></td><td data-label="Tested on">One batch, November 11</td><td><a class="chip ok" href="#storage">Tested</a></td></tr><tr><th scope="row">Say the right turn<span class="dir">Correct turns before each junction</span></th><td data-label="Before">—</td><td data-label="Comparison"><strong><span class="na">Not measured</span></strong></td><td data-label="Tested on">Needs a walk to a real address</td><td><a class="chip " href="#up-next">Next test</a></td></tr></tbody></table></div>
-      <div class="notebook"><details id="method-notes"><summary><span class="sum-t">Method notes for engineers<small>Coordinate frames, equations and a future wearable</small></span></summary><div class="study"><p>The LL2 replay searches a 2D map using a local 3D walk. The local pose comes from the phone. A future wearable must estimate that pose itself. The equations below describe the measured replay first and the proposed replacement second.</p>
+      <div class="notebook"><details id="model-notes"><summary><span class="sum-t">How we built and checked the floor model<small>The 20-second scan, the traced walls and the path network</small></span></summary><div class="study"><p><b>5.2% of the network was close to the scan.</b> Only 26.42 of 507.82 m of proposed paths came within a metre of measured floor points. A nearby point cannot confirm that a door opens or that a corridor is accessible.</p><p>We used the first 20 seconds after the estimated south entrance on November 29, with 1,161 camera poses and 10 depth frames. We already had an entrance position, a heading and a plan scale. The printed 24 m scale bar differed from that scale by 0.74%.</p><p>We simplified and traced the walls on the drawing for this illustration. The rendering omits small details. The two wall heights distinguish major and minor lines. Neither height was measured. The routing test uses the original plan mask. For topology, we traced the centres of the largest connected region of shaded corridors, kept clearance from boundaries and pruned short branches. The 45 nodes include endpoints, junctions and splits near the test destinations.</p><p>Distances start 1.00 m from the south entrance estimate and end at the closest point on the network to a target marker. We also searched the shaded pixels for the shortest path between the same endpoints. The two routes may differ even in a single open hall. Clearance here measures distance to the edge of the shaded area, not to a surveyed wall.</p><p>We varied the shading threshold and minimum clearance across five settings. The west route changed enough to withhold a turn. None of the four destinations has a verified door crossing.</p><p>One offline rebuild took 7.8 s on an Apple Silicon Mac. That excludes collection, entry detection and initial alignment. The green dots summarise 244 small patches of measured floor. The point cloud draws 14,773 of the measured points within 5 m of the path and below 2.2 m, placed with the same entrance position and heading. It is not fitted to the walls. The raw sensor files stay private.</p><p><a href="#two-days">Compare guidance with and without the plan</a></p></div></details><details id="method-notes"><summary><span class="sum-t">Method notes for engineers<small>Coordinate frames, equations and a future wearable</small></span></summary><div class="study"><p>The LL2 replay searches a 2D map using a local 3D walk. The local pose comes from the phone. A future wearable must estimate that pose itself. The equations below describe the measured replay first and the proposed replacement second.</p>
 <details><summary>1 · Time, frames and measured rays</summary>
 <p>Use T<sub>AB</sub> to transform coordinates from B into A. B is the rig body, L₁ and L₂ are the sensors, O is the local odometry origin, and M is the floor plan. Store meters, radians, monotonic exposure time and the calibration version with each observation. Keep raw sensor axes alongside their declared conversion.</p>
 <p><code>p<sub>O</sub>(t) = T<sub>OB</sub>(t) T<sub>BLᵢ</sub> p<sub>Lᵢ</sub></code></p>
@@ -261,95 +332,15 @@
     </div>
     </div>
 
-    <div class="tab-panel" id="panel-plan" data-panel="plan" role="tabpanel" aria-labelledby="tab-plan">
-    <article id="floor-model" class="scene-guide" aria-labelledby="fm-title">
-      <header class="sg-head"><h3 id="fm-title">What can one walk add to a floor plan?</h3><span class="chip warn">Proposed routes</span></header>
-      <div class="fm-intro" id="mde-journey">
-        <p>Follow a possible route from Western Avenue to MDE Studio. Blue shows the route calculated on FL1. Green dots show the 20 seconds scanned from the south door on Nov 29. Dashed links still need a visit.</p>
-      </div>
-      <div class="stage fm-stage">
-        <div class="fm-tools">
-          <div class="seg fm-mode" role="group" aria-label="Map layer"><button type="button" aria-pressed="true">Geometry</button><button type="button" aria-pressed="false">Topology</button></div>
-          <div class="seg fm-level" role="group" aria-label="Visible floors"><button type="button" data-level="both" aria-pressed="true">Both floors</button><button type="button" data-level="upper" aria-pressed="false">FL1</button><button type="button" data-level="lower" aria-pressed="false">LL2</button></div>
-          <button type="button" role="switch" aria-checked="true" class="fm-toggle">Show scan<span class="fm-rail"><span></span></span></button>
-        </div>
-        <div class="fm-main">
-          <div class="fm-display">
-            <div class="fm-map" tabindex="0" role="group" aria-label="Floor model. Drag to rotate. Use arrow keys to change the view, plus and minus to zoom and Home to reset.">
-              <canvas aria-hidden="true"></canvas><svg class="fm-lines" role="img" aria-label="Loading floor plans"></svg>
-              <div class="fm-north" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 2L5 21l7-5 7 5z" fill="currentColor"/></svg><b>N</b></span></div>
-              <button type="button" class="fm-overview" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><span>Zoom out</span></button>
-              <div class="fm-dock" role="group" aria-label="View controls">
-                <button type="button" data-motion="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
-                <button type="button" data-motion="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
-                <button type="button" data-motion="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.6 6"/></svg></button>
-              </div>
-              <span class="fm-wait">Loading the floor model…</span>
-            </div>
-            <div class="fm-key"><span class="fm-proposed">FL1 network</span><span data-scan>20 s walk</span><span data-scan>Measured floor</span><span class="fm-unverified">To check</span><button type="button" class="fm-visits" aria-pressed="false" hidden>Nov 11 walks</button><button type="button" class="fm-compare" aria-pressed="false"><span>Shortest path</span></button></div>
-          </div>
-          <div class="fm-report">
-            <h4>Plan a route</h4>
-            <label>To<select aria-label="Destination"><option value="MDE">MDE Studio · LL2.220</option><option value="Lift">East elevators</option><option value="N">North</option><option value="NW">Northwest</option><option value="NE">Northeast</option><option value="W">West</option></select></label>
-            <label class="fm-from">Via<select aria-label="Starting entrance"><option value="S">South · Nov 29</option><option value="NE" selected>Northeast · Nov 27</option><option value="N">North</option><option value="NW">Northwest</option><option value="W">West</option></select></label>
-            <div aria-live="polite" aria-atomic="true">
-              <div class="fm-distance"></div>
-              <div class="fm-near"><div><i></i></div><b></b><em></em></div>
-              <p class="fm-caution"></p>
-              <p class="fm-what"></p>
-              <p class="fm-links" hidden>See the <a href="?run=nov11-60_02#replay">atrium loop</a> and the <a href="?run=nov11-60_03#replay">courtyard walk</a> on LL2.</p>
-              <details class="fm-evidence"><summary>Street access and route checks</summary>
-                <p>Harvard lists the <a href="https://transportation.harvard.edu/resource/allston">2 Hague Street Lot</a> for short stays. Check current signs and availability. This model starts on the Western Avenue side. The walk from the lot is unknown.</p>
-                <p>We aligned <a href="https://mapprod.cadm.harvard.edu/portal/apps/indoors/?appid=2c3969f8d1b14147920610a68f6db713">Harvard campus paths</a> to the five entrances. Each approach starts at a nearby point on the street side. A gap can remain between a path and the door.</p>
-                <p>The <a href="https://seas.harvard.edu/media/90839/download?attachment=">SEAS tour</a> shows an atrium elevator. We matched three shaft symbols across plans. The separation is exaggerated and LL1 is omitted. Check visitor access, LL2 service and which side opens.</p>
-                <p>We traced the last turn using the <a href="ll2-assets/hall-stills/30-130-Lisa-sign-3.92.jpg">building directory</a> and the east wing plan. Verify the <a href="https://seas.harvard.edu/tour/allston/6/lower-level-2">LL2.220 sign</a> on site. We have no continuous walk from the street to this door.</p>
-              </details>
-            </div>
-          </div>
-        </div>
-      </div>
-      <section class="fm-record" aria-labelledby="fm-reuse">
-        <h4 id="fm-reuse">What the next visitor can reuse</h4>
-        <p>The 3D model is for display only. A 25 KB map keeps the connections for planning and local shapes for checking position. We used it to compute four entrance routes and five approaches to the east elevator lobby. <a href="#two-days">Test the map with a previous walk</a>.</p>
-        <dl>
-          <div><dt>Floor and scale</dt><dd>FL1 uses one coordinate system. We used 5.625 pixels per metre. We still need a starting position and direction.</dd></div>
-          <div><dt>Entrances and junctions</dt><dd class="fm-node">Five entrance markers and 45 network points. None of the doors has a confirmed crossing.</dd></div>
-          <div><dt>Paths and access</dt><dd class="fm-access">49 links describe possible paths. Opening hours, step-free access and floor changes are unverified.</dd></div>
-          <div><dt>Boundaries and openings</dt><dd class="fm-clear">The local map retains wall marks and shaded floor space for checking each step.</dd></div>
-          <div><dt>Recognisable landmarks</dt><dd>This 20 s map has no independently verified landmark. A later walk can add a distinctive corner and the directions it is visible from.</dd></div>
-          <div><dt>Evidence and date</dt><dd>November 29, Phone A. Floor points came close to 6 links. The remaining 43 come from the plan alone.</dd></div>
-        </dl>
-      </section>
-      <div class="fm-caption">
-        <p><b>5.2% of the network was close to the scan.</b> Only 26.42 of 507.82 m of proposed paths came within a metre of measured floor points. A nearby point cannot confirm that a door opens or that a corridor is accessible.</p>
-        <details><summary>How we built and checked the model</summary>
-          <p>We used the first 20 seconds after the estimated south entrance on November 29, with 1,161 camera poses and 10 depth frames. We already had an entrance position, a heading and a plan scale. The printed 24 m scale bar differed from that scale by 0.74%.</p>
-          <p>We simplified and traced the walls on the drawing for this illustration. The rendering omits small details. The two wall heights distinguish major and minor lines. Neither height was measured. The routing test uses the original plan mask. For topology, we traced the centres of the largest connected region of shaded corridors, kept clearance from boundaries and pruned short branches. The 45 nodes include endpoints, junctions and splits near the test destinations.</p>
-          <p>Distances start 1.00 m from the south entrance estimate and end at the closest point on the network to a target marker. We also searched the shaded pixels for the shortest path between the same endpoints. The two routes may differ even in a single open hall. Clearance here measures distance to the edge of the shaded area, not to a surveyed wall.</p>
-          <p>We varied the shading threshold and minimum clearance across five settings. The west route changed enough to withhold a turn. None of the four destinations has a verified door crossing.</p>
-          <p>One offline rebuild took 7.8 s on an Apple Silicon Mac. That excludes collection, entry detection and initial alignment. The green dots summarise 244 small patches of measured floor. They do not show individual LiDAR returns. The raw sensor files stay private.</p>
-        </details>
-        <a href="#two-days">Compare guidance with and without the plan</a>
-      </div>
-    </article>
-    </div>
 
-    <div class="tab-panel" id="panel-rec" data-panel="rec" role="tabpanel" aria-labelledby="tab-scan">
-    <div id="models" class="ev-block">
+    <div class="tab-panel" id="panel-rec" data-panel="rec" role="tabpanel" aria-labelledby="tab-replay">
+    <div id="recordings" class="ev-block">
     <h3>Every recording</h3>
     <p>Compare the estimates for a <a href="?run=60%2F75#replay">first visit</a> and a <a href="?run=30%2F130#replay">return to the same hall</a>. Find the <a href="?run=nov11-60_02#replay">atrium stair</a> and the <a href="?run=nov11-60_03#replay">courtyard corridor</a> on LL2. Explore <a href="#recording-check">25 synchronized replays</a>. The film, measured points and position share a clock. Depth updates only when a new capture arrives.</p>
-    <p>Turn each scan around in 3D and follow the path that was walked. Most LL2 walks are named after how the phones were mounted: “30° / 130 mm” means the two phones were turned 30° apart and sat 130 mm from each other.</p>
-    <div class="atlas-tools">
-      <label>Place<select id="collection"></select></label>
-      <label>Walk<select id="run"></select></label>
-      <div class="walk-nav"><button id="previous" aria-label="Previous recording">←</button><output id="counter"></output><button id="next" aria-label="Next recording">→</button></div>
-    </div>
-    <div class="tab-view" id="view-scan" data-view="scan" role="tabpanel" aria-label="3D scans">
-    <div class="viewer"><iframe title="Interactive color point cloud and walking trajectories" id="cloud" allow="fullscreen" allowfullscreen></iframe></div>
-    <div id="metrics" aria-live="polite"></div>
-    </div>
     <div class="tab-view" id="view-replay" data-view="replay" role="tabpanel" aria-label="Location replay">
     <div id="replay"></div>
+    <h4 class="ev-sub">What this walk recorded</h4>
+    <div id="metrics" aria-live="polite"></div>
     <details id="recording-check"><summary>What changed across all 25 walks?</summary>
       <p><b>Eight LL2 recordings.</b> The first 60° / 75 mm visit supplied the reference. On six additional returns, refreshing the match gave a position at 69 of 102 moments, up from 55. First fixes did not come earlier. On 55 shared samples the mean gap to the offline fit was 0.33 m for both. The 30° / 130 mm regression reproduced its prior track.</p>
       <p><b>Eight walks placed on LL2.</b> All eight found a match in the first six seconds. Across 178 captures, 104 had fresh visual support, 44 used recent motion and 30 had no answer. All 148 scene choices agreed with the recording labels. Absolute position is unverified.</p>
@@ -360,6 +351,7 @@
     </details>
     </div>
     <div class="tab-view" id="view-walks" data-view="walks" role="tabpanel" aria-label="Across walks">
+    <p class="tab-note">These tables follow the LL2 place chosen in <a href="#models">the 3D scans</a>. While a street walk is chosen there, they show Scene 1.</p>
     <div id="scene-results"></div>
     </div>
     </div>
@@ -791,7 +783,7 @@
   </section>
 
   <section id="qa" class="section qa">
-    <header class="head"><h2>Questions and answers</h2><p class="lede">A map made by couriers raises three questions: where all the data goes, whether anyone has done this before, and what it could give away.</p></header>
+    <header class="head"><h2>Questions and answers</h2><p class="lede">A map made by couriers raises four questions: where all the data goes, whether anyone has done this before, what it could give away, and which clues a courier can trust when the place gets in the way.</p></header>
 
     <article class="finding" id="qa-storage">
       <div class="finding-text">
@@ -909,6 +901,7 @@
         <p class="stage-note"><b>Still open.</b> A shape isn’t anonymous either: our own software finds a place by matching its shape to a floor plan. And we have no good way yet to ask the people who walk past, or whoever runs the building.</p>
       </div>
     </article>
+    <div id="scene-guide"></div>
   </section>
 
 <section class="section" id="references"><header class="head"><h2>What we build on</h2><p class="lede">Papers and tools, grouped by the step they help with. Finding a person on a floor plan comes first, because that is the step that keeps failing.</p></header>
@@ -966,8 +959,8 @@
 <p id="ask-status" role="status"></p>
 <form id="ask-form"><div id="ask-source" hidden><img id="ask-preview" hidden alt=""><span class="ask-quote"><span id="ask-excerpt"></span><small id="ask-from"></small></span><button type="button" class="ask-icon" id="ask-unattach" aria-label="Remove selected evidence" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg></button></div><div class="ask-row"><button type="button" class="ask-icon" id="ask-region" aria-label="Circle an area on the page" title="Circle an area on the page"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="7" rx="5.5" ry="4.25" stroke-dasharray="2.4 2"/><path d="M5.3 10.5c-.7 1.2-.5 2.4.5 3.1"/></svg></button><textarea id="ask-question" rows="1" enterkeyhint="send" aria-label="Your question" placeholder="Ask about this research…" maxlength="1800"></textarea><button id="ask-run" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4"/></svg></button></div></form>
 </div></section></aside>
-<script type="module" src="portal.js?v=20261213u"></script>
-<script type="module" src="depth-benchmark.js?v=20261213u"></script>
-<script type="module" src="algorithm.js?v=20261213u"></script>
+<script type="module" src="portal.js?v=20261214a"></script>
+<script type="module" src="depth-benchmark.js?v=20261214a"></script>
+<script type="module" src="algorithm.js?v=20261214a"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-import {comparison} from './visit-comparison.js?v=20261213u';
+import {comparison} from './visit-comparison.js?v=20261214a';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
-import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261213u';
-import { mountScenes, walkFrame } from './scene-guide.js?v=20261213u';
-import { mountField } from './field-checks.js?v=20261213u';
-import { mountReturn } from './return-replay.js?v=20261213u';
+import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261214a';
+import { mountScenes, walkFrame } from './scene-guide.js?v=20261214a';
+import { mountField } from './field-checks.js?v=20261214a';
+import { mountReturn } from './return-replay.js?v=20261214a';
 
 const secs = t => t.toFixed(2) + ' s';
 function choices(group, callback) {
@@ -98,7 +98,7 @@ function junction(slot) {
   }
   function tick(){
     if(!playing)return;
-    display(fallback?(performance.now()-clock)/1000:film.currentTime);
+    display(fallback?(performance.now()-clock)/250:film.currentTime); // four times walking pace, like every replay
     if(at>=end) toggle(false); else raf=requestAnimationFrame(tick);
   }
   function unavailable(){
@@ -106,7 +106,7 @@ function junction(slot) {
     fallback=true;
     film.hidden=true;
     film.nextElementSibling.hidden=false;
-    clock=performance.now()-at*1000;
+    clock=performance.now()-at*250;
   }
   film.addEventListener('error', unavailable);
   film.addEventListener('loadedmetadata',()=>{ film.currentTime=at; });
@@ -116,10 +116,10 @@ function junction(slot) {
     if(at>=end)jump(start);
     toggle(true);
     if(!fallback) {
-      try { await film.play(); }
+      try { film.playbackRate=4; await film.play(); }
       catch { if(!playing) return; unavailable(); }
     }
-    if(playing){clock=performance.now()-at*1000; cancelAnimationFrame(raf); tick();}
+    if(playing){clock=performance.now()-at*250; cancelAnimationFrame(raf); tick();}
   };
   stops.forEach((b,i)=>b.onclick=()=>jump(events[i][0]));
   seek.oninput=()=>{const t=Number(seek.value); jump(events.find(e=>+e[0].toFixed(2)===t)?.[0]??t);};

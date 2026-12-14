@@ -1,6 +1,6 @@
-import {localTrial,planTrial} from './place-replay.js?v=20261213u';
-import {mountReplay} from './replay.js?v=20261213u';
-import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261213u';
+import {localTrial,planTrial} from './place-replay.js?v=20261214a';
+import {mountReplay} from './replay.js?v=20261214a';
+import {compare,delta,bars,stats,timeline,chip} from './viz.js?v=20261214a';
 const $=s=>document.querySelector(s);
 const base='ll2-assets/';
 const get=async path=>{const r=await fetch(base+path);if(!r.ok)throw Error(path);return r.json()};
@@ -71,7 +71,8 @@ function recordingLabel(id) {
 }
 function sceneResults() {
   const rows=[];
-  for(const id of groups[Number(collection.value)]) {
+  const place=Number(collection.value)<3?Number(collection.value):0; // a street walk has no mounts to compare: show the first hall
+  for(const id of groups[place]) {
     const archived=archive[id]?.archive;
     const rig=rigRows.find(r=>String(r.mm)===key(id));
     if(!archived && !rig) continue;
@@ -83,8 +84,8 @@ function sceneResults() {
       err!=null?{v:err,text:err+' cm'}:null,
       archived?archived.supported_frames+' / '+archived.tested_frames:(rig.audit?.test??'—')]);
   }
-  $('#scene-results').innerHTML=rows.length?'<h3>Compare the mounts used here</h3>'+compare([{label:'Mount'},{label:'Measured angle between the phones',bar:false},{label:'More surface with two phones',better:'high'},{label:'Gap between the two scans',better:'low'},{label:'Pictures checked¹',bar:false}],rows,{naText:'Not checked'})+'<p>A good mount adds surface without widening the gap: when the scans don’t fit, the same wall counts twice. ¹ For November 11, pictures that passed out of pictures tested. For later walks, pictures kept aside for testing.</p>':'';
-  if (Number(collection.value) === 0) {
+  $('#scene-results').innerHTML=rows.length?'<h3>Compare the mounts used in '+categories[place]+'</h3>'+compare([{label:'Mount'},{label:'Measured angle between the phones',bar:false},{label:'More surface with two phones',better:'high'},{label:'Gap between the two scans',better:'low'},{label:'Pictures checked¹',bar:false}],rows,{naText:'Not checked'})+'<p>A good mount adds surface without widening the gap: when the scans don’t fit, the same wall counts twice. ¹ For November 11, pictures that passed out of pictures tested. For later walks, pictures kept aside for testing.</p>':'';
+  if (place === 0) {
     $('#scene-results').insertAdjacentHTML('beforeend', '<h3>Using one walk to recognize the place later</h3><p>We used the 60° / 75 mm walk as the memory of this place. The software recognized it again on 6 of the 7 other walks. Three more scans, with the phones tilted and 165 mm apart, are from the same place. We have not checked yet how well they line up with the rest.</p>');
   }
 }
@@ -97,7 +98,7 @@ function loadGroup(index, preferred) {
 }
 async function initialize() {
   try {
-    const response = await fetch('archive/catalog.json?v=20261213u');
+    const response = await fetch('archive/catalog.json?v=20261214a');
     archive = await response.json();
   } catch { /* The two built-in collections remain available offline. */ }
   for (const [id,record] of Object.entries(archive)) {
@@ -112,7 +113,7 @@ async function initialize() {
   for (const [selector, step] of [['#previous',-1],['#next',1]]) {
     $(selector).onclick = () => { picker.selectedIndex += step; change(); };
   }
-  const wanted = params.get('run') || '30/130';
+  const wanted = params.get('run') || 'outdoor-20261129'; // the walk the page tells first
   loadGroup(Math.max(0,groups.findIndex(group => group.includes(wanted))),wanted);
 }
 let revision=0,follow=false;
@@ -137,7 +138,7 @@ function replaySwitcher(){
 }
 function displayWalk(k,dataset,gps){
  const long=k==='outdoor-20261129';
- const src=long?base+k+'/walk.mp4?v=1':base+'camera/'+k.replace('/','')+'.mp4?v=20261213u';
+ const src=long?base+k+'/walk.mp4?v=1':base+'camera/'+k.replace('/','')+'.mp4?v=20261214a';
  const title=dataset.placement?'Where were we on LL2?':dataset.relative?'Could we recognize this place again?':undefined;
  mountReplay(replay,{out:k.startsWith('outdoor'),dataset,base,gps,title,timed:k,video:{src,label:'Phone A'},afterMount:replaySwitcher});
 }
@@ -148,21 +149,22 @@ async function change(){
  $('#previous').disabled = picker.selectedIndex===0;
  $('#next').disabled = picker.selectedIndex===picker.options.length-1;
  const id=++revision,k=picker.value,out=k.startsWith('outdoor');
+ document.dispatchEvent(new CustomEvent('scan:run',{detail:{run:k,place:Number(collection.value)}})); // the floor model above shows the same walk
  const uri=new URL(location.href);uri.searchParams.set('run',k);history.replaceState(null,'',uri);
  replay.disposeReplay?.();
  const a=archive[k];frame.hidden=Boolean(a&&!a.model);frame.style.height=a?.model?'780px':'550px';
- if(a){replay.replaceChildren();if(a.model){frame.src='archive/viewer.html?v=20261213u&model='+encodeURIComponent(a.model);const r=a.archive;
+ if(a){replay.replaceChildren();if(a.model){frame.src='archive/viewer.html?v=20261214a&model='+encodeURIComponent(a.model);const r=a.archive;
  $('#metrics').innerHTML=table(['Gap between the two scans','Pictures that passed','Matching details'],[[r.error_cm?r.error_cm+' cm':'Not checked',r.supported_frames+' / '+r.tested_frames,r.matches]])+table(['Cube size used for counting','More surface with two phones'],Object.entries(a.coverage).map(([w,g])=>[Math.round(Number(w)*100)+' cm','+'+g+'%']))+(a.measured?table(['Phone','Turned sideways by','Tilted by','Pictures while moving'],Object.entries(a.measured).map(([device,m])=>[device,m.yaw+'°',m.pitch+'°',m.frames]))+'<p>How each phone pointed while walking, compared with the walking direction.</p>':'')+'<p>Counted on the points shown above. The extra surface depends on the cube size and on how well the scans line up.</p>';
  try{
-  const places=await get('place-results.json?v=20261213u');if(id!==revision)return;
+  const places=await get('place-results.json?v=20261214a');if(id!==revision)return;
   if(/_0[23]$/.test(k)){
-   const mapped=await get('ll2-placements.json?v=20261213u');if(id!==revision)return;
+   const mapped=await get('ll2-placements.json?v=20261214a');if(id!==revision)return;
    if(mapped[k])return displayWalk(k,{placement:method=>planTrial(places,k,mapped[k],method)});
   }
   if(places[k])displayWalk(k,{relative:localTrial(places,k)});
  }catch(e){console.warn(e);replay.textContent='Replay unavailable. Try reloading.'}
  }else{frame.removeAttribute('src');$('#metrics').innerHTML=table(['Depth pictures','Usable ones','Distance readings kept','Typical readings per picture'],[[a.frames,a.usable,a.rays,a.median]])+'<p>These counts show how much the walk measured. They don’t say how accurately it can be placed on a floor plan.</p>'}return}
- frame.src=base+'studies/cloud.html?v=20261213u&run='+encodeURIComponent(key(k))+'&cloud='+encodeURIComponent(params.get('cloud')||'');
+ frame.src=base+'studies/cloud.html?v=20261214a&run='+encodeURIComponent(key(k))+'&cloud='+encodeURIComponent(params.get('cloud')||'');
  const url=new URL(location.href);url.searchParams.set('run',k);history.replaceState(null,'',url);
  replay.replaceChildren();$('#metrics').textContent='Loading measurements…';
  try{
@@ -184,18 +186,28 @@ async function change(){
  const a=document.createElement('a');a.href=url;a.download='spatial-duo-'+key(k)+'.json';a.textContent='Download the measurements';$('#metrics').append(a);
  }
  if(!out&&!['60/75','30/130'].includes(k)){
-   const visits=await get('ll2-returns.json?v=20261213u');
+   const visits=await get('ll2-returns.json?v=20261214a');
    if(id===revision&&visits[k])displayWalk(k,visits[k]);
    return;
  }
  const dataset=out?await get(k+'/version-comparison.json'):(await get('hall-replay.json')).runs[k];if(id!==revision)return;
- if(!out)dataset.update=(await get('ll2-updates.json?v=20261213u'))[k];
+ if(!out)dataset.update=(await get('ll2-updates.json?v=20261214a'))[k];
  const gps=k==='outdoor-20261129'?await get(k+'/perimeter-gps.json'):null;
  if(id!==revision)return;
  displayWalk(k,dataset,gps);
  }catch(e){console.warn(e);if(id===revision)replay.textContent='Recording data could not load. Refresh to retry.'}
 }
-picker.onchange=change;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.topic==='spatial-cloud-height')frame.style.height=Math.max(320,Math.min(1300,e.data.height))+'px'});const catalogueReady=initialize();
+picker.onchange=change;
+// The floor model chose an entrance or a floor: load the walk that belongs to it.
+document.addEventListener('floor:view',async e=>{
+ await catalogueReady;
+ const {level,origin,linked}=e.detail;
+ if(!linked)return;
+ const want=level==='lower'?(Number(collection.value)<3?picker.value:'nov11-60_02'):origin==='S'?'outdoor-20261129':origin==='NE'?'outdoor':null;
+ const group=groups.findIndex(g=>g.includes(want));
+ if(want&&want!==picker.value&&group>=0)loadGroup(group,want);
+});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.topic==='spatial-cloud-height')frame.style.height=Math.max(320,Math.min(1300,e.data.height))+'px'});const catalogueReady=initialize();
 
 // Keep two different benchmarks separate. A location fix and a scene choice have different denominators.
 const scoreArea=$('#recording-check');
@@ -204,7 +216,7 @@ async function populateScore(){
  if(!scoreArea.open||scoreArea.dataset.loaded)return;
  scoreArea.dataset.loaded='1';
  try{
-  const [visits,places,mapped]=await Promise.all([get('returns-score.json?v=20261213u'),get('place-results.json?v=20261213u'),get('ll2-placements.json?v=20261213u')]);
+  const [visits,places,mapped]=await Promise.all([get('returns-score.json?v=20261214a'),get('place-results.json?v=20261214a'),get('ll2-placements.json?v=20261214a')]);
   const addGrid=(heading,cols,items,metric)=>{
     const wrap=document.createElement('section');wrap.className='pick-grid';
     wrap.innerHTML='<h4>'+heading+'</h4><div class="pick-line"><button type="button">Clear selection</button><output aria-live="polite"></output></div><div class="pick-head"><b>Recording</b>'+cols.map(c=>'<span>'+c+'</span>').join('')+'</div>';

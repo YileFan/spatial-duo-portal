@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261213u';
+import {studio} from './floor-studio.js?v=20261214a';
 // Linked drawings, with only the FL1 network available to the planner. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261213u',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214a',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }
@@ -53,6 +53,57 @@ async function start() {
   const records=['nov11-60_02','nov11-60_03'].map(k=>placed[k].ref.map(toUpper));
   const sign=toUpper([705,352]);
   const visitButton=$('.fm-visits');
+  // Measured points drawn into the map. FL1 has the first 20 s of Nov 29, placed ahead of time by tools/build-floor-cloud.py.
+  // An LL2 walk is placed here, from the path the offline fit gave its captures.
+  const dots=$('.fm-points'),ink2d=dots.getContext('2d'),cloudButton=$('.fm-cloud'),note=host.querySelector('.fm-scan-note');
+  const ready={},asked={};
+  let cloud=true,walk=null,image,pixels;
+  const closer=$('.fm-closer');
+  const pack=(v,j)=>0xff000000|v.getUint8(j+8)<<16|v.getUint8(j+7)<<8|v.getUint8(j+6);
+  const bytes=async file=>{
+    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214a',import.meta.url));
+    if(!res.ok)throw Error(file);
+    return new DataView(await res.arrayBuffer());
+  };
+  async function points(key){
+    if(key==='S'){
+      const v=await bytes('floor-cloud.bin'),n=v.byteLength/9,x=new Float32Array(n),y=new Float32Array(n),z=new Float32Array(n),c=new Uint32Array(n);
+      for(let i=0,j=0;i<n;i++,j+=9){x[i]=v.getInt16(j,true)/16;y[i]=v.getInt16(j+2,true)/16;z[i]=v.getInt16(j+4,true)/16;c[i]=pack(v,j)}
+      return {x,y,z,c};
+    }
+    const meta=(await asset('timed/'+key+'.json')).devices[0],v=await bytes('timed/'+meta.file),step=meta.stepM;
+    // one turn, one scale and one shift carry the capture positions onto the reference path
+    const a=meta.frames.map(f=>[f.pose[0],f.pose[2]]),b=placed[key].ref,mean=q=>[0,1].map(i=>q.reduce((t,r)=>t+r[i],0)/q.length);
+    const [ax,ay]=mean(a),[bx,by]=mean(b);
+    let dot=0,cross=0,size=0;
+    a.forEach(([u,w],i)=>{const p=u-ax,q=w-ay,r=b[i][0]-bx,t=b[i][1]-by;dot+=p*r+q*t;cross+=p*t-q*r;size+=p*p+q*q});
+    const co=dot/size,si=cross/size,perM=Math.hypot(co,si)*136/153.5;
+    const stride=Math.ceil(meta.count/26000),heights=[];
+    for(let j=0;j<v.byteLength;j+=9*stride*8)heights.push(v.getInt16(j+2,true)*step);
+    const floor=heights.sort((p,q)=>p-q)[Math.floor(heights.length*.03)];
+    const keep=[];
+    for(let j=0;j<v.byteLength;j+=9*stride){const up=v.getInt16(j+2,true)*step-floor;if(up<2.2)keep.push([up,j])}
+    keep.sort((p,q)=>p[0]-q[0]); // low points first, so higher ones are drawn over them
+    const n=keep.length,x=new Float32Array(n),y=new Float32Array(n),z=new Float32Array(n),c=new Uint32Array(n);
+    keep.forEach(([up,j],i)=>{
+      const u=v.getInt16(j,true)*step-ax,w=v.getInt16(j+4,true)*step-ay;
+      [x[i],y[i]]=toUpper([bx+co*u-si*w,by+si*u+co*w]);z[i]=up*perM;c[i]=pack(v,j);
+    });
+    return {x,y,z,c};
+  }
+  const shown=()=>!cloud?null:level==='lower'?(placed[walk]?walk:null):scan?'S':null;
+  function want(){
+    const key=shown();
+    if(key&&!asked[key]){asked[key]=true;points(key).then(set=>{ready[key]=set;draw()}).catch(()=>{asked[key]=false})}
+  }
+  function say(){
+    if(!note)return;
+    const text=!linked()?'':level==='lower'?(walk&&!placed[walk]?'This walk has no position on the LL2 plan yet, so the map shows no points for it.':''):
+      origin==='NE'?'The November 27 walk came in through this entrance. Its scan is not placed on the plan yet, so the map shows points only inside the south door.':
+      origin==='S'?'':'No walk has been recorded through the '+doorNames[origin].toLowerCase()+' entrance yet. The scan below stays on the last walk you picked.';
+    note.textContent=text;note.hidden=!text;
+  }
+  const tell=()=>document.dispatchEvent(new CustomEvent('floor:view',{detail:{level,origin,linked:linked()}}));
   const badges=levels.slice(1).map(b=>{
     const btn=document.createElement('button');
     btn.type='button';btn.dataset.jump=b.dataset.level;btn.className='fm-levelmark';
@@ -81,6 +132,9 @@ async function start() {
     $('.fm-links').hidden=level!=='lower';
     visitButton.hidden=level!=='lower';
     host.querySelectorAll('[data-scan]').forEach(n=>n.hidden=!scan||level==='lower');
+    cloudButton.hidden=level!=='lower'&&!scan;
+    closer.hidden=!shown();
+    want();say();
   }
   const overview=$('.fm-overview'),compare=$('.fm-compare'),compass=$('.fm-north span');
   let renderer,scan=true,flat=false,full=false,alt=false,drag,frame,tween;
@@ -95,7 +149,7 @@ async function start() {
       const sn=Math.sin(angle),cs=Math.cos(angle),se=Math.sin(rise),ce=Math.cos(rise);
       const street=links.street[origin];
       const upperPts=full?[...plan.outline,...street]:[...street,...map.routes.Lift[0],map.markers[origin],...transfer.fl1.shafts,...(both||scan?map.trace:[])];
-      const bottomPts=full?lower.outline:[...lower.path,...lower.room,...lower.shafts,...lower.court.slice(0,3),sign,...(down&&visits?records.flat():[])];
+      const bottomPts=full?lower.outline:[...lower.path,...lower.room,...lower.shafts,...lower.court.slice(0,3),sign,...(down&&visits?records.flat():[]),...(down&&cloud&&placed[walk]?placed[walk].ref.map(toUpper):[])];
       const screen=(arr)=>arr.map(([x,z])=>[x*cs-z*sn,(x*sn+z*cs)*se]);
       const up=screen(upperPts),lo=screen(bottomPts);
       const min=(p,i)=>Math.min(...p.map(q=>q[i])), max=(p,i)=>Math.max(...p.map(q=>q[i]));
@@ -153,6 +207,19 @@ async function start() {
       if(level!=='upper')paper(lower,-gap/2);
       if(level!=='lower')paper(plan,gap/2);
     }
+    const set=ready[shown()],ratio=Math.min(2,devicePixelRatio||1),W=Math.round(w*ratio),H=Math.round(h*ratio);
+    if(dots.width!==W||dots.height!==H){dots.width=W;dots.height=H;image=ink2d.createImageData(W,H);pixels=new Uint32Array(image.data.buffer)}
+    else pixels.fill(0);
+    if(set){
+      const lift=level==='lower'?-gap/2:gap/2,size=s*ratio>3?3:2,{x,y,z,c}=set;
+      for(let i=0;i<c.length;i++){
+        const dx=x[i]-cx,dy=y[i]-cz;
+        const u=Math.round((w/2+s*(dx*cs-dy*sn))*ratio),v=Math.round((h/2+s*((dx*sn+dy*cs)*se-(z[i]+lift)*ce))*ratio);
+        if(u<0||v<0||u>W-size||v>H-size)continue;
+        for(let q=0;q<size;q++)for(let r=0;r<size;r++)pixels[(v+q)*W+u+r]=c[i];
+      }
+    }
+    ink2d.putImageData(image,0,0);
     baseHeight=gap/2;
     compass.style.transform='rotate('+Math.atan2(sn,cs*se)+'rad)';
     const id=target(),route=map.routes[id][0],raster=checks[id].path;
@@ -258,6 +325,12 @@ async function start() {
       }
       if(level!=='upper'){
         baseHeight=-gap/2;
+        if(level==='lower'&&cloud&&placed[walk]&&!visits){
+          const track=placed[walk].ref.map(toUpper);
+          line(path(track),'white',5);
+          line(path(track),'var(--green)',3,'stroke-dasharray="1 4"');
+          dot(track[0],4,'var(--green)');
+        }
         if(level==='lower'&&visits){
           for(const track of records){
             line(path(track),'white',5);
@@ -294,9 +367,9 @@ async function start() {
     svg.innerHTML=html;
   }
   function draw(){if(!frame)frame=requestAnimationFrame(paint)}
-  function reset(){
+  function reset(to=fit()){
     cancelAnimationFrame(tween);
-    const t0=performance.now(),to=fit(),from={...pose};
+    const t0=performance.now(),from={...pose};
     from.angle=to.angle+Math.atan2(Math.sin(from.angle-to.angle),Math.cos(from.angle-to.angle));
     overview.setAttribute('aria-pressed',String(full));
     overview.querySelector('span').textContent=full?'Focus route':level==='both'?'Zoom out':level==='lower'?'Whole wing':'Whole floor';
@@ -319,6 +392,15 @@ async function start() {
     full=false;reset();report();
   };
   overview.onclick=()=>{full=!full;reset()};
+  cloudButton.onclick=()=>{cloud=!cloud;cloudButton.setAttribute('aria-pressed',String(cloud));closer.hidden=!shown();want();if(level==='lower'){full=false;reset()}else draw()};
+  // Fill the map with the scanned stretch. The scan lies on one floor, so the other one steps aside.
+  closer.onclick=()=>{
+    if(level==='both'){level='upper';configure();report();tell()}
+    full=false;
+    const to=fit(),path=level==='lower'?placed[walk].ref.map(toUpper):map.trace;
+    const xs=path.map(p=>p[0]),ys=path.map(p=>p[1]),span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),30)+56;
+    reset({...to,x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,scale:clamp(Math.min(box.clientWidth,box.clientHeight)*.8/span,to.scale,6)});
+  };
   compare.onclick=()=>{alt=!alt;compare.setAttribute('aria-pressed',String(alt));draw()};
 
   function report(){
@@ -333,9 +415,6 @@ async function start() {
     $('.fm-near').hidden=level==='lower';
     if(k==='Lift'){
       $('.fm-what').textContent='Northeast has the shortest indoor approach at 44.85 m. South takes 51.41 m. Street access and elevator service still need checking.';
-      $('.fm-node').textContent='Five entrance areas. The selected route starts near the '+doorNames[origin].toLowerCase()+' door. The actual threshold is unverified.';
-      $('.fm-clear').textContent='Both the network path and the shortest path avoid the wall mask. The last metres to the elevator doors remain untested.';
-      $('.fm-access').textContent=approaches[origin].links+' of 49 links lead from this start to the lobby. Access hours and elevator stops are unknown.';
       svg.setAttribute('aria-label','FL1 from '+doorNames[origin]+' to the atrium elevator lobby, '+fmt(item.graph.m)+'. Three elevators and entrance markers from the plan.');
       if(linked()){
         const down=level==='lower',via=doorNames[origin].toLowerCase();
@@ -353,14 +432,11 @@ async function start() {
     $('.fm-what').textContent=k==='W'?'No turn recommended. The network route changes from 57.22 to 102.69 m across five settings.':
       k==='N'?'The network and shortest paths pass the same side of the stairs in all five tests.':
       'At a 5 m radius, only one path passes near the stairs. At '+(k==='NE'?7:6)+' m they agree in all five tests. This is too sensitive to decide a turn.';
-    $('.fm-node').textContent='South to '+label.toLowerCase()+' uses '+item.nodes+' of 45 network points. The south marker is 1.00 m from the route. Neither door crossing is confirmed.';
-    $('.fm-clear').textContent='At the narrowest point, the network path stays '+fmt(item.graph.min_clearance_m)+' from the edge of the shaded floor. The shortest path leaves '+fmt(item.raster.min_clearance_m)+'.';
-    $('.fm-access').textContent='The route follows '+(item.nodes-1)+' of 49 links. The scan covers ground near '+fmt(item.near)+' of this route. Hours, step-free access and floor changes are unknown.';
     svg.setAttribute('aria-label','FL1 '+(flat?'corridor network':'building model')+', south to '+label.toLowerCase()+'. '+(scan?'First 20 seconds shown. ':'')+$('.fm-caution').textContent);
     draw();
   }
   levels.forEach(b=>b.onclick=()=>{
-    level=b.dataset.level;full=false;configure();report();reset();
+    level=b.dataset.level;full=false;configure();report();reset();tell();
   });
   buttons.forEach((b,i)=>b.onclick=()=>{
     flat=i===1;full=flat&&level==='upper';
@@ -368,13 +444,25 @@ async function start() {
     reset();report();
   });
   scanSwitch($('.fm-toggle'),v=>{
-    scan=v;host.querySelectorAll('[data-scan]').forEach(n=>n.hidden=!v);report();
+    scan=v;host.querySelectorAll('[data-scan]').forEach(n=>n.hidden=!v);cloudButton.hidden=!v;want();report();
   });
   select.onchange=from.onchange=e=>{
     if(e.target===select)level=linked()?'both':'upper';
     if(e.target===from&&level==='lower')level='both';
-    full=false;configure();report();reset();
+    full=false;configure();report();reset();tell();
   };
+  // The 3D scan below the map chose a walk: show the same one here.
+  function follow({run,place},still){
+    const door=run==='outdoor-20261129'?'S':run==='outdoor'?'NE':null;
+    if(!door&&!(place<3))return;
+    const before=[select.value,from.value,level,walk].join();
+    select.value='MDE';
+    if(door){from.value=door;if(level==='lower')level='both'}
+    else{level='lower';walk=run}
+    if(still||[select.value,from.value,level,walk].join()===before)return;
+    full=false;configure();report();reset();
+  }
+  document.addEventListener('scan:run',e=>follow(e.detail));
   box.querySelectorAll('[data-motion]').forEach(b=>b.onclick=()=>motion(b.dataset.motion));
   box.onpointerdown=e=>{
     if(e.button!==0||e.target.closest('button'))return;
@@ -402,6 +490,8 @@ async function start() {
       select.value='MDE';level='both';full=false;configure();report();reset();
     }
   });
+  const chosen=document.getElementById('run'),place=document.getElementById('collection');
+  if(chosen?.value)follow({run:chosen.value,place:Number(place.value)},true);
   configure();report();$('.fm-wait').hidden=true;
   Object.assign(pose,fit());
   new ResizeObserver(()=>{cancelAnimationFrame(tween);Object.assign(pose,fit());draw()}).observe(box);

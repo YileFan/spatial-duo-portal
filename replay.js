@@ -1,9 +1,9 @@
-import {depthClock} from './depth-clock.js?v=20261213u';
+import {depthClock} from './depth-clock.js?v=20261214a';
 // Location replay: the estimated position over time on the floor plan,
 // earlier vs revised estimate, with the offline reference where one exists.
-import { ll2Trial, pieces } from './ll2-replay.js?v=20261213u';
-import { wakeSlider, liquid } from './bencho.js?v=20261213u';
-import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261213u';
+import { ll2Trial, pieces } from './ll2-replay.js?v=20261214a';
+import { wakeSlider, liquid } from './bencho.js?v=20261214a';
+import wallTrack, { wallSample } from './ll2-assets/outdoor-20261129/wall-track.js?v=20261214a';
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // Colors come from tokens.css so the replay matches the rest of the site.
 const COLORS = { gps: '#a85419', old: css('--gray-est') || '#8a8f99', new: css('--blue') || '#0066dd', ref: css('--green') || '#14945a' };
@@ -115,7 +115,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   let sw = vw / 230, r = vw / 110;
   let close = false, savedLayers;
   const rates=timed&&!out?[1,2,4]:RATES;
-  const speedInit=timed?1:16;
+  const speedInit=4; // every replay starts at four times walking pace
   const mute = root.id==='watch-replay' ? 'rp-mute-watch' : 'rp-mute-recording';
 
   /* timeline events */
@@ -128,7 +128,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   root.innerHTML = `
   <div class="rp">
     <div class="rp-head">
-      <h3>${title || 'Where the software thought we were'}</h3>
+      <h3>${title || 'Where the system thought we were'}</h3>
       <div class="rp-layers" role="group" aria-label="Layers">
         ${layers.map(k => `<button type="button" class="rp-layer" data-k="${k}" aria-pressed="${on[k]}" style="--c:${COLORS[k]}"><i class="sw ${k === 'prior' ? 'old' : k}"></i>${nameOf(k)}${d.tracks[k].length ? '' : ' (no result)'}</button>`).join('')}
       </div>
@@ -325,7 +325,7 @@ export function mountReplay(root, { out, dataset, base, gps, only, title, names,
   }
 
   /* playback */
-  let raf = 0, end = d.duration, rate = video ? speedInit : d.duration / Math.min(16, Math.max(7, d.duration * .045));
+  let raf = 0, end = d.duration, rate = speedInit;
   const setPlaying = p => { play.classList.toggle('playing', p); play.setAttribute('aria-label', p ? 'Pause replay' : 'Play replay'); };
 
   /* the recording: follows the slider while paused, leads while playing */

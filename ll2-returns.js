@@ -14,7 +14,7 @@ export function returnTrial({frames, update}) {
   const current = t => frames.findLast(f => f.t <= t);
   const missing = (k,t) => !current(t)?.[column[k]];
   const header = '<div class="ll2-choice"><strong>'+angle+'° / '+spacing+' mm</strong>'+
-    '<p>Both methods use the 60° / 75 mm walk. The blue estimate can renew a match when a new view agrees with the motion.</p></div>';
+    '<p>Both methods use the 60° apart, 75 mm walk. The blue estimate can renew a match when a new view agrees with the motion.</p></div>';
   const points = [frames.find(f => f.new), frames.find(f => f.new && !f.old), frames.findLast(f => f.new)];
   const steps = [...new Set(points.filter(Boolean))].sort((a,b) => a.t-b.t).map(f =>
     '<button type="button" data-tick="'+f.t+'">'+f.t.toFixed(2)+' s</button>').join('');

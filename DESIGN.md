@@ -32,7 +32,7 @@ The homepage is written for someone who has never heard of the project. Each sec
    - The map draws measured points (`.fm-points`), switched by the Point cloud button. FL1 uses `ll2-assets/floor-cloud.bin`, built by `tools/build-floor-cloud.py` from files the site already publishes. An LL2 walk is placed in the browser from its reference path. Points are never fitted to the walls.
    - Every replay starts at 4× (`speedInit` in `replay.js`).
 4. **Findings** (`#progress`): three `.finding` rows. Each has a question, one answer, one figure and one next step. The first question is about hardware: which sensors, arranged how. Two iPhones are only the first setup, so write "a second LiDAR" or "a second camera" when that is what a test compares, and "Phone A" or "Phone B" only for a recording. The third row also carries what the next visitor can reuse from one walk (`#reuse`).
-5. **System** (`#system`): the full loop, then privacy and storage. The courier-clue design studies (`#scene-guide`) are not part of the loop. They sit at the end of Q&A (`#qa`).
+5. **System** (`#system`): off the page for now (`hidden`, not in the nav). Its six data steps are the first Q&A item, “What happens to the data from one walk?” (`#qa-data`). The system map code stays for the print sheet and the deck.
 6. **Evidence** (`#evidence`): two views behind one tab strip (`#ev-tabs`): Step by step and Recordings. The page has one replay and it lives in Reasoning (`#replay`), so Evidence only holds what the replay does not show: the method, the chosen walk's table (`#metrics`), the mount comparison and the notes across all walks. A new tool for looking at the tests becomes a tab here. It does not go into System.
    - A view that is put away keeps its width and gives up its height (`.tab-panel`, `.tab-view` without `.on`). Never hide one with `display:none` or `[hidden]`: maps and 3D views measure themselves.
    - A link to anything inside a view opens that view first. `site.js` does this for every in-page link (`window.portalReveal(node)` for other scripts).
@@ -159,6 +159,14 @@ DM Sans, weights 400, 500 and 600. Headings use 500 with tight tracking (`--trac
 | `.seg`, `.vk-seg` | Segmented control: pick one of a few options. `liquid()` adds the droplet behind the choice. |
 | `.seg.tabs` in `.tabbar` | The same control used as tabs (`role=tablist`). The bar stays under the nav while a long view scrolls. Arrow keys, Home and End move between tabs. |
 | `select` | A plain `<select>` is all the markup. `dropdowns()` draws the open list (`.dd-card`): it unfolds from the pill's corner, a pad follows the pointer, the tick draws itself. Touch screens keep the system picker. |
+
+**One type scale.** Every text size is a token in `tokens.css`: `--fs-display`, `--fs-h2`, `--fs-h3` (block titles and Q&A answers), `--fs-stat`, `--fs-lead` (ledes and panel titles), `--fs-body` (17px; `h4` is body size at 500), `--fs-small` (14px: controls, tables, secondary text) and `--fs-caption` (13px: labels, chips, captions, table heads). No raw pixel sizes, except labels drawn inside an SVG drawing. Two weights for text, 400 and 500, and 600 for `b`/`strong`.
+
+**One vertical rhythm.** `--section` above each section, `--gap-head` from a section head to its first block, `--gap-block` between blocks in a section and `--gap-part` between parts of one block. Smaller gaps use `--space-*`.
+
+**One naming scheme for walks.** Places: LL2 hall, LL2 atrium stair, LL2 courtyard corridor, Street to floor 1. Walks on LL2 are named by the mount, “30° apart, 75 mm”, “Side by side, 165 mm”, “Tilted up 15°, 165 mm”; street walks by date and door, “November 29, south door”. The same names appear in every picker, table and paragraph. No “Scene 1/2/3” and no “A · B” strings.
+
+**Motion answers the reader.** Blue text links draw their underline in on hover. Whatever a new walk replaced (scan, replay, table) fades in. The route length counts to its new value. The data steps in Q&A arrive in order once. All of it stops under `prefers-reduced-motion`.
 
 **One size for controls.** Every dropdown is `--control-h` (44px) tall with 14px medium text and the `--r-sm` corner. Its label sits to its left in muted 14px medium text, 8px away (`label:has(> select)` in `site.css`). A component may set a dropdown's width and nothing else: no own height, padding, font or corner. A segmented control is the same 44px tall (36px buttons inside a 4px rim), and on a desktop screen its buttons keep the base text and padding. Rows of controls keep `--space-4` above and below.
 | Press | Every button, chip and expand icon sinks a little while pressed (`scale`, one rule at the end of `site.css`). Add a new button class to that rule. |

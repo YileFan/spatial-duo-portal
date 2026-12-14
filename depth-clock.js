@@ -95,10 +95,10 @@ export function depthClock(stage,run) {
   observer.observe(canvas);
   async function init(){
     const dir='ll2-assets/timed/';
-    const res=await fetch(dir+run.replace('/','')+'.json?v=20261214e',{signal:ctrl.signal});
+    const res=await fetch(dir+run.replace('/','')+'.json?v=20261214g',{signal:ctrl.signal});
     const d=await res.json(),v=d.devices[0];
     if(d.run!==run||!v?.frames.length)throw Error();
-    const raw=await fetch(dir+v.file+'?v=20261214e',{signal:ctrl.signal});
+    const raw=await fetch(dir+v.file+'?v=20261214g',{signal:ctrl.signal});
     const arr=await raw.arrayBuffer();
     if(!raw.ok||arr.byteLength!==9*v.count)throw Error();
     points=new DataView(arr);frames=v.frames;step=v.stepM;

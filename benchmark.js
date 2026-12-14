@@ -1,5 +1,5 @@
 // Benchmark charts next to the finding or experiment they belong to. Re-reads the data every minute.
-const assets = ['results.json', 'outdoor-20261129/scores.json', 'studies/algorithm-results.json', 'mount-bench.json?v=20261214e'];
+const assets = ['results.json', 'outdoor-20261129/scores.json', 'studies/algorithm-results.json', 'mount-bench.json?v=20261214g'];
 const panel = name => document.querySelector(`[data-bench="${name}"]`);
 
 const row = (label, pct, value, cls = '', tag = '') =>
@@ -52,14 +52,14 @@ function mountSweep(rig, audit) {
       <th scope="col">Scan gap<span class="dir">Lower is better</span></th>
       <th scope="col">Extra side cells<span class="dir">Higher means more coverage</span></th>
       <th scope="col">Direction passes<span class="dir">Phone A → both, higher is better</span></th></tr></thead>
-      <tbody>${rows.map(r => `<tr><th scope="row">${r.angle}° / ${r.spacing_mm} mm</th>
+      <tbody>${rows.map(r => `<tr><th scope="row">${r.angle}° apart, ${r.spacing_mm} mm</th>
         <td>${r.estimated_yaw_deg.toFixed(1)}°</td>
         ${Number.isFinite(r.gap)
           ? bar(r.gap, Math.max(...gaps), r.gap + ' cm', r.gap === Math.min(...gaps) ? 'Closest' : '')
           : '<td>' + missing + '</td>'}
         ${bar(r.extra_side_cells, most, r.extra_side_cells + ' in ' + r.side_pairs + ' windows', r.extra_side_cells === most ? 'Most' : '')}
         <td class="mount-passes"></td></tr>`).join('')}</tbody></table></div>
-    <p class="viz-cap">On the 60° / 90 mm walk, 14 of the 16 extra side cells came from one two-second window. The cameras were 8.1° closer in angle than on the 60° / 75 mm walk.</p>
+    <p class="viz-cap">On the 60° apart, 90 mm walk, 14 of the 16 extra side cells came from one two-second window. The cameras were 8.1° closer in angle than on the 60° apart, 75 mm walk.</p>
     <h4>Does wider spacing help at the same angle?</h4>
     <p>We found no consistent advantage. Across eight walks, each extra 15 mm of spacing corresponded to 0.13 fewer side cells per steady window. After adjusting for the estimated angle, that fell to <strong>0.02 fewer</strong>. Leaving out one walk at a time changed the result from <strong>0.13 fewer to 0.10 more</strong>.</p>
     <details${expanded ? ' open' : ''}><summary>How we counted the evidence</summary>
@@ -68,7 +68,7 @@ function mountSweep(rig, audit) {
       <p><b>Scan gap.</b> We aligned the phones using each full recording, then compared details set aside for testing. The closest fit used eight pairs from two parts of one walk. Two setups had no test pairs. The gap measures agreement between scans. We estimated the angle from the aligned camera poses.</p>
       <p><b>Side coverage.</b> We counted 10 cm grid cells Phone B saw at least twice, more than 35 cm from any vertical surface Phone A recorded. A side view (45°–135° from travel) had to occur in a two-second window with both phones moving at 0.5–1.5 m/s and turning at most 15°. Several cells can belong to one wall.</p>
       <p><b>Direction passes.</b> Parallel walls leave motion along them uncertain. We fitted vertical planes to depth patches, paired frames within 0.60 s and kept the same number of patches for one phone and two. A pair passes at a score of 0.10 or higher on a scale from 0 for parallel faces to 0.5 for balanced directions. Furniture can contribute, too. Testing turn accuracy requires a separate walk.</p>
-      <p><b>Patch size.</b> Compare the matched options on the same frames. At 60° / 75 mm, adding Phone B raised passes from 4 to 6 of 11 with 16 × 16 pixel patches, then lowered them from 4 to 3 with 8 × 8 patches. Only four of the 50 original pairs met the steady walking criteria.</p>
+      <p><b>Patch size.</b> Compare the matched options on the same frames. At 60° apart, 75 mm, adding Phone B raised passes from 4 to 6 of 11 with 16 × 16 pixel patches, then lowered them from 4 to 3 with 8 × 8 patches. Only four of the 50 original pairs met the steady walking criteria.</p>
     </details>`;
   const select = host.querySelector('select');
   if (previous) select.value = previous;

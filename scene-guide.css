@@ -1,4 +1,4 @@
-.scene-guide { margin-top: clamp(var(--space-7), 6vw, 80px); }
+.scene-guide { margin-top: var(--gap-block); }
 .sg-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); margin-bottom: var(--space-5); }
 .sg-head h3 { margin: 0; }
 .sg-head .chip { background: transparent; border: 1px dashed var(--idle); }
@@ -13,7 +13,7 @@
 .sg-layout .seg { justify-self: start; align-self: end; }
 .sg-stage { grid-column: 2; grid-row: 1 / 4; align-self: center; }
 .sg-copy { margin-block: var(--space-5); align-self: center; }
-.sg-copy h4 { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.02em; margin-bottom: var(--space-3); text-wrap: balance; }
+.sg-copy h4 { font-size: var(--fs-lead); line-height: 1.2; font-weight: 500; letter-spacing: -.02em; margin-bottom: var(--space-3); text-wrap: balance; }
 .sg-copy p { color: var(--muted); margin: 0; text-wrap: pretty; }
 .sg-footer { display: flex; align-items: flex-start; flex-direction: column; gap: var(--space-4); font-size: var(--fs-small); }
 .sg-footer button { border-radius: var(--r-pill); background: var(--ink); color: var(--paper); cursor: pointer; border: none; font-weight: 500; min-height: 44px; padding: var(--space-2) var(--space-4); transition: background var(--t-fast), transform var(--t-fast) var(--ease); }
@@ -43,7 +43,7 @@
 .sg-stage .sg-cone { fill: var(--blue); fill-opacity: .12; stroke: none; }
 .sg-stage .sg-note { color: var(--ink); stroke-width: 1; }
 .sg-stage .sg-key { color: var(--blue); stroke: var(--blue); }
-.sg-stage text { fill: currentColor; stroke: none; font: 500 18px var(--font); }
+.sg-stage text { fill: currentColor; stroke: none; font: 500 var(--fs-lead) var(--font); }
 .sg-stage .sg-note circle { fill: currentColor; stroke: var(--paper); stroke-width: 1.2; }
 @media (prefers-reduced-motion: no-preference) {
   .sg-enter { animation: sg-in var(--t-fast) var(--ease); }
@@ -66,6 +66,6 @@
 @media (max-width: 480px) {
   .sg-layout .seg { width: 100%; }
   .sg-layout .seg button { flex: 1; padding-inline: var(--space-1); min-height: 38px; }
-  .sg-stage text { font-size: 21px; }
+  .sg-stage text { font-size: var(--fs-lead); }
   .sg-footer { flex-direction: column; align-items: flex-start; }
 }

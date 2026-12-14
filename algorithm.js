@@ -1,5 +1,5 @@
 // Floor-plan matcher results for the timeline: the entrance-prior prototype, Phone B, and both phones.
-import { compare, chip } from './viz.js?v=20261214e';
+import { compare, chip } from './viz.js?v=20261214g';
 
 const $ = s => document.querySelector(s);
 const m = v => (v == null ? null : { v, text: v.toFixed(1) + ' m' });
@@ -17,7 +17,7 @@ function lockOn(data, phone) {
         r.globalTopErrorsM ? { ...m(r.globalTopErrorsM[0]), tone: 'bad' } : null];
     });
     const before = radii.map(k => data[run][variants[0]].prior[k].before);
-    return `<h4>${run.replace('/', '° / ')} mm walk · ${phone}</h4>` + compare([
+    return `<h4>${run.replace('/', '° apart, ')} mm walk · ${phone}</h4>` + compare([
       { label: 'Evidence the matcher uses' },
       { label: 'Drift when started at the reference' },
       ...radii.map((k, i) => ({ label: `Locks on · start ${k} off (median ${before[i].toFixed(1)} m)`, better: 'high', bar: false })),
@@ -39,7 +39,7 @@ async function render(sel, url, phone, note) {
 
 // Phone A alone vs Phone B alone vs both phones merged (straight walls only).
 async function paired() {
-  const get = async f => (await fetch(`ll2-assets/algorithm/${f}?v=20261214e`)).json();
+  const get = async f => (await fetch(`ll2-assets/algorithm/${f}?v=20261214g`)).json();
   try {
     const [a, b, both] = await Promise.all([get('tracking.json'), get('heldout.json'), get('paired-walls.json')]);
     const sum = r => Object.values(r.prior).reduce((n, c) => n + c.locked, 0);
@@ -56,7 +56,7 @@ async function paired() {
     ];
     $('#paired-results').innerHTML = compare([
       { label: 'Straight-wall evidence from' },
-      ...runs.map(run => ({ label: `${run.replace('/', '° / ')} mm walk`, better: 'high', bar: false })),
+      ...runs.map(run => ({ label: `${run.replace('/', '° apart, ')} mm walk`, better: 'high', bar: false })),
       { label: 'Both walks', better: 'high', bar: false },
     ], rows, { caption: 'Trials that lock on, out of 48 per walk (16 starts each at up to 2, 4 and 6 m off). Phone A was used to build the matcher; Phone B was not. Merging aligns the phones by their walking paths only (0.18 and 0.16 m residual).' });
   } catch (e) {
@@ -66,8 +66,8 @@ async function paired() {
 
 await Promise.all([
   paired(),
-  render('#tracking-results', 'll2-assets/algorithm/tracking.json?v=20261214e', 'Phone A',
+  render('#tracking-results', 'll2-assets/algorithm/tracking.json?v=20261214g', 'Phone A',
     'Errors are measured against a fitted reference, not surveyed points, and both walks were used to develop the method.'),
-  render('#heldout-results', 'll2-assets/algorithm/heldout.json?v=20261214e', 'Phone B',
+  render('#heldout-results', 'll2-assets/algorithm/heldout.json?v=20261214g', 'Phone B',
     'Phone B\'s reference is its path time-aligned and fitted to Phone A\'s reference path, so it carries the same reference error.'),
 ]);

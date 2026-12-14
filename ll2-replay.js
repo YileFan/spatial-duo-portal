@@ -1,4 +1,4 @@
-import {returnTrial} from './ll2-returns.js?v=20261214e';
+import {returnTrial} from './ll2-returns.js?v=20261214g';
 // Join completed experiments only at display time. The reference never feeds a search.
 const titles={dual:'Previous estimate',memory:'With a prior walk',depth:'Motion + plan + depth',plan:'Motion + plan',old:'Original search'};
 export function ll2Trial({frames,update},method) {
@@ -25,7 +25,7 @@ export function ll2Trial({frames,update},method) {
     '<option value="'+k+'"'+(key===k?' selected':'')+'>'+titles[k]+'</option>').join('');
   const timing='Method';
   const lead=key==='memory'
-    ?'Phone B recognises views from the earlier 60° / 75 mm walk. Both methods first put us in the hall three times in a row by 6.08 s. Only the earlier one lost the hall again.'
+    ?'Phone B recognises views from the earlier 60° apart, 75 mm walk. Both methods first put us in the hall three times in a row by 6.08 s. Only the earlier one lost the hall again.'
     : key==='depth' ? (reuse?'Without a prior visit, adding measured floor points kept all 15 estimates in the hall. Three large jumps remained.':
       'The first visit has no earlier map. Depth improved on the previous estimate, but missed the hall for ten updates from 27.92 to 45.94 s. Motion and plan alone did better on this walk.')
     :key==='plan'?'We kept several possible positions, moved them with the phone and checked where the plan shows open floor. This version uses no additional floor depth test.':

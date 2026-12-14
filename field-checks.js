@@ -1,7 +1,7 @@
 // Timeline studies. Each view reads only aggregated or simulated data.
-import { liquid, wakeSlider } from './bencho.js?v=20261214e';
-import { chip } from './viz.js?v=20261214e';
-import { rig, cutoffs, masks, watch, echo } from './field-data.js?v=20261214e';
+import { liquid, wakeSlider } from './bencho.js?v=20261214g';
+import { chip } from './viz.js?v=20261214g';
+import { rig, cutoffs, masks, watch, echo } from './field-data.js?v=20261214g';
 
 const num = n => n.toLocaleString('en-US');
 const pct = n => (100 * n).toFixed(1) + '%';
@@ -165,7 +165,7 @@ function echoesChart(root) {
   const outcomes = [['source','Correct','fc-right'],['other','Wrong','fc-wrong'],['hold','No choice','fc-hold']];
   root.innerHTML = '<div class="fc-toolbar"><strong>Predicted echoes on LL2</strong>' + chip('Simulation only','warn') + '</div>' +
     '<div class="fc-pair">' + echo.examples.map((rows,i) => '<div class="fc-peaks"><strong>' +
-      ['60° / 75 mm at 11.92 s','30° / 130 mm at 6.20 s'][i] + '</strong>' +
+      ['60° apart, 75 mm at 11.92 s','30° apart, 130 mm at 6.20 s'][i] + '</strong>' +
       rows.map((points,k) => '<div><span>Rank ' + (k+1) + '</span><div class="fc-rule" role="img" aria-label="Predicted delays in milliseconds, ' +
       points.join(', ') + '">' + points.map(ms => '<i title="' + ms + ' ms" style="left:' + ms*4 + '%"></i>').join('') +
       '</div></div>').join('') + '<div class="fc-axis"><span>0 ms</span><span>25 ms</span></div></div>').join('') +

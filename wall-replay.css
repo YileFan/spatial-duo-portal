@@ -34,13 +34,13 @@
   stroke-linejoin: round;
   paint-order: stroke;
 }
-.rp:has(.rp-wallbar) .rp-card > p:not(.st) { margin: 0; font-size: var(--fs-ui); }
+.rp:has(.rp-wallbar) .rp-card > p:not(.st) { margin: 0; font-size: var(--fs-small); }
 @media (max-width: 680px) {
   .rp .rp-outline text { font-size: 3.7px; }
   .rp:has(.rp-wallbar) .rp-layer {
     gap: var(--space-1);
     padding: var(--space-2);
-    font-size: var(--fs-label);
+    font-size: var(--fs-caption);
   }
   .rp:has(.rp-wallbar) .rp-layer .sw { width: var(--space-4); }
 }

@@ -191,7 +191,7 @@
 
   /* pick how far the phones are turned apart and their distance, see what that walk measured */
   const rig = $('#rig');
-  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214e'].map((file, i) =>
+  if (rig) Promise.all(['results.json', 'mount-bench.json?v=20261214g'].map((file, i) =>
     fetch('ll2-assets/' + file).then(r => r.ok ? r.json() : Promise.reject()).catch(error => {
       if (!i) throw error;
       return []; // Keep the original nominal drawing if the angle reanalysis is unavailable.
@@ -277,4 +277,12 @@
     fig.querySelectorAll('img[data-loop]').forEach(img => { img.hidden = img.dataset.loop !== name; });
   };
   fig.querySelectorAll('button[data-loop]').forEach(b => b.addEventListener('click', () => pick(b.dataset.loop)));
+})();
+
+/* What happens to the data: the six steps arrive in order the first time they come into view. */
+(() => {
+  const list = document.querySelector('.data-steps');
+  if (!list || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  list.classList.add('wait');
+  new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); list.classList.replace('wait', 'go'); }, { threshold: .35 }).observe(list);
 })();

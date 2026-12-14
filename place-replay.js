@@ -19,31 +19,32 @@ export function localTrial(runs,key){
   const at=t=>rows.findLast(r=>r[0]<=t+1e-6);
   const missing=(id,t)=>id==='old'||(!!prior&&!at(t)?.[4]);
   const summary=record.bank?'First visit · saved as a reference':first?'First confirmed match at '+time(first[0]):'No confirmed match';
-  const header='<div class="ll2-choice"><strong>Scene '+place+'</strong><p>'+summary+'. '+(prior?'The blue trace follows the walker in the earlier scan’s local coordinates.':'The blue trace shows motion from this walk’s start. This version used only local coordinates.')+'</p></div>';
+  const header='<div class="ll2-choice"><strong>'+PLACE[place]+'</strong><p>'+summary+'. '+(prior?'The blue trace follows the walker in the earlier scan’s local coordinates.':'The blue trace shows motion from this walk’s start. This version used only local coordinates.')+'</p></div>';
   const view=(rows.length?rows:record.poses);
   const stamps=[view[0][0],(first||view[Math.floor(view.length/2)])[0],view.at(-1)[0]];
   const strip='<div class="ll2-steps"><div>'+[...new Set(stamps)].map(t=>'<button type="button" data-tick="'+t+'">'+time(t)+'</button>').join('')+'</div><span class="ll2-at"></span></div>';
   function note(t){
     if(!rows.length)return 'Reference walk. Its complete scan becomes available only to later visitors.';
     const r=at(t);if(!r)return 'Waiting for the first frame.';
-    const visual=r[1]?'Scene '+r[1]:'no match';
-    return time(r[0])+' · Image only → '+visual+' · With depth and motion → '+(r[2]?'Scene '+r[2]+(r[3]==='motion'?' from recent motion':' from matching views'):'wait');
+    const visual=r[1]?PLACE[r[1]]:'no match';
+    return time(r[0])+' · Image only → '+visual+' · With depth and motion → '+(r[2]?PLACE[r[2]]+(r[3]==='motion'?' from recent motion':' from matching views'):'wait');
   }
   const score=i=>[rows.filter(r=>r[i]===place).length,rows.filter(r=>r[i]&&r[i]!==place).length];
   const bars=(title,j,tip)=>'<div class="rp-metric"><h4>'+title+'</h4>'+[1,2].map(i=>'<div class="rp-bar"><span>'+(i===1?'Image only':'Depth + motion')+'</span><b style="--w:'+pct(score(i)[j],rows.length)+'%;--c:var(--'+(i===1?'gray-est':'blue')+')"></b><strong>'+score(i)[j]+' / '+rows.length+'</strong></div>').join('')+'<p>'+tip+'</p></div>';
-  const cards=rows.length?bars('Correct scene',0,'Every capture counts. A missing answer earns no credit.')+bars('Wrong scene',1,'Waits with depth and motion · '+rows.filter(r=>!r[2]).length+'. Scene identity does not verify metre-level accuracy.'):'';
-  const notes='<div class="ll2-notes"><p>'+(key==='nov11--30_01'?'Only Scene 1 existed at this time. This return was excluded from the three-scene test.':'The grid is local to the scan. A gap in the matched trace means the evidence expired.')+'</p>'+
-    '<details><summary>Compare all three places</summary><p>The first recorded visit to each scene became its reference. Across 11 returns with all three references available, image matching picked the correct scene at 231 of 249 moments and the wrong one at six. Requiring two views to agree in 3D gave 89 correct, zero wrong and 160 waits. Most frames are about two seconds apart.</p>'+
+  const cards=rows.length?bars('Correct place',0,'Every capture counts. A missing answer earns no credit.')+bars('Wrong place',1,'Waits with depth and motion · '+rows.filter(r=>!r[2]).length+'. The right place is not proof of metre-level accuracy.'):'';
+  const notes='<div class="ll2-notes"><p>'+(key==='nov11--30_01'?'Only the LL2 hall had been recorded at this time. This return was left out of the three-place test.':'The grid is local to the scan. A gap in the matched trace means the evidence expired.')+'</p>'+
+    '<details><summary>Compare all three places</summary><p>The first recorded visit to each place became its reference. Across 11 returns with all three references available, image matching picked the correct place at 231 of 249 moments and the wrong one at six. Requiring two views to agree in 3D gave 89 correct, zero wrong and 160 waits. Most frames are about two seconds apart.</p>'+
     '<p>We compared local image details, checked their measured depth and tested whether the two camera positions agree with recent motion. A confirmed alignment can carry for up to 6 s and 6 m of displacement. These are exploratory tests of scene identity. No room or door is verified.</p></details></div>';
   return {names,tracks,pxPerM:k,header,strip,note,notes,cards,missing,local:true,duration:record.poses.at(-1)[0]};
 }
 
 // November 11.
+const PLACE={1:'LL2 hall',2:'Atrium stair',3:'Courtyard corridor'};
 // A reference walk is already tied to LL2 before any query frame is matched.
 export function planTrial(runs,key,run,method='plan'){
   const scene=Number(key.slice(-1)), atrium=scene===2;
   const title=atrium?'Atrium stair':'Courtyard corridor';
-  const pick='<strong>Scene '+scene+'</strong>';
+  const pick='';
   const {rows,ref,legacy}=run;
   const first=rows.find(r=>r[1]),last=rows.findLast(r=>r[1]);
   const fixes=rows.filter(r=>r[2]==='frame'), n=rows.length,total=rows.filter(r=>r[1]).length;
@@ -70,8 +71,8 @@ export function planTrial(runs,key,run,method='plan'){
   const bar=(label,v,tone)=>'<div class="rp-bar"><span>'+label+'</span><b style="--w:'+pct(v,n)+'%;--c:var(--'+tone+')"></b><strong>'+v+' / '+n+'</strong></div>';
   const cards='<div class="rp-metric"><h4>When could we place the walker?</h4>'+bar('Fresh match',fixes.length,'green')+bar('With motion',total,'blue')+
     '<p>Motion filled '+(total-fixes.length)+' captures. We withheld the position at '+(n-total)+'.</p></div>'+
-    '<div class="rp-metric"><h4>Correct scene</h4>'+(legacy==null?'':bar('Earlier grid',legacy,'gray-est'))+bar('LL2 replay',total-wrong,'blue')+
-    '<p>'+(legacy==null?'The earlier test used this walk as its reference. ':'The new replay uses a different set of reference walks. ')+wrong+' wrong scene choices. Exact position remains unverified.</p></div>';
+    '<div class="rp-metric"><h4>Correct place</h4>'+(legacy==null?'':bar('Earlier grid',legacy,'gray-est'))+bar('LL2 replay',total-wrong,'blue')+
+    '<p>'+(legacy==null?'The earlier test used this walk as its reference. ':'The new replay uses a different set of reference walks. ')+wrong+' wrong place choices. Exact position remains unverified.</p></div>';
   const notes='<div class="ll2-notes"><p>The dotted green path uses the entire recording for comparison. The blue path uses only captures up to the replay time. Hollow dots mark motion estimates. A gap means the match expired.</p>'+
     '<details><summary>How the scan reached the floor plan</summary><p>The earlier test could recognize a repeat visit in local coordinates. It lacked a link between those coordinates and LL2. A person identified the likely areas from signs and the drawing. We then fitted walls and columns to the plan separately for the 30° and 60° walks. Across 17 reserved patches, fitting local scale reduced the root mean square mismatch from 3.08 to 1.34 plan pixels. This checks alignment to a drawing.</p>'+
     '<p>Phone A searched three scenes using visual features and measured depth. We excluded its own walk from the reference set. A match needs support across views. We can carry it for up to 6 seconds and 6 metres of displacement. The −30° and 0° tests searched references from both 30° and 60°. Each 30° or 60° test used the opposite angle. Conflicting projections more than one plan metre apart suppress the result.</p>'+

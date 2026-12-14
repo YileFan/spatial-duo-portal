@@ -1,10 +1,10 @@
-import {comparison} from './visit-comparison.js?v=20261214e';
+import {comparison} from './visit-comparison.js?v=20261214g';
 // December 13 replays. Only derived timing, counts and the existing redacted film.
 // Bencho's liquid switch and wake slider use the same site adapters as the walk.
-import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261214e';
-import { mountScenes, walkFrame } from './scene-guide.js?v=20261214e';
-import { mountField } from './field-checks.js?v=20261214e';
-import { mountReturn } from './return-replay.js?v=20261214e';
+import { liquid, wakeSlider, stepPlayer } from './bencho.js?v=20261214g';
+import { mountScenes, walkFrame } from './scene-guide.js?v=20261214g';
+import { mountField } from './field-checks.js?v=20261214g';
+import { mountReturn } from './return-replay.js?v=20261214g';
 
 const secs = t => t.toFixed(2) + ' s';
 function choices(group, callback) {
@@ -134,7 +134,7 @@ function junction(slot) {
 }
 
 function starts(slot){
-  const walks=[['60° / 90',3.942],['60° / 110',1.947],['30° / 75',5.923],['30° / 90',1.972],['30° / 110',1.956],['30° / 130',1.958],['30° / 170',1.958]];
+  const walks=[['60° apart, 90',3.942],['60° apart, 110',1.947],['30° apart, 75',5.923],['30° apart, 90',1.972],['30° apart, 110',1.956],['30° apart, 130',1.958],['30° apart, 170',1.958]];
   slot.className='stage nt-stage';
   slot.innerHTML=`<div class="nt-head"><strong>One earlier walk on LL2</strong><output aria-live="polite"></output></div>
     <div class="nt-race"><div><div class="again-pair"><img src="setup/return-earlier.jpg" alt="Earlier view of the elevator lobby"><img src="setup/return-later.jpg" alt="Same details marked on a later visit"></div>

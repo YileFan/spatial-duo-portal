@@ -14,7 +14,7 @@
 #mount-sweep .mount-passes.improved strong { color: var(--green); }
 #mount-sweep .mount-passes.declined strong { color: var(--red); }
 #mount-sweep .benchpanel details { margin-top: var(--space-3); }
-#mount-sweep .benchpanel details summary { font-size: var(--fs-ui); }
+#mount-sweep .benchpanel details summary { font-size: var(--fs-small); }
 
 /* Keep all five measures together, with explicit headings even on the narrowest screen. */
 @media (max-width: 1030px) {
@@ -37,7 +37,7 @@
   #mount-sweep .mount-table td:nth-child(2)::before { content: 'Est. '; }
   #mount-sweep .mount-table td:nth-child(3)::before,
   #mount-sweep .mount-table td:nth-child(4)::before,
-  #mount-sweep .mount-passes::before { display: block; color: var(--muted); font-size: var(--fs-label); }
+  #mount-sweep .mount-passes::before { display: block; color: var(--muted); font-size: var(--fs-caption); }
   #mount-sweep .mount-table td:nth-child(3)::before { content: 'Scan gap ↓'; }
   #mount-sweep .mount-table td:nth-child(4)::before { content: 'Extra side cells'; }
   #mount-sweep .mount-table td.cv.best { background: none; }

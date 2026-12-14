@@ -1,7 +1,7 @@
 // Seven recorded revisits, one virtual destination. Replay only frozen outputs.
 // Nothing from the retrospective fit influences the online position or decision.
-import data from './return-data.js?v=20261214e';
-import { wakeSlider, liquid } from './bencho.js?v=20261214e';
+import data from './return-data.js?v=20261214g';
+import { wakeSlider, liquid } from './bencho.js?v=20261214g';
 
 const { route, goal, walks } = data;
 const layers = [['old', 'Earlier', 'gray-est'], ['new', 'Revised', 'blue'], ['ref', 'Offline', 'green']];
@@ -135,7 +135,7 @@ function template() {
       <p>The revised method used recent movement for longer. We then added a guard that waits when progress jumps or a turn is ambiguous. We designed it after seeing both disagreements. It caught both and also withheld three matching cues. Only 11 of the 82 remaining matches were left or right turns. A new walk needs to test the rule.</p>
     </div>
     <details class="rr-method"><summary>Technical details</summary>
-      <p><b>Comparison.</b> We used Phone B’s first walk at 60° / 75 mm as the path and put the goal at its farthest point from the start. We replayed each later walk in time order. The offline comparison ran the same planner with positions fitted after the walks. It shares the recordings and their errors. No courier was directed to that goal.</p>
+      <p><b>Comparison.</b> We used Phone B’s first walk at 60° apart, 75 mm as the path and put the goal at its farthest point from the start. We replayed each later walk in time order. The offline comparison ran the same planner with positions fitted after the walks. It shares the recordings and their errors. No courier was directed to that goal.</p>
       <p><b>Position.</b> Both methods start after two matches agree with motion. The earlier one carries a fix up to 6.25 s and 6 m of displacement. The revised one checks motion continuously, allows up to 10 s and 10 m of travel, and accepts a new consistent match to refresh it. Positions increased from 74 to 91 out of 119. Of those 91, 48 had two matching views, 7 had a refresh and 36 relied on motion alone.</p>
       <p><b>Direction.</b> We took forward from the last 1.2 seconds of walking. From the closest path point the planner looks up to 2 m toward the goal. It uses 35° to separate ahead from turning and 145° to separate turning from going back. At each disagreement the arrows on the map show where the two estimates looked next.</p>
       <p><b>Guarded.</b> Wait if progress along the path jumps by more than 2.5 m/s times elapsed seconds plus 1 m, or if the direction is less than 5° from a threshold.</p>

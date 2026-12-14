@@ -1,11 +1,11 @@
-import {studio} from './floor-studio.js?v=20261214e';
+import {studio} from './floor-studio.js?v=20261214g';
 // Linked drawings, with only the FL1 network available to the planner. Route search and validation run independently of this viewer.
 const host = document.getElementById('floor-model');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const $ = s => host.querySelector(s);
 async function asset(file) {
-  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214e',import.meta.url));
+  const res = await fetch(new URL('./ll2-assets/'+file+'?v=20261214g',import.meta.url));
   if (!res.ok) throw Error(file);
   return res.json();
 }
@@ -61,7 +61,7 @@ async function start() {
   const closer=$('.fm-closer');
   const pack=(v,j)=>0xff000000|v.getUint8(j+8)<<16|v.getUint8(j+7)<<8|v.getUint8(j+6);
   const bytes=async file=>{
-    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214e',import.meta.url));
+    const res=await fetch(new URL('./ll2-assets/'+file+'?v=20261214g',import.meta.url));
     if(!res.ok)throw Error(file);
     return new DataView(await res.arrayBuffer());
   };
@@ -357,8 +357,8 @@ async function start() {
           tag(sign,small?'MDE sign':'Sign to LL2.220',visits?-35:0,visits?48:33,'var(--green)');
           dot(sign,4.6,'var(--green)');
           if(visits&&!small){
-            tag(records[0][3],'Scene 2',-40,-32,'var(--green)');
-            tag(records[1].at(-2),'Scene 3',-38,-15,'var(--green)');
+            tag(records[0][3],'Atrium stair',-40,-32,'var(--green)');
+            tag(records[1].at(-2),'Courtyard corridor',-38,-15,'var(--green)');
           }
         }
       }
@@ -403,9 +403,20 @@ async function start() {
   };
   compare.onclick=()=>{alt=!alt;compare.setAttribute('aria-pressed',String(alt));draw()};
 
-  function report(){
+  // The route length counts from the last value to the new one, so a change of destination reads as a change.
+  let shownLength=null;
+  function countRoute(){
+    const el=$('.fm-distance .fm-count');if(!el){shownLength=null;return}
+    const to=Number(el.dataset.to),from=shownLength??to;shownLength=to;
+    if(reduced.matches||from===to)return;
+    const t0=performance.now();
+    const step=now=>{const u=clamp((now-t0)/520,0,1),p=1-(1-u)**3;el.textContent=(from+(to-from)*p).toFixed(2);if(u<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+  function report(){report0();countRoute()}
+  function report0(){
     const k=target(), label=select.selectedOptions[0].textContent, item=checks[k];
-    const fmt=n=>n.toFixed(2)+' m';
+    const fmt=n=>'<span class="fm-count" data-to="'+n.toFixed(2)+'">'+n.toFixed(2)+'</span> m';
     $('.fm-distance').innerHTML=fmt(item.graph.m)+'<small>along the network</small>';
     $('.fm-caution').textContent=k==='Lift'?'The '+doorNames[origin].toLowerCase()+' marker is '+fmt(approaches[origin].gap)+' from the route start. The route ends near the bank, before boarding.':'The route stops '+fmt(item.gap)+' short of the '+label.toLowerCase()+' marker. Door access is unverified.';
     $('.fm-near i').style.width=(100*item.near/item.graph.m)+'%';
@@ -422,7 +433,7 @@ async function start() {
         $('.fm-caution').textContent=down?'If the elevator opens toward the atrium, the plan suggests turning left around the bank, past the kitchenette. Check the room sign at the door.':
           level==='upper'?'The mapped approach ends '+fmt(Math.hypot(...links.street[origin].at(-1).map((x,i)=>x-map.markers[origin][i]))/5.625)+' from the entrance marker. The indoor route starts '+fmt(approaches[origin].gap)+' from it. Check the crossing.':
           'From Western Avenue, approach the '+via+' entrance. Follow the blue route to the atrium elevators. Check for LL2 service before boarding.';
-        $('.fm-what').textContent=down?(visits?'Green paths show the two full 60° walks fitted offline. Neither reaches the studio door.':'Facing the south wall in Scene 2, the sign points left to LL2.220. The last turn from the elevators is a sketch.'):
+        $('.fm-what').textContent=down?(visits?'Green paths show the two full 60° walks fitted offline. Neither reaches the studio door.':'Facing the south wall at the atrium stair, the sign points left to LL2.220. The last turn from the elevators is a sketch.'):
           level==='upper'?'The shortest indoor approach starts at Northeast (44.85 m). South takes 51.41 m. The scan begins at South.':
           'On LL2, look for the kitchenette and the studio east of the courtyard. Select LL2 to inspect the last turn. The floor spacing is illustrative.';
         svg.setAttribute('aria-label',(level==='both'?'FL1 above LL2. ':down?'LL2. ':'FL1. ')+$('.fm-caution').textContent+' '+$('.fm-what').textContent);
